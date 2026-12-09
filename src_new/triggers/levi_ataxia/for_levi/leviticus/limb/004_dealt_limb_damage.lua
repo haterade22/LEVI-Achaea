@@ -37,6 +37,13 @@ patterns:
   type: 1
 ]]--
 
+-- Both patterns can name yourself. A rebound must never become a target hit or a party call.
+-- .tmp/bp/desitru.log:2855-2857. Defer the echo beyond any gags in this trigger pass.
+if type(matches.name) == "string" and matches.name:lower() == "yourself" then
+  local message = "<indian_red>REBOUND: your " .. matches.limb .. " took " .. matches.amount .. "%<reset>"
+  tempTimer(0, function() ataxiaEcho(message) end)
+  return false, "rebound damaged us, not the target"
+end
 lb.addHit(matches.name, matches.limb, tonumber(matches.amount))
 -- The per-hit limb call, "Hit Sadey left arm for 9.2%." One per damage line: a Shikudo combo made
 -- three of them, among eight party says a combo in the 2026-10-27 group log. `relaylimbs on|off`

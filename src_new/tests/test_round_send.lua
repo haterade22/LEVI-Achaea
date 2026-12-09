@@ -1049,6 +1049,26 @@ describe("group fight: a target switch clears what still names the old target", 
     same(sent(), { "clearqueue free" })
   end)
 
+  -- switchTarget passes both names since v4.7.648 (016). With a held defence the queue is mixed: the
+  -- held shield stays, but our alias round still names the old target and must go, as before.
+  it("the real switch path: a held defence survives and our alias round is still cleared", function()
+    fresh("alias")
+    send("queue addclear free g body;combo Sadey a")
+    heldLine(HELD_EQ, "touch shield", "equilibrium")
+    mock.reset()
+    ataxia_roundTargetChanged("Sadey", "Dunn")
+    same(sent(), { "clearqueue free" })
+  end)
+
+  it("the real switch path: a held attack on the old target clears everything", function()
+    fresh("alias")
+    send("queue addclear free g body;combo Sadey a")
+    heldLine(HELD_EQ, "combo Sadey risingkick torso livestrike ruku torso", "equilibrium")
+    mock.reset()
+    ataxia_roundTargetChanged("Sadey", "Dunn")
+    same(sent(), { "clearqueue all" })
+  end)
+
   it("a held attack that has had its recovery no longer costs a full clear", function()
     fresh("alias")
     send("queue addclear free g body;combo Sadey a")

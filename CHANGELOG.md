@@ -2,6 +2,24 @@
 
 ---
 
+## 2026-12-09 - v4.7.648: our attacks marked in a group fight; queued attacks on an old target cleared; gowade waits out aggression; boon immunity and cost pairs
+
+**What.** The advisor recommends an immunity before the boon whose affliction cost it covers. The `PAIR` line names both picks initially and only the remaining partner after the immunity is claimed. A one-pick screen shows the possible pair without changing its scores.
+
+**Why.** The maintainer's Lucid Mind and Creville's Legacy screen judged the dementia cost without the immunity available on that same screen. He wants their combined benefit weighed when both can be claimed.
+
+**How.** `014` detects ripple 1 and fifth ripples for an initial two-pick plan; a later open pick confirms only one remaining pick. It re-scores the cost boon with a copied immunity set, excludes still-costly members, lifts the best pair one band above its better member with the existing band-4 cap and inner bonus, or gives both its combined score, and orders the immunity first. Both trial orders use the pair rule. Trigger `130` calls the advisor before the cape, separately under `pcall`. After a confirmed claim, the advisor re-ranks the options left and retains the latest immunity claim's partner lift, including on a third pick. New offer headers clear the session state. Negotiator is not predicted. `src_new/tests/test_boon_pair.lua` covers the screen, one-pick scores, both orders, coverage, second picks and trigger isolation; live validation is tracked in `docs/live-checks.md`.
+
+**Validation (2026-12-09).** The new pair tests were written before the source change. The original advisor fails the ripple-10 test with `Expected Lucid Mind but got Ashaxei's Mirror`. All 15 pair tests pass after the change. The focused run of `test_boon_bands.lua`, `test_boon_class_synergy.lua`, `test_boon_pair.lua`, `test_death_cape_pick.lua` and `test_mnem_bonuses.lua` passes 191 tests. Disabling step 3's pair lift in memory makes 7 pair tests fail, including that same ripple-10 assertion. The `lupa` runner is NOT RUN: `lupa` is unavailable. These results use Mudlet's installed `lua51.dll` through Python `ctypes`, in a separate process running the repository's `test_runner.lua`. A broader selection adding `test_mnemosyne.lua` and `test_permanent_boon_affs.lua` has the same 27 failures with the original advisor and this change: missing combat mocks and tree assertions. Those files were left outside this task's scope. Live pair selection remains unverified.
+
+**Our own attacks in a group fight (the maintainer's Desitru fight, 2026-12-09).** He asked: "we need to highlight our attacks so in a group fight we know we are attacking". A new trigger (`highlighting/081`) puts a bold chartreuse `>> ` in front of a game line where we attack a player in the room or our target, and leaves the rest of the line in its colours. Lines of other players, and lines where a player acts on us, get no mark. `levi attackmark on|off` switches it (on by default).
+
+**Stale queued attacks after a target change.** In the same fight, 16 presses of `underhand eoka` while off balance left copies in the game's own balance queue. After the switch to Dunn they still hit Eoka three times, once into her rebounding: 1,507 damage, dizziness and cracked ribs on us. Our queue code (`ataxia/003`) now records what the game says it queued and ran. When the target changes and every entry names the old target, it sends `clearqueue all` and says how many it cleared. When another entry is queued (an escape, a cure, a shield on its way), it keeps that entry and warns. A queued attack that runs on a name that is not our target gets a warning. In the server-alias round mode, our own round in a queue with no other entry is still cleared, as before.
+
+**A rebound is no hit on a target.** "As you carve into yourself" made the party call `pt Hit yourself torso for 15.1%` and a limb record for "yourself". Now there is no call and no record, and a red `REBOUND` line names the limb.
+
+**`gowade` waits through "You have been aggressive too recently to switch class."** A new trigger (`mnemosyne/131`) reads the line. The class switch then tries again every 8 s for up to 5 minutes (our choice; the game's aggression time is not known) and does not count that wait against the 100 s switch limit. It says so once, `gowade status` shows the wait, a switch that works says how long the wait was, and at 5 minutes `gowade` stops with the refusal as the reason.
+
 ## 2026-12-09 - v4.7.647: group rounds on sr for Bard, Pariah and Runewarden Dual Cutting
 
 **What changed.** `sr` now runs a group round for three more classes. Each round is one `free` queue on the called target, each

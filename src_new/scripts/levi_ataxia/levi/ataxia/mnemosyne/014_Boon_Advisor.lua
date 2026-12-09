@@ -1558,7 +1558,10 @@ end
 local function bandSort(out)
   table.sort(out, function(a, b)
     if a.band ~= b.band then return a.band > b.band end
-    if a.inner ~= b.inner then return a.inner > b.inner end
+    -- A pair is one decision inside its band. Keep both rows together, immunity first.
+    local ai, bi = a.pairInner or a.inner, b.pairInner or b.inner
+    if ai ~= bi then return ai > bi end
+    if (a.pairOrder or 3) ~= (b.pairOrder or 3) then return (a.pairOrder or 3) < (b.pairOrder or 3) end
     return a.name < b.name
   end)
 end
@@ -1566,6 +1569,7 @@ end
 local function scoreSort(out)
   table.sort(out, function(a, b)
     if a.score ~= b.score then return a.score > b.score end
+    if (a.pairOrder or 3) ~= (b.pairOrder or 3) then return (a.pairOrder or 3) < (b.pairOrder or 3) end
     return a.name < b.name
   end)
 end
@@ -1582,6 +1586,165 @@ function M.applyBands(out, ctx, W)
   return out
 end
 
+-- IMMUNITY + COST PAIRS (maintainer, 2026-12-09): claim the immunity before its benefit.
+-- All screen state is session-only. The list identity also rejects a late callback from an old screen.
+local function pairState(create)
+  ataxiaTemp = ataxiaTemp or {}
+  local s, run = ataxiaTemp.mnemBoonPair, M.run
+  if s and (s.run ~= run or s.offered ~= (run and run.lastOffered) or s.ripple ~= (run and run.ripple)) then
+    ataxiaTemp.mnemBoonPair, s = nil, nil
+  end
+  if not s and create and run and type(run.lastOffered) == "table" then
+    s = { run = run, offered = run.lastOffered, ripple = run.ripple, claimed = {}, plans = {} }
+    ataxiaTemp.mnemBoonPair = s
+  end
+  return s, s and "current offer" or "no current offer state"
+end
+
+function M.offerPicks(ctx)
+  ctx = ctx or M._advisorContext()
+  -- OURS (our database, 2026-12-09): ripple 1, 185 of 206 screens with a claim had 2 claims;
+  -- ripples divisible by 5 without Negotiator, 631 of 771 had 2 claims and 19 had 3.
+  -- Use 2 at ripple 1 and each fifth ripple. Do not predict Negotiator: its claim count is not known to us.
+  local s = pairState(false)
+  -- The line confirms ONE remaining pick, not another two-pick budget.
+  if s and s.secondOpen then return 1, "one remaining pick confirmed; further picks unknown" end
+  local inRun = (M.run and M.run.active) or (ataxiaBasher and ataxiaBasher.inMnemosyne)
+  local ripple = tonumber(ctx.ripple)
+  if inRun and ripple and ripple > 0 and (ripple == 1 or ripple % 5 == 0) then
+    return 2, ripple == 1 and "ripple 1" or "a fifth ripple"
+  end
+  return 1, inRun and "no second pick known on this ripple" or "not in a run"
+end
+
+local function copyRow(r)
+  local out = {}
+  for k, v in pairs(r) do out[k] = v end
+  return out
+end
+
+local function withImmunities(ctx, grants)
+  local out = copyRow(ctx)
+  out.immune = copyRow(ctx.immune or {})
+  for aff in pairs(grants) do out.immune[aff] = true end
+  return out
+end
+
+local function offerName(r)
+  return r.offerName or (r.echo and ("(ECHO) " .. r.name) or r.name)
+end
+
+function M.costPairs(ranked, ctx, W)
+  ctx, W = ctx or M._advisorContext(), W or M.boonWeights()
+  local out = {}
+  for _, ar in ipairs(ranked or {}) do
+    local a = ar.pairBase or ar
+    local ab, ai = M.bandOf(a, ctx, W, M.boonStatOf(a.name))
+    local grants = {}
+    for _, aff in ipairs((M._immunitiesFrom and M._immunitiesFrom(a.desc)) or {}) do
+      if not (ctx.immune or {})[aff] then grants[aff] = true end
+    end
+    if ab ~= 0 and ab ~= 0.5 and not a.blocked and next(grants) then
+      for _, br in ipairs(ranked or {}) do
+        local b = br.pairBase or br
+        local costs, covered, conflict = {}, true, false
+        for _, aff in ipairs((M._boonDrawbacks and M._boonDrawbacks(b.desc)) or {}) do
+          if not (ctx.immune or {})[aff] then
+            costs[#costs + 1] = aff
+            if not grants[aff] then covered = false end
+          end
+        end
+        -- Neither order can claim two mutually exclusive options.
+        for _, n in ipairs(a.conflicts or {}) do if n == b.name then conflict = true end end
+        for _, n in ipairs(b.conflicts or {}) do if n == a.name then conflict = true end end
+        if a.name ~= b.name and covered and #costs > 0 and not b.blocked and not conflict then
+          local immuneCtx = withImmunities(ctx, grants)
+          local lifted = M.scoreBoon(offerName(b), immuneCtx, W, b.screenDesc)
+          lifted.offerName, lifted.screenDesc = offerName(b), b.screenDesc
+          local bb, bi, info = M.bandOf(lifted, immuneCtx, W, M.boonStatOf(b.name))
+          if bb ~= 0 and bb ~= 0.5 and not lifted.blocked then
+            local top = math.max(ab, bb)
+            out[#out + 1] = { first = a.name, second = b.name, a = a, b = lifted, baseB = b,
+              grants = grants, cost = table.concat(costs, ", "), score = a.score + lifted.score,
+              inner = ai + bi + (top >= 4 and BAND_CAP_INNER or 0), band = math.min(4, top + 1),
+              bBand = bb, bInner = bi, bInfo = info }
+          end
+        end
+      end
+    end
+  end
+  return out, #out > 0 and "fresh immunity covers every open cost" or "no fully covered open cost pair"
+end
+
+local function bestPair(ranked, ctx, W, bands)
+  local best
+  for _, p in ipairs(M.costPairs(ranked, ctx, W)) do
+    local value = bands and p.inner or p.score
+    local old = best and (bands and best.inner or best.score)
+    if not best or value > old or (value == old and
+      (p.first < best.first or (p.first == best.first and p.second < best.second))) then best = p end
+  end
+  return best, best and "highest pair sum" or "no pair"
+end
+
+local function liftPairRow(r, p, bands, first)
+  local out = copyRow(r)
+  out.pairBase = first and p.a or p.baseB
+  out.pairOrder = first and 1 or 2
+  if bands then
+    out.band, out.pairInner = p.band, p.inner
+    out.bandInfo = copyRow(r.bandInfo or {})
+    out.bandInfo.moves = {}
+    for _, move in ipairs((r.bandInfo or {}).moves or {}) do out.bandInfo.moves[#out.bandInfo.moves + 1] = move end
+    out.bandInfo.moves[#out.bandInfo.moves + 1] = "pair with " .. (first and p.second or p.first) .. ": lifts " .. p.cost
+  else
+    out.score = p.score
+  end
+  return out
+end
+
+-- Shared by the shown ranking and the trial's other order. Only copies of selected rows are lifted.
+local function rankScored(out, ctx, W, bands)
+  if bands then M.applyBands(out, ctx, W) else scoreSort(out) end
+  local p = bestPair(out, ctx, W, bands)
+  local s = pairState(false)
+  local kept = s and s.secondOpen and s.plans[bands and "bands" or "score"]
+  if kept and s.lastClaim == kept.first and not s.claimed[kept.second] then
+    for i, r in ipairs(out) do
+      if r.name == kept.second then
+        local immuneCtx = withImmunities(ctx, kept.grants)
+        local lifted = M.scoreBoon(offerName(r), immuneCtx, W, r.screenDesc)
+        lifted.offerName, lifted.screenDesc = offerName(r), r.screenDesc
+        if bands then M.applyBands({ lifted }, immuneCtx, W) end
+        local alive = M.bandOf(lifted, immuneCtx, W, M.boonStatOf(lifted.name)) ~= 0
+        if alive and not lifted.blocked then
+          out[i] = liftPairRow(lifted, kept, bands, false)
+          out.pair, out.pairRemaining = kept, true
+          if bands then bandSort(out) else scoreSort(out) end
+          return out
+        end
+      end
+    end
+  end
+  out.pair = p
+  if p and M.offerPicks(ctx) >= 2 then
+    -- The maintainer's rule: one band above the better member, or their combined score with bands off.
+    for i, r in ipairs(out) do
+      if r.name == p.first then out[i] = liftPairRow(r, p, bands, true)
+      elseif r.name == p.second then
+        local lifted = copyRow(p.b)
+        if bands then
+          lifted.band, lifted.inner, lifted.bandInfo = p.bBand, p.bInner, p.bInfo
+          lifted.boonStat = M.boonStatOf(lifted.name)
+        end
+        out[i] = liftPairRow(lifted, p, bands, false)
+      end
+    end
+    if bands then bandSort(out) else scoreSort(out) end
+  end
+  return out
+end
+
 -- Every offered boon, best first (ties by name, so the order never flickers). `bands`: true sorts by kind bands, false by the
 -- score; nil asks M.bandRankOn (without a draw: the cape pick, 021, follows the arm the screen drew).
 function M.rankOffer(list, ctx, W, bands)
@@ -1592,28 +1755,88 @@ function M.rankOffer(list, ctx, W, bands)
     local n = type(b) == "table" and b.name or b
     if type(n) == "string" and not seen[n] then
       seen[n] = true
-      out[#out + 1] = M.scoreBoon(n, ctx, W, type(b) == "table" and b.description or nil)
+      local desc = type(b) == "table" and b.description or nil
+      local r = M.scoreBoon(n, ctx, W, desc)
+      r.offerName, r.screenDesc = n, desc
+      out[#out + 1] = r
     end
   end
   if bands == nil then bands = M.bandRankOn(false) end
-  if bands then M.applyBands(out, ctx, W) else scoreSort(out) end
-  return out
+  return rankScored(out, ctx, W, bands)
 end
 
 -- The other order's RECOMMEND, for the trial's record: the name that the band ranking (or today's sort) would recommend on the
 -- same options. It works on copies: the options of the screen keep their own order and their own blocks.
 function M.otherRecommend(ranked, ctx, W, bands)
+  ctx, W = ctx or M._advisorContext(), W or M.boonWeights()
   local copy = {}
   for i, r in ipairs(ranked or {}) do
     local c = {}
-    for k, v in pairs(r) do c[k] = v end
+    for k, v in pairs(r.pairBase or r) do c[k] = v end
     -- A block that the bands set is no block of today's sort: the copy starts from scoreBoon's own block.
     if c.bandBlocked then c.blocked, c.bandBlocked = nil, nil end
+    c.band, c.inner, c.bandInfo, c.boonStat = nil, nil, nil, nil
+    c.pairBase, c.pairInner, c.pairOrder = nil, nil, nil
     copy[i] = c
   end
-  if bands then M.applyBands(copy, ctx, W) else scoreSort(copy) end
+  rankScored(copy, ctx, W, bands)
   local best, _, allBlocked = M.recommendOf(copy)
-  return best and not allBlocked and best.name or nil
+  return best and not allBlocked and best.name or nil, copy.pair
+end
+
+-- Keep these hooks here so the parser remains the sole owner of claim resolution and recording.
+-- 004 removes the confirmed claim from mnemClaims; read its resolved name before that happens.
+local onBoonClaimConfirmed = M.onBoonClaimConfirmed
+if onBoonClaimConfirmed then
+  function M.onBoonClaimConfirmed(...)
+    local pending = ataxiaTemp and ataxiaTemp.mnemClaims and ataxiaTemp.mnemClaims[1]
+    local taken = pending and pending.name
+    local offered = M.run and M.run.lastOffered
+    onBoonClaimConfirmed(...)
+    if taken and offered == (M.run and M.run.lastOffered) then
+      local s = pairState(true)
+      if s then s.confirmed = taken end
+    end
+  end
+end
+
+-- Clear at the new screen's header, before contemplation or its summary can run.
+local onBoonsOffered = M.onBoonsOffered
+if onBoonsOffered then
+  function M.onBoonsOffered(...)
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.mnemBoonPair = nil
+    return onBoonsOffered(...)
+  end
+end
+
+function M.onAnotherPick()
+  local s = pairState(false)
+  local why
+  if not s then why = "no current offer state"
+  elseif not s.confirmed then why = "no confirmed claim on this screen"
+  elseif not ((M.run and M.run.active) or (ataxiaBasher and ataxiaBasher.inMnemosyne)) then why = "not in a run" end
+  local taken = s and s.confirmed and M._resolveClaim(s.confirmed, s.offered)
+  if not why and not taken then why = "the confirmed claim names no option of this screen" end
+  if why then
+    M.echo("<yellow>Boon advisor: no second-pick ranking -- " .. why .. ".<reset>")
+    return nil, why
+  end
+  local base = M._baseBoonName and M._baseBoonName(taken) or taken
+  s.lastClaim = base
+  s.claimed[base], s.secondOpen, s.confirmed = true, true, nil
+  local rest = {}
+  for _, n in ipairs(s.offered) do
+    local name = M._baseBoonName and M._baseBoonName(n) or n
+    if not s.claimed[name] then rest[#rest + 1] = n end
+  end
+  if #rest == 0 then
+    why = "no options remain after the confirmed claim"
+    M.echo("<yellow>Boon advisor: no second-pick ranking -- " .. why .. ".<reset>")
+    return nil, why
+  end
+  -- It is still the original screen: update the cape's advice, but do not write another trial row.
+  return M.offerSummary(rest, { secondPick = true })
 end
 
 -- THE REROLL HINT with bands: every option dead, or the best is Costly or Restoration at full health, or it is band 1 with an
@@ -1637,7 +1860,7 @@ function M.bandMargin(best, second)
   if best.band ~= second.band then
     return "band " .. best.band .. " vs band " .. second.band
   end
-  return "by " .. (best.inner - second.inner) .. " inside band " .. best.band
+  return "by " .. ((best.pairInner or best.inner) - (second.pairInner or second.inner)) .. " inside band " .. best.band
 end
 
 -- `BOON REROLL to discard these options and see new ones (1 remaining).` (trigger mnemosyne/094)
@@ -1715,10 +1938,22 @@ offerSummaryBody = function(list, opts)
   local ctx = M._advisorContext()
   -- The band ranking or today's sort (M.bandRankOn): a saved setting, or this wade's arm of the trial, drawn here.
   -- `mnem advise` (noRecord) only reads: its screen is gone, and a draw there would take the arm off a screen of the player's.
-  local okArm, bands, armHow = pcall(M.bandRankOn, not (opts and opts.noRecord))
+  local okArm, bands, armHow = pcall(M.bandRankOn, not (opts and (opts.noRecord or opts.secondPick)))
   if not okArm then bands, armHow = false, "fault" end
   local ranked = M.rankOffer(list, ctx, W, bands)
-  if #ranked == 0 then return nil end
+  if #ranked == 0 then
+    M.echo("<yellow>Boon advisor: no options to rank.<reset>")
+    return nil, "no options to rank"
+  end
+  if not (opts and opts.noRecord) and M.run and ((opts and opts.secondPick)
+    or (M._sameOffer and M._sameOffer(M.run.lastOffered, list))) then
+    local s = pairState(true)
+    if s then
+      local _, otherPair = M.otherRecommend(ranked, ctx, W, not bands)
+      s.plans[bands and "bands" or "score"] = ranked.pair
+      s.plans[bands and "score" or "bands"] = otherPair
+    end
+  end
   local offered = {}
   for _, r in ipairs(ranked) do offered[r.name] = true end
   -- The trial's arm, once a wade: the player sees which order this wade uses.
@@ -1777,6 +2012,14 @@ offerSummaryBody = function(list, opts)
     local okCape, capeLine = pcall(ataxiaCape.screenLine)
     if okCape and capeLine then M.echo("<cadet_blue>" .. capeLine .. "<reset>") end
   end
+  local pair = ranked.pair
+  if pair and ranked.pairRemaining then
+    M.echo("<cyan>PAIR (remaining pick): <gold>" .. pair.second .. "<reset> -- " .. pair.first .. " already claimed; immune to " .. pair.cost)
+  elseif pair then
+    local when = M.offerPicks(ctx) >= 2 and "2 picks" or "next two-pick screen"
+    M.echo("<cyan>PAIR (" .. when .. "): <gold>" .. pair.first .. "<reset> first, then <gold>" .. pair.second
+      .. "<reset> -- " .. pair.first .. " makes you immune to " .. pair.cost .. ", so " .. pair.second .. " costs nothing")
+  end
   local best, second, allBlocked = M.recommendOf(ranked) -- a blocked boon never takes it (above)
   local margin = second and (best.score - second.score) or best.score
   -- With bands the score gap can be negative (a lower score in a higher band): the margin says the bands, or the inner gap.
@@ -1791,7 +2034,7 @@ offerSummaryBody = function(list, opts)
   end
   -- The trial's record of this screen (the wade log, 020 `band` row): the arm, the band RECOMMEND and today's. The pick is the
   -- claim row of the same screen. Every screen in a wade, also with a saved setting (then `how` says so). A fault costs the row.
-  if (armHow == "trial" or armHow == "setting") and not (opts and opts.noRecord) then
+  if (armHow == "trial" or armHow == "setting") and not (opts and (opts.noRecord or opts.secondPick)) then
     pcall(function()
       -- The same test as M.bandRankOn: after a reload run.active is false while the screen is inside the tower.
       if not (ataxiaWades and ataxiaWades.onBand and type(run) == "table"

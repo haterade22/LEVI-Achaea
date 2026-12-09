@@ -37,4 +37,6 @@ patterns:
 -- screen stays open for another, with no new screen printed. Verbatim:
 -- kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt:170-176. The death cape's pick (mnemosyne/021)
 -- opens its screen again with the options left, so the stack is kept through the second pick too.
-if ataxiaCape and ataxiaCape.onAnotherPick then ataxiaCape.onAnotherPick() end
+local M = ataxia and ataxia.mnemosyne
+if M and M.onAnotherPick then pcall(M.onAnotherPick) end
+if ataxiaCape and ataxiaCape.onAnotherPick then pcall(ataxiaCape.onAnotherPick) end

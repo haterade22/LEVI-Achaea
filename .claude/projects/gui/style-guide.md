@@ -205,7 +205,7 @@ highlight takes one of these families, or a new row here first.
 
 | Family | Highlight | Means | Examples |
 |---|---|---|---|
-| LANDED | `chartreuse`, bold | our attack or ability LANDED on the target | Bisect, Flourish, Spirit Rend (`highlighting/035`), a staffcast hit |
+| LANDED | `chartreuse`, bold | our attack or ability LANDED on the target | Bisect, Flourish, Spirit Rend (`highlighting/035`), a staffcast hit; `highlighting/081_Own_Attack_Marker.lua`: our attack line (a hit may still miss or rebound) |
 | OURS | `DodgerBlue` | our defence is up, our own proc, our own stance or form | shield, paragon, transcendence, Rain form |
 | GOOD | `medium_sea_green` | a good effect landed on us: a cure, a heal, restoration | `058_Human_Spirit_Proc.lua`, herbs |
 | LOUD | `goldenrod`, bold | loud but not alarming: a boon rider fired (the same meaning as CAUTION) | `064_Belch_Highlight.lua` |

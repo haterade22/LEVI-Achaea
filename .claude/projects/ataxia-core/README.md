@@ -105,6 +105,38 @@
 
 ### Party calls (every automatic call) - v4.7.516, widened v4.7.517
 
+Own attacks in group fights (`highlighting/081_Own_Attack_Marker.lua`) get a bold chartreuse `>> ` prefix when a
+known active attack phrase with `you` comes before a room player or our target. The phrases come from the existing
+attack triggers and do not depend on our class. Perception, passive hits, chat and lines naming a player before
+`you` are excluded. Room names come from `ataxia.playersHere`, which follows arrivals and departures; our own name
+is excluded. The last GMCP snapshot is a fallback only when the live list is unavailable.
+This marks an attempt, including a miss or rebound. `levi attackmark on|off` saves `ataxia.settings.attackmark`;
+unset means on (`016_Targeting_Functions.lua`, `levi_attackMarkCommand`). Only the prefix takes the colour.
+
+Queued attacks on an old target (`ataxia/003_Queueing_Related.lua`): the existing held handlers (triggers 001/007)
+record each automatic balance, class balance or equilibrium entry in `ataxiaTemp.attackQueue`, including repeats.
+`mnemosyne/114` records `Added` and `Prepended` manual entries, including conditional and class balance queues.
+It shares its existing `Added LVMOVE` observer with the recorder and keeps the escape watcher notification.
+`switchTarget` passes the old and new names to the queue guard. If every observed entry names the old target,
+it sends `clearqueue all` and one ALERT echo. A mixed queue stays intact with a warning, so an escape or cure
+is not discarded. Known round aliases and a standing-shield hold also block that clear if they may own another
+action. A shield sent before its server reply also blocks the clear. An expired prone hold is checked through its
+expiry function. The run-line trigger (`clean-up/001`) removes one matching entry, preferring the same queue and
+then an automatic hold when the run says `free`. It warns if the command names another target. The alias fallback
+also protects observed escapes and cures in a queue it would clear.
+The queue observer (`clean-up/001`) drops cleared entries. The basher trigger (`clean-up/016`) only matches
+free/all clears, so another queue's clear cannot consume its owed reply or reset its queued entry.
+The existing `006_GAG` and `clean-up/002` deletion patterns still hide the system line.
+The observations reset on connection, disconnection, `logged in` and script reload. Reload replaces event handlers.
+This record depends on queue alerts. Entries already queued before observation, hidden server aliases and live
+clear-versus-recovery races are not verified. The captured failure is `.tmp/bp/desitru.log:2646,2720,2852-2860`.
+
+Rebound damage (`limb/004_dealt_limb_damage.lua`): both damage patterns stop when the name is `yourself`, case
+ignored. They send no party call, add no limb-counter hit and do not train target damage estimates. One DANGER
+echo says `REBOUND: your <limb> took <amount>%`. The captured carve line and bad party call are
+`.tmp/bp/desitru.log:2856-2857`; the first pattern's self form is a defensive test fixture, not a captured line.
+Queue and rebound echoes run after the trigger pass so a gag of the game line cannot remove them.
+
 - **A party leader's call is relayed** (2026-12-02). `pl <name>` sets the leader. Their `Target:` call
   switches our target through the `t` alias, which sends `pt target: <name>`. `relay` turns that off,
   and the `t` alias no longer turns it back on. Retardation and aeon hold the relay off and put the

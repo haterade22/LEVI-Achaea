@@ -85,6 +85,7 @@ some of the records are of that class, so a count over all of them says nothing.
 From `kb/raw/live/boon_claim_refused_2026-12-03.txt` and the wade log of that day (48 claims: 45 taken, 3 refused, none without an answer).
 
 - Taken: `A fulgent eddy falls still.`, at once. With a second pick, `Claim another boon.` follows, and no new screen: the next claim takes another option of the same screen (`kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt:170-176`). **CONFIRMED (live)**. Trigger `mnemosyne/130` reads the line for the death cape's pick.
+- Two picks at ripple 1 and each fifth ripple: **OURS (our database, 2026-12-09)**, `.wades/wades.db`, `offers`: at ripple 1, 185 of 206 screens with a claim had 2 claims; on ripples divisible by 5 without Negotiator, 631 of 771 had 2 and 19 had 3. The advisor uses two picks for those ripples; it does not predict Negotiator's extra pick.
 - Refused: `No such echo of power lingers for you to claim.` The screen stays open and nothing is spent. **CONFIRMED (live)**, for a wrong name.
 - An option `(ECHO) Legacy` is claimed as `legacy`. **CONFIRMED (live)**
 - The beginning of a name (`phys`) is refused. **INFERRED** from one refused claim that our code read as Physical Mastery; the typed text is not kept.

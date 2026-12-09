@@ -16,7 +16,7 @@ local SCRIPT = "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/019_Go_Wade.lu
 local RULE = string.rep("-", 80)
 
 local W          -- the game
-local sent, echoes, timers, handlers, now, nextId, disk
+local sent, echoes, timers, handlers, now, nextId, disk, reasons
 
 local function has(list, text)
   for _, s in ipairs(list) do if s:find(text, 1, true) then return true end end
@@ -32,6 +32,11 @@ local function at(list, text) for i, s in ipairs(list) do if s == text then retu
 getEpoch = function() return now end
 getMudletHomeDir = function() return "/profile" end
 ataxiaEcho = function(m) echoes[#echoes + 1] = m end
+leviEcho = function(tag, m)
+  echoes[#echoes + 1] = m
+  W.leviMessages[#W.leviMessages + 1] = m
+  expect(tag).toBe(nil) -- Existing Go Wade output has no subsystem tag.
+end
 isPrompt = function() return false end
 tempTimer = function(d, fn) nextId = nextId + 1; timers[nextId] = { at = now + d, fn = fn }; return nextId end
 killTimer = function(id) timers[id] = nil end
@@ -79,7 +84,7 @@ end
 -- One game row: our permanent triggers first, then the temporary ones.
 local HOOKED = { "001_Run_Start", "004_Boons_Offered", "006_Go", "007_Death", "118_Wade_Ceased", "119_Rune_Sketched",
   "120_Coin_Flipped", "121_Coin_Experience", "122_Coin_In_Def", "127_Astronomy_No_Focus", "128_Rune_Already_On",
-  "129_Coin_Too_Soon" }
+  "129_Coin_Too_Soon", "131_Class_Switch_Aggressive" }
 local function row(text)
   line = text
   local waiting = W.next            -- a line trigger armed by this row waits for the next one
@@ -114,6 +119,9 @@ end
 local NO_FOCUS = "Your city is not focusing upon an astronomical body."
 local NO_DUPLICATE = "There is no need to duplicate runes."
 local TOO_SOON = "Fate will not be tempted twice so soon, and a faceless coin lies inert in your palm."
+-- Verbatim maintainer paste, 2026-12-09. The durations below are test inputs, not game facts.
+local AGGRESSIVE = "You have been aggressive too recently to switch class."
+local AGGRESSIVE_NOTICE = "gowade: aggressive too recently to switch class -- trying again every 8 s (up to 5 min). gowade stop ends it."
 
 local PHRASE = { jera = "shaped like a mighty oak", algiz = "resembling an elk", berkana = "like a lion" }
 local function lookMe()
@@ -131,6 +139,10 @@ send = function(cmd)
   sent[#sent + 1] = cmd
   if cmd == "look me" then after(0.1, lookMe)
   elseif cmd:find("^class switch ") then
+    W.switchSends[#W.switchSends + 1] = { at = now, cmd = cmd }
+    if W.aggressive and W.aggressive(cmd) then
+      return after(0.1, function() row(AGGRESSIVE) end)
+    end
     if W.noSwitch and W.noSwitch(cmd) then return end
     use("bal", 4)
     local c = cmd:match("^class switch (%w+)")
@@ -198,8 +210,11 @@ local COIN_DEF = "You have an experience bonus from a faceless coin lasting anot
 
 local function reset(opts)
   sent, echoes, timers, handlers, now, nextId, disk = {}, {}, {}, {}, 1000000, 0, nil
+  reasons = {}
+  ataxiaWhy = { open = function() end, close = function() end,
+    hold = function(fmt, reason) reasons[#reasons + 1] = string.format(fmt, reason) end }
   W = { trigs = {}, runes = {}, pad = 9, orrery = true, flip = HEADS, next = {}, painted = {},
-        gossip = { [30417] = true }, wades = 0, breaks = 0, busyUntil = 0, noPath = {} }
+        gossip = { [30417] = true }, wades = 0, breaks = 0, busyUntil = 0, noPath = {}, switchSends = {}, leviMessages = {} }
   for k, v in pairs(opts or {}) do W[k] = v end
   gmcp = { Room = { Info = { num = 9559, name = "Before a carved tunnel" } }, Char = { Status = { class = "Magi" } } }
   ataxia = {
@@ -311,6 +326,176 @@ describe("gowade, the whole trip", function()
       advance(1)
       expect(has(echoes, "runes up")).toBe(true)
     end
+  end)
+end)
+
+describe("gowade, aggression blocks a class switch", function()
+  -- Break-back: apply SWITCH_LIMIT even while aggressiveWait is active. The first test must fail.
+  local function blocked(target)
+    reset({ runes = { jera = true, algiz = true, berkana = true },
+      aggressive = function(cmd) return cmd == "class switch " .. target end })
+    ataxiaGoWade_start()
+    advance(target == "magi" and 10 or 1)
+    expect(ataxiaTemp.goWade.job).toBe("switch " .. (target == "magi" and "Magi" or "Alchemist"))
+  end
+
+  it("keeps the same switch alive past 100 s, retries every 8 s, and echoes once", function()
+    blocked("alchemist")
+    local r = ataxiaTemp.goWade
+    local first = W.switchSends[1].at + 0.1 -- The model delivers the refusal after the send.
+    advance(120)
+    expect(ataxiaTemp.goWade).toBe(r)
+    expect(r.stage).toBe("buff")
+    expect(r.job).toBe("switch Alchemist")
+    expect(r.skip.astronomy).toBe(nil)
+    expect(#W.switchSends > 1).toBe(true)
+    for i = 2, #W.switchSends do
+      expect(W.switchSends[i].at - W.switchSends[i - 1].at).toBe(8)
+    end
+    expect(r.aggressiveWait.since).toBe(first)
+    expect(count(echoes, AGGRESSIVE_NOTICE)).toBe(1)
+    expect(count(W.leviMessages, AGGRESSIVE_NOTICE)).toBe(1)
+    expect(W.wades).toBe(0)
+    ataxiaGoWade_command("status")
+    expect(has(echoes, "aggression wait for Alchemist since epoch " .. tostring(first))).toBe(true)
+    expect(has(echoes, tostring(#W.switchSends) .. " tries")).toBe(true)
+  end)
+
+  it("records success and echoes the measured wait once, including the final return to our class", function()
+    for _, target in ipairs({ "alchemist", "magi" }) do
+      blocked(target)
+      local r, first = ataxiaTemp.goWade, ataxiaTemp.goWade.aggressiveWait.since
+      advance(120)
+      W.aggressive = nil
+      local observedAt = math.ceil((r.sentAt + 8) * 2) / 2 + 0.5
+      advance(observedAt - now)
+      expect(r.aggressiveWait.switchedAt).toBe(observedAt)
+      local msg = "gowade: switched after " .. string.format("%.0f", observedAt - first) .. " s of aggression wait."
+      expect(count(echoes, msg)).toBe(1)
+      advance(120)
+      expect(count(echoes, msg)).toBe(1)
+      expect(W.wades).toBe(1)
+      expect(gmcp.Char.Status.class).toBe("Magi")
+      expect(disk.aggressiveWait).toBe(nil)
+      expect(ataxia.goWade).toBe(nil)
+    end
+  end)
+
+  it("stops at the 300 s bound for both a buff and the origin, naming the refusal", function()
+    for _, target in ipairs({ "alchemist", "magi" }) do
+      blocked(target)
+      local r = ataxiaTemp.goWade
+      advance(r.aggressiveWait.since + 299.5 - now)
+      expect(ataxiaTemp.goWade).toBe(r)
+      advance(1)
+      expect(ataxiaTemp.goWade).toBe(nil)
+      expect(has(echoes, AGGRESSIVE)).toBe(true)
+      expect(W.wades).toBe(0)
+      local n = #sent
+      advance(30)
+      expect(#sent).toBe(n)
+    end
+  end)
+
+  it("gowade stop ends the wait and a new run gets its own wait and notice", function()
+    blocked("alchemist")
+    local first = ataxiaTemp.goWade.aggressiveWait.since
+    ataxiaGoWade_command("stop")
+    local n = #sent
+    advance(20)
+    expect(#sent).toBe(n)
+    ataxiaGoWade_start()
+    advance(1)
+    expect(ataxiaTemp.goWade.aggressiveWait.since > first).toBe(true)
+    expect(count(echoes, AGGRESSIVE_NOTICE)).toBe(2)
+  end)
+
+  it("keeps the refused switch when a buff arrives and respects lost balance", function()
+    blocked("alchemist")
+    local r = ataxiaTemp.goWade
+    ataxia.defences.astronomy = true
+    ataxia.vitals.bal = false
+    local n = #W.switchSends
+    advance(120)
+    expect(ataxiaTemp.goWade).toBe(r)
+    expect(r.job).toBe("switch Alchemist")
+    expect(#W.switchSends).toBe(n)
+    expect(W.wades).toBe(0)
+    ataxia.vitals.bal = true
+    advance(0.5)
+    expect(#W.switchSends).toBe(n + 1)
+  end)
+
+  it("starts a fresh wait when the return switch is also refused in the same run", function()
+    blocked("alchemist")
+    local r, first = ataxiaTemp.goWade, ataxiaTemp.goWade.aggressiveWait
+    advance(120)
+    W.aggressive = function(cmd) return cmd == "class switch magi" end
+    advance(20)
+    expect(ataxiaTemp.goWade).toBe(r)
+    expect(first.switchedAt ~= nil).toBe(true)
+    expect(r.aggressiveWait.target).toBe("Magi")
+    expect(r.aggressiveWait.since > first.switchedAt).toBe(true)
+    expect(r.aggressiveWait.switchedAt).toBe(nil)
+    expect(count(echoes, AGGRESSIVE_NOTICE)).toBe(2)
+    advance(160) -- Beyond the first wait's limit, within the return wait's limit.
+    expect(ataxiaTemp.goWade).toBe(r)
+    expect(W.wades).toBe(0)
+  end)
+
+  it("ignores and explains a refusal outside a pending switch, including stale job state", function()
+    reset()
+    row(AGGRESSIVE)
+    expect(ataxiaTemp.goWade).toBe(nil)
+    expect(has(reasons, "ignored aggression refusal: no class switch is waiting")).toBe(true)
+    expect(#echoes).toBe(0)
+    local changed, reason = ataxiaGoWade_onAggressive()
+    expect(changed).toBe(false)
+    expect(reason).toContain("no class switch is waiting")
+    ataxiaGoWade_start()
+    row(AGGRESSIVE) -- LOOK ME is still pending.
+    expect(ataxiaTemp.goWade.aggressiveWait).toBe(nil)
+    expect(#W.switchSends).toBe(0)
+    advance(1) -- The first switch succeeded; no pending switch despite r.job.
+    row(AGGRESSIVE)
+    expect(ataxiaTemp.goWade.aggressiveWait).toBe(nil)
+    expect(count(echoes, AGGRESSIVE_NOTICE)).toBe(0)
+    expect(has(reasons, "ignored aggression refusal: no class switch is waiting")).toBe(true)
+    expect(has(echoes, "ignored aggression refusal")).toBe(false)
+  end)
+
+  it("does not start a wait for a switch that has not been sent", function()
+    reset()
+    ataxia.vitals.bal = false
+    ataxiaGoWade_start()
+    advance(1)
+    expect(ataxiaTemp.goWade.job).toBe("switch Alchemist")
+    row(AGGRESSIVE)
+    expect(#W.switchSends).toBe(0)
+    expect(ataxiaTemp.goWade.aggressiveWait).toBe(nil)
+    expect(has(reasons, "ignored aggression refusal: no class switch is waiting")).toBe(true)
+    expect(has(echoes, "ignored aggression refusal")).toBe(false)
+  end)
+
+  it("matches only the exact whole refusal line", function()
+    local p = TL.patterns(DIR .. "131_Class_Switch_Aggressive.lua")
+    expect(#p).toBe(1)
+    expect(p[1].type).toBe(3)
+    expect(TL.anyMatches(p, AGGRESSIVE)).toBe(true)
+    expect(TL.anyMatches(p, 'Someone says, "' .. AGGRESSIVE .. '"')).toBe(false)
+    expect(TL.anyMatches(p, AGGRESSIVE .. " More words.")).toBe(false)
+    expect(TL.anyMatches(p, "You have been aggressive too recently")).toBe(false)
+  end)
+
+  it("a known last attack does not delay the first switch without the game's refusal", function()
+    reset()
+    bashStats = { lastDamageAt = now }
+    tekura = { state = { lastAttackTime = now } }
+    ataxiaGoWade_start()
+    advance(1)
+    expect(count(sent, "class switch alchemist")).toBe(1)
+    expect(ataxiaTemp.goWade.aggressiveWait).toBe(nil)
+    expect(count(echoes, AGGRESSIVE_NOTICE)).toBe(0)
   end)
 end)
 

@@ -515,13 +515,162 @@ function ataxia_roundDeliver(cmd)
   return "queue " .. verb .. " " .. into .. " " .. name
 end
 
--- Triggers 001 and 007: the game held `text` for a recovery ("... was added to your balance queue.").
--- Only a command that names the target counts, so a held `touch shield` does not cost a clear below.
-function ataxia_roundHeld(text)
-  if ataxia_roundMode() ~= "alias" or type(text) ~= "string" then return end
+-- Observed automatic queues, independent of class and raw/alias round delivery.
+-- HELP QUEUE: kb/inbox/snapshot.txt:1475-1504. The game owns these entries, not our dispatcher.
+-- Keep duplicates: each run line removes ONE copy. Names survive a clear to warn about a run
+-- already in flight (.tmp/bp/desitru.log:2646,2720,2852,2926). No guessed expiry time.
+local function attackQueueState()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.attackQueue = ataxiaTemp.attackQueue or { entries = {}, names = {} }
+  return ataxiaTemp.attackQueue
+end
+
+-- A reconnect or a new login invalidates observations of the old server queue.
+-- Register here so the queue recorder owns its lifecycle, including script reloads.
+local function resetAttackQueue()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.attackQueue = nil
+end
+resetAttackQueue()
+ataxiaTemp.attackQueueEvents = ataxiaTemp.attackQueueEvents or {}
+for _, event in ipairs({ "sysConnectionEvent", "sysDisconnectionEvent", "logged in" }) do
+  local handlers = ataxiaTemp.attackQueueEvents
+  if handlers[event] and killAnonymousEventHandler then pcall(killAnonymousEventHandler, handlers[event]) end
+  if registerAnonymousEventHandler then handlers[event] = registerAnonymousEventHandler(event, resetAttackQueue) end
+end
+
+local function rememberQueueName(state, name)
+  if type(name) ~= "string" or not name:match("^%a+$") then return false, "not a player name" end
+  state.names[name:lower()] = name:sub(1, 1):upper() .. name:sub(2):lower()
+  return true, "player name remembered"
+end
+
+local function queueNames(state)
+  rememberQueueName(state, target)
+  local room = gmcp and gmcp.Room
+  for _, p in pairs((room and room.Players) or {}) do
+    if type(p) == "table" then rememberQueueName(state, p.name) end
+  end
+end
+
+local function namesTarget(command, name)
+  if type(command) ~= "string" or type(name) ~= "string" or not name:match("^%a+$") then
+    return false, "no player name to compare"
+  end
+  return command:lower():find("%f[%w_]" .. name:lower() .. "%f[^%w_]") ~= nil, "whole-word name comparison"
+end
+
+local function queueText(text)
+  return text:lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")
+end
+
+local function queueType(text)
+  local q = queueText(text)
+  return q == "class balance" and "class" or q
+end
+
+local function queueAlert(message)
+  -- System queue lines are deleted by 006_GAG. Freeze the message before deferring it.
+  local text = "<magenta>" .. message .. "<reset>"
+  tempTimer(0, function()
+    ataxiaEcho(text)
+    if leviHighlight then leviHighlight("alert", message) end
+  end)
+end
+
+-- Existing clean-up/001 calls this once per run line, before the other queue readers.
+function ataxia_attackQueueRan(command, qtype)
+  if type(command) ~= "string" then return false, "no queued command text" end
+  qtype = qtype and queueType(qtype)
+  local state = attackQueueState()
+  queueNames(state)
+  local normalized = queueText(command)
+  local removed = false
+  for i, entry in ipairs(state.entries) do
+    if entry.command == normalized and (not qtype or entry.queue == qtype:lower()) then
+      table.remove(state.entries, i)
+      removed = true
+      break
+    end
+  end
+  -- Captured holds can run as free (kb/mechanics/balance-and-queueing.md:250-251).
+  -- Prefer the exact queue above; otherwise remove only the first matching hold.
+  if not removed and qtype and qtype:lower() == "free" then
+    for i, entry in ipairs(state.entries) do
+      if entry.command == normalized then table.remove(state.entries, i); removed = true; break end
+    end
+  end
+  -- Command word is not a victim. Only whole argument words can name a player.
+  local args = normalized:match("^%S+%s+(.+)$") or ""
+  for word in args:gmatch("[%w_]+") do
+    local name = state.names[word]
+    if name and target ~= nil and word ~= tostring(target):lower() then
+      queueAlert("queued attack on " .. name .. " ran; your target is " .. tostring(target))
+      return true, "warned about an old-target queued command"
+    end
+  end
+  return removed, removed and "removed one queued command" or "no matching observed queue entry"
+end
+
+-- Existing clean-up/001: a manual cq all must empty our record too. A free clear does
+-- not empty the automatic balance queue. Keep names for the in-flight warning above.
+function ataxia_attackQueueCleared(qtype)
+  if type(qtype) ~= "string" then return false, "no cleared queue type" end
+  local state = attackQueueState()
+  qtype = queueType(qtype)
+  for i = #state.entries, 1, -1 do
+    if qtype == "all" or state.entries[i].queue == qtype then table.remove(state.entries, i) end
+  end
+  return true, "observed " .. qtype .. " queue clear"
+end
+
+local function clearOldAttacks(oldTarget, newTarget)
+  local state = attackQueueState()
+  rememberQueueName(state, oldTarget)
+  rememberQueueName(state, newTarget)
+  if tostring(oldTarget):lower() == tostring(newTarget):lower() then return "same", "target did not change" end
+  local count, mixed = 0, false
+  for _, entry in ipairs(state.entries) do
+    if namesTarget(entry.command, oldTarget) then count = count + 1 else mixed = true end
+  end
+  local shieldHeld = ataxia_proneShieldHolding and ataxia_proneShieldHolding()
+  if shieldHeld or ataxiaTemp.shieldQueuedAt then mixed = true end
+  if count == 0 and not mixed then return "none", "no observed queued command names the old target" end
+  -- A known manual round alias is another queue owner. Do not erase a cure or move there.
+  local rs = ataxiaTemp.roundSend
+  for q in pairs((rs and rs.queued) or {}) do
+    local alias = rs.aliases["lv" .. q]
+    if not alias or not namesTarget(alias.text, oldTarget) then mixed = true end
+  end
+  local bs = ataxiaTemp.bashSend
+  if bs and bs.queued and not namesTarget(bs.body, oldTarget) then mixed = true end
+  if mixed then
+    queueAlert("target is " .. tostring(newTarget) .. ": " .. count .. " queued attacks on " .. tostring(oldTarget)
+      .. "; queue kept because another entry may be an escape or cure")
+    return "mixed", "another queue entry does not name the old target"
+  end
+  send("clearqueue all")
+  state.entries = {}
+  if rs then rs.queued, rs.heldAt, rs.slowAt = {}, nil, nil end
+  queueAlert("target is " .. tostring(newTarget) .. ": cleared " .. count .. " queued attacks on " .. tostring(oldTarget))
+  return "cleared", "all observed entries named the old target"
+end
+
+-- Triggers 001 and 007: reuse their held handler, including equilibrium cures so a
+-- mixed queue is protected. No second trigger for the same automatic-queue line.
+function ataxia_roundHeld(text, qtype)
+  if type(text) ~= "string" then return false, "no held command text" end
+  local state = attackQueueState()
+  queueNames(state)
+  local full = matches and matches[1] or ""
+  qtype = qtype or full:match(" was added to your (.-) queue%.$") or "balance"
+  qtype = queueType(qtype)
+  state.entries[#state.entries + 1] = { command = queueText(text), queue = qtype }
+  if ataxia_roundMode() ~= "alias" then return true, "recorded automatic queue entry in raw mode" end
   if type(target) == "string" and target ~= "" and text:lower():find(target:lower(), 1, true) then
     roundState().heldAt = getEpoch()
   end
+  return true, "recorded automatic queue entry in alias mode"
 end
 
 -- switchTarget, for a new name. Our alias keeps the old name until the next press, and it fired at the
@@ -529,10 +678,51 @@ end
 -- a held command alone, so only CLEARQUEUE ALL reaches one: 0 of 82 held commands in our logs ran after
 -- `All queued commands cleared.` unless sent again. It also takes any other queued command, so it goes
 -- only when a held command names the target. The clear can lose a race with a recovery already in flight.
-function ataxia_roundTargetChanged()
+function ataxia_roundTargetChanged(oldTarget, newTarget)
+  if newTarget ~= nil then
+    local action, reason = clearOldAttacks(oldTarget, newTarget)
+    if action == "cleared" or action == "same" then return action == "cleared", reason end
+    -- "mixed": the entry that may be an escape or a cure stays, but our own alias round still names the
+    -- old target, so its queue is cleared, as before v4.7.648: only a queue where no seen entry is
+    -- something else, and nothing while a shield is sent with its queue not yet known.
+    local rs = ataxiaTemp and ataxiaTemp.roundSend
+    if action == "mixed" and rs and ataxia_roundMode() == "alias" then
+      if (ataxia_proneShieldHolding and ataxia_proneShieldHolding()) or ataxiaTemp.shieldQueuedAt then
+        return false, "mixed queue: a shield is on its way, nothing cleared"
+      end
+      local cleared = {}
+      for q in pairs(rs.queued) do
+        local other = false
+        for _, entry in ipairs((ataxiaTemp.attackQueue and ataxiaTemp.attackQueue.entries) or {}) do
+          if (entry.queue == q or entry.queue:match("^%w+") == q) and not namesTarget(entry.command, oldTarget) then
+            other = true
+          end
+        end
+        if not other then ataxia_rawSend("clearqueue " .. q, false); cleared[#cleared + 1] = q end
+      end
+      for _, q in ipairs(cleared) do rs.queued[q] = nil end
+      rs.heldAt, rs.slowAt = nil, nil
+      return #cleared > 0, #cleared > 0 and ("mixed queue: cleared our round in " .. table.concat(cleared, ", "))
+        or "mixed queue: every queue of our round holds another entry, nothing cleared"
+    end
+  end
   local rs = ataxiaTemp and ataxiaTemp.roundSend
-  if not rs or ataxia_roundMode() ~= "alias" then return end
-  if rs.heldAt and getEpoch() - rs.heldAt < ROUND_HELD_SECS then
+  if not rs or ataxia_roundMode() ~= "alias" then return false, "no alias round queue to clear" end
+  -- The explicit target-switch path above uses the observed entries, never an old timestamp.
+  -- Keep the no-argument legacy API, but protect mixed entries there as well.
+  if newTarget == nil then
+    local other = false
+    local shieldHeld = ataxia_proneShieldHolding and ataxia_proneShieldHolding()
+    for _, entry in ipairs((ataxiaTemp.attackQueue and ataxiaTemp.attackQueue.entries) or {}) do
+      if not namesTarget(entry.command, target) and ((rs.heldAt and getEpoch() - rs.heldAt < ROUND_HELD_SECS)
+        or rs.queued[entry.queue] or rs.queued[entry.queue:match("^%w+")]) then other = true end
+    end
+    if other or shieldHeld or ataxiaTemp.shieldQueuedAt then
+      queueAlert("target is " .. tostring(target) .. ": queue kept because another entry may be an escape or cure")
+      return false, "mixed queue protected on legacy target change"
+    end
+  end
+  if newTarget == nil and rs.heldAt and getEpoch() - rs.heldAt < ROUND_HELD_SECS then
     ataxia_rawSend("clearqueue all", false)
     -- Past the send wrapper, so its drop of a queued standing shield's stamp (misc_scripts/031) is done here.
     if ataxiaTemp then ataxiaTemp.shieldQueuedAt = nil end
@@ -540,6 +730,7 @@ function ataxia_roundTargetChanged()
     for q in pairs(rs.queued) do ataxia_rawSend("clearqueue " .. q, false) end
   end
   rs.queued, rs.heldAt, rs.slowAt = {}, nil, nil
+  return true, "cleared the previous alias round"
 end
 
 -- We expect the game's run line to name the alias ("Running queued free command: LVFREE"), until the

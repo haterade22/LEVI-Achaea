@@ -56,6 +56,7 @@ G.COIN_COOLDOWN = 24 * 3600
 G.COIN_BONUS    = 3600
 G.COIN_RECHECK  = 2 * 3600 -- the game said "too soon" to a coin that our clock called ready
 G.SWITCH_RETRY, G.SWITCH_LIMIT = 8, 100   -- the switch cooldown with our lorewarden stone is at most 1 min
+G.AGGRESSIVE_WAIT = 300 -- OUR wait limit, not the game's aggression duration (UNKNOWN).
 G.ACT_RETRY, G.ACT_TRIES       = 6, 4
 G.WALK_LIMIT    = 150
 G.QUIET         = 4         -- eq and balance up for this long: nothing of ours is still queued
@@ -74,6 +75,11 @@ G.RUNES = {
 G.PROFILE = { alchemist = "alchemist", apostate = "apoo", depthswalker = "dw", infernal = "idwc", serpent = "serp" }
 
 local function say(msg) if ataxiaEcho then ataxiaEcho("Go wade: " .. msg) end end
+local function sayAggressive(msg)
+  -- Go Wade's existing ataxiaEcho output has no subsystem tag. Keep that prefix with leviEcho.
+  if leviEcho then leviEcho(nil, "gowade: " .. msg)
+  elseif ataxiaEcho then ataxiaEcho("gowade: " .. msg) end
+end
 local function run() return ataxiaTemp and ataxiaTemp.goWade end
 local function room()
   local i = gmcp and gmcp.Room and gmcp.Room.Info
@@ -389,6 +395,27 @@ end
 ---------------------------------------------------------------------------
 -- buff: switch class for what is missing, then back
 ---------------------------------------------------------------------------
+-- Trigger mnemosyne/131. Only the game's refusal starts this wait, never a last-combat clock.
+-- Verbatim maintainer paste, 2026-12-09; kb/mechanics/mnemosyne-entry.md. Duration UNKNOWN.
+function ataxiaGoWade_onAggressive()
+  local r = run()
+  local target = r and r.stage == "buff" and r.job and r.job:match("^switch (.+)$")
+  if not target or not r.sentAt or isClass(target) then
+    local reason = "ignored aggression refusal: no class switch is waiting"
+    local W = ataxiaWhy
+    if W and W.open and W.hold and W.close then
+      W.open("gowade"); W.hold("%s", reason); W.close("gowade")
+    end
+    return false, reason
+  end
+  if r.aggressiveWait and not r.aggressiveWait.switchedAt then
+    return false, "already waiting on this aggression refusal; keep the first refusal time"
+  end
+  r.aggressiveWait = { since = getEpoch(), target = target, firstTry = r.tries }
+  sayAggressive("aggressive too recently to switch class -- trying again every " .. G.SWITCH_RETRY
+    .. " s (up to " .. mins(G.AGGRESSIVE_WAIT) .. "). gowade stop ends it.")
+end
+
 local function needs(r)
   local out = {}
   if not (ataxia.defences or {}).astronomy and not r.skip.astronomy then out[#out + 1] = "Alchemist" end
@@ -397,6 +424,22 @@ local function needs(r)
 end
 
 function S.buff(r)
+  local wait, now = r.aggressiveWait, getEpoch()
+  if wait and not wait.switchedAt then
+    if isClass(wait.target) then
+      wait.switchedAt = now
+      -- Observed refusal to observed success, not a claim about the full aggression duration.
+      -- Keep only the two timestamps on the run. The measured number goes only to this echo.
+      sayAggressive("switched after " .. string.format("%.0f", now - wait.since) .. " s of aggression wait.")
+    elseif now - wait.since >= G.AGGRESSIVE_WAIT then
+      return ataxiaGoWade_stop("You have been aggressive too recently to switch class. Wait limit reached for " .. wait.target)
+    else
+      -- Keep this job even if a buff arrives meanwhile. Its normal timeout does not run during
+      -- the aggression wait; after success the next job starts its own normal clock below.
+      attempt(r, "class switch " .. wait.target:lower(), G.SWITCH_RETRY, math.huge)
+      return true, "waiting for the class switch after the aggression refusal"
+    end
+  end
   local need = needs(r)
   local target = need[1] or r.origin
   -- Already in a class that has work to do: do that first and save a switch.
@@ -751,6 +794,12 @@ end
 function ataxiaGoWade_status()
   local r = run()
   say(r and ("at '" .. r.stage .. "'.") or "not running.")
+  local aggression = r and r.aggressiveWait
+  if aggression and not aggression.switchedAt then
+    sayAggressive("aggression wait for " .. aggression.target .. " since epoch " .. tostring(aggression.since)
+      .. " (" .. string.format("%.0f", getEpoch() - aggression.since) .. " s ago), "
+      .. (r.tries - aggression.firstTry + 1) .. " tries including the first refusal.")
+  end
   local bonus, cooldown = ataxiaGoWade_coinLeft()
   if bonus > 0 then say("coin: " .. (RESULT[G.data.coin.result] or RESULT.unknown) .. ", " .. mins(bonus) .. " left.") end
   local recheck = ataxiaGoWade_coinRecheckLeft()

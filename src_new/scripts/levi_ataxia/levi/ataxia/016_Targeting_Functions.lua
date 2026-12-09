@@ -113,12 +113,11 @@ end
 -- again and nothing is reset.
 function switchTarget(who, keep)
 	local tName = who
+	local oldTarget = target
 	possible_targets = ataxiaTemp.enemies or {}
 
 	local found_target = false
   if who ~= target and not keep and lb and lb.resetAll then lb.resetAll(target) end
-  -- A round in the queue still names the old target (ataxia/003).
-  if who ~= target and ataxia_roundTargetChanged then ataxia_roundTargetChanged() end
 	if ataxia.playersHere and type(ataxia.playersHere) == "table" then
 		for i,v in pairs(ataxia.playersHere) do
 			if string.find(v, tName) then
@@ -155,6 +154,8 @@ function switchTarget(who, keep)
   target = matches[2]:lower():title()
   --target = matches[2]
   end
+  -- Compare the final target, not the typed spelling, and pass both names to the queue guard.
+  if ataxia_roundTargetChanged then ataxia_roundTargetChanged(oldTarget, target) end
 	ataxiaEcho("Target acquired. Focusing fire on <white>"..target.."!")
 	send("unally "..target..ataxia.settings.separator.."enemy "..target..ataxia.settings.separator.."st "..target)
   send("settarget " ..target)
@@ -266,6 +267,28 @@ function switchTarget(who, keep)
       zgui.showTarAffs()
     end
   end
+end
+
+-- Saved switch, like relaylimbs (misc_scripts/031): nil means on, without a migration.
+-- The alias lives here so reloading scripts installs it before any attack line arrives.
+function levi_attackMarkCommand(arg)
+  if arg ~= "on" and arg ~= "off" then
+    ataxiaEcho("Use levi attackmark on|off.")
+    return false, "expected on or off"
+  end
+  ataxia = ataxia or {}
+  ataxia.settings = ataxia.settings or {}
+  ataxia.settings.attackmark = arg == "on"
+  if ataxia_saveSettings then ataxia_saveSettings(false) end
+  ataxiaEcho("Our attack marker: " .. (arg == "on" and "<green>ON" or "<grey>OFF") .. "<reset>.")
+  return true, "attack marker setting saved"
+end
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.attackmarkAlias and killAlias then killAlias(ataxiaTemp.attackmarkAlias) end
+if tempAlias then
+  ataxiaTemp.attackmarkAlias = tempAlias("^levi attackmark(?: (on|off))?$", function()
+    levi_attackMarkCommand(matches[2])
+  end)
 end
 
 function ataxia_needReject()

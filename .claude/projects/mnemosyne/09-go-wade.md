@@ -8,7 +8,7 @@ The game facts behind it: `kb/mechanics/mnemosyne-entry.md`.
 | `gowade` (or `go wade`) | Starts. After a stop, start it again: each step reads what is already true |
 | `gowade go` | Continues after the run stopped to ask |
 | `gowade stop` | Ends the run, stops the mapper, turns curing on |
-| `gowade status` | The step, the coin's hour and its 24 h cooldown, and the two 2 h holds below (v4.7.604) |
+| `gowade status` | The step, an active aggression wait (first refusal epoch, elapsed seconds, tries including the refused send), the coin's hour and its 24 h cooldown, and the two 2 h holds below (v4.7.604) |
 
 ## The steps
 
@@ -53,6 +53,46 @@ and a run that starts as Alchemist always tries, because it needs no switch.
 Known limit (review of v4.7.604, LOW, not fixed): the rune line names no rune. A sketch that the player types during
 the run's Runewarden step can mark the run's own rune as on. Only the player can cause it; the next LOOK ME shows
 the truth.
+
+## Aggression blocks a switch (2026-12-09)
+
+The maintainer pasted: "You have been aggressive too recently to switch class." The line is **CONFIRMED (live)**;
+the aggression duration is **UNKNOWN** (`kb/mechanics/mnemosyne-entry.md`). Trigger 131 matches that exact whole
+line (type 3) and calls `ataxiaGoWade_onAggressive`. Outside a pending class switch it returns `false, reason` and
+records the reason through `ataxiaWhy` when loaded, without a normal gowade echo.
+
+During a switch, the first refusal starts an aggression wait. The same switch keeps trying every
+`G.SWITCH_RETRY = 8` s when balance and equilibrium are up. This wait does not count against the normal
+`G.SWITCH_LIMIT = 100` s. `G.AGGRESSIVE_WAIT = 300` s is OUR choice, not a game timer. Repeated refusals do not
+restart it. At the limit, `gowade` stops with the refusal as its reason, whether switching to a buff class or back
+to the starting class. A buff arriving during the wait does not replace the pending switch. `gowade stop` ends it.
+
+The notice prints once per wait through `leviEcho`, with the existing untagged prefix:
+`gowade: aggressive too recently to switch class -- trying again every 8 s (up to 5 min). gowade stop ends it.`
+The run keeps the first refusal time and the time a tick observes the requested GMCP class. It echoes
+`switched after <measured seconds> s of aggression wait` once on success. This measures our observed wait,
+not the game's full aggression duration. The measured number is neither saved nor sent anywhere else.
+`gowade status` shows the first refusal epoch, elapsed seconds and switch tries since that refusal.
+
+All wait state is `ataxiaTemp.goWade.aggressiveWait`; stopping discards it. A later refusal gets a fresh wait.
+Existing combat clocks include `bashStats.lastDamageAt` (`basher/003_Bash_Stats_Functions.lua`,
+`bashStats_recordDamage`) and `tekura.state.lastAttackTime` (`tekura/001_Tekura_Offense.lua`). Neither starts
+this wait or predicts when a switch can work. Only the game's refusal starts it.
+
+Regression tests: `src_new/tests/test_go_wade.lua`, "gowade, aggression blocks a class switch".
+Break-back: apply `G.SWITCH_LIMIT` during an active aggression wait. The test that keeps the same switch alive
+past that limit must fail. The tests also cover retries, one notice, measured success, both timeout destinations,
+manual stop and restart, ignored lines, exact matching, and a recent attack without a refusal.
+
+Validation, 2026-12-09: the tests were written before the handler. The required command
+`python tools/run_lua_tests.py src_new/tests/test_go_wade.lua` is **NOT RUN** because `lupa` is missing.
+Separately, Python `ctypes` loaded Mudlet's installed `lua51.dll` and ran the repository's `test_runner.lua`
+on this test file: **61 passed, 0 failed**. A later replay with the original `HEAD` script loaded in memory
+gave **8 failures**, including `Expected buff but got held` in the test that waits past the normal switch limit.
+The break-back above, also in memory, gave **5 failures**, including that same assertion.
+The source files were not replaced for these comparisons. The execution transcript is `.tmp/bp/codexfix_gw.log`.
+`git diff --check`, `python tools/check_wrap.py`, and `python tools/check_style_guide.py` passed.
+Live operation and the game's aggression duration remain **UNVERIFIED**; no live run was performed here.
 
 ## Why it waits before the wade
 

@@ -5,9 +5,10 @@ sources:
   - kb/raw/live/gowade_session_2026-12-02.txt
   - kb/raw/abadmin/alchemy_astronomy_16.txt
   - kb/raw/abadmin/attainment_multiclass_2686.txt
+  - maintainer's verbatim live paste, 2026-12-09 (aggression refusal; .tmp/bp/fix_gw.md)
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/019_Go_Wade.lua
-last_verified: 2026-12-02
+last_verified: 2026-12-09
 ---
 
 # Before the wade: the way in, the channel, and buffs from another class
@@ -42,7 +43,14 @@ All timings are OURS (class Magi, the Aldar Diadem worn). "Session" is
 
 - `CLASS SWITCH <class>` costs 4.0 s of balance: "You are now a member of the <class> class." With our stone
   of the lesser lorewarden we went to Alchemist and back in 7.4 s (10:10:54.886 to 10:11:02.264). The AB text
-  gives 12 hours without an artefact. The refusal line is **UNCAPTURED**. **CONFIRMED (live)**
+  gives 12 hours without an artefact. The ordinary switch cooldown refusal line is **UNCAPTURED**. **CONFIRMED (live)**
+- **Aggression refusal:** "You have been aggressive too recently to switch class." **CONFIRMED (live)**,
+  the maintainer's verbatim paste, 2026-12-09 (`.tmp/bp/fix_gw.md`, TASK). The aggression duration is **UNKNOWN**.
+  This line gives no remaining time and does not establish that the lorewarden switch cooldown measures aggression.
+  `gowade` waits on this line only during a pending switch. Its retry interval (`G.SWITCH_RETRY = 8` s) and wait
+  limit (`G.AGGRESSIVE_WAIT = 300` s) are OUR policy in `mnemosyne/019_Go_Wade.lua`, not game timings.
+  The normal `G.SWITCH_LIMIT = 100` s does not run during this wait. At the wait limit it stops for both buff
+  and return switches. On success it echoes the observed refusal-to-success wait; no duration is saved.
 - A switch drops the defences of the old class (diamondskin, shroud and stoneskin were seen), and the game
   says "All your defence priorities have been reset to defaults."
 - **Astronomy** (Alchemist, `ASTRONOMY EMPOWER ME`, 3.12 s of equilibrium) and the three runes

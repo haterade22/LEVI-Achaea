@@ -206,7 +206,11 @@ block "should be scored significantly lower as the cost isn't worth it for the b
 affliction `_boonDrawbacks` finds (by the game's name; a cost named by a noun, "permanent phlogistication", is mapped by `COST_NOUNS` in 004 since v4.7.637) is checked against `ctx.immune`; an un-immune one takes
 `drawbackKeep` (half the boon's own score) plus `drawbackAffFlat` (35) per affliction, charged AFTER
 the rest of the scoring and never as a gain on a negative score; an immune one is `drawbackImmune`
-(-2) and is listed as an effect, not a flag. The advisor scores a component's combo credit even with
+(-2) and is listed as an effect, not a flag.
+
+**IMMUNITY + COST PAIRS (vNEXT, 2026-12-09).** `014` `M.offerPicks` starts with two picks at ripple 1 and each fifth ripple in a run. `Claim another boon.` confirms only one remaining pick; it never starts a fresh two-pick lift. Negotiator is not predicted. `M.costPairs` requires a fresh immunity covering every open affliction cost of another usable option. Neither member may remain in Costly after re-scoring the partner on a copied context. The best combined pair gets one band above its better member, capped at band 4 with the existing `BAND_CAP_INNER` bonus there, or the combined score on each member with bands off. The immunity comes first. On a one-pick screen the `PAIR` line is information only and scores stay unchanged. Both trial orders apply the same rule. `M.onAnotherPick` removes confirmed claims and refreshes advice before the cape reads it. The latest confirmed immunity claim keeps its partner's lift, including a pair started on pick two; the line says `PAIR (remaining pick)`. Screen state lives on `ataxiaTemp` and clears at the next offer header.
+
+The advisor scores a component's combo credit even with
 no description of our own -- most components
 have none, and returning early cost exactly the boons a seeded recipe names. **The advisor pays ONE chain's worth** (the best) however many a boon feeds, and
 a boon that conflicts with a held one or is inert never takes the RECOMMEND line while a usable
