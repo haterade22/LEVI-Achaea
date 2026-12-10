@@ -32,7 +32,7 @@ STEPS = TABLE["steps"]
 WORKFLOW = os.path.join(ROOT, ".github", "workflows", "build.yml")
 TOOL_RE = re.compile(r"python3?(?:[ \t]+-B)?[ \t]+tools/([\w.]+\.py)((?:[ \t]+--[\w-]+)*)")
 CHECK_LITERAL_RE = re.compile(r"[\"']--check[\"']")
-INSTALLS = ("apt-get install -y lua5.1", "pip install lupa", "pip install jsonschema")   # run text of a step that only installs
+INSTALLS = ("sh .github/scripts/install-lua51.sh", "apt-get install -y lua5.1", "pip install lupa", "pip install jsonschema")   # run text of a step that only installs
 
 
 def markers(step):
