@@ -351,7 +351,7 @@ local function finish(s, done, at)
   -- 014 reads these completed rows immediately, before a report can update insights.json.
   -- Keep the boons from the START of the ripple: a claim on its closing screen changes the next attack.
   -- Session-only, and reset by a fresh start/end. A paused run keeps its rows; 014 counts a resumed ripple once.
-  if out and not r.partial and (at or now()) > r.t0 then
+  if out and not r.partial and not r.noMix and (at or now()) > r.t0 then
     s.mixRows = s.mixRows or {}
     s.mixRows[#s.mixRows + 1] = { n = r.n or s.n, class = r.mixClass, held = r.mixHeld,
       out = { atk = out.atk, cdmg = out.cdmg, pdmg = out.pdmg, dmg = out.dmg, pas = out.pas } }
@@ -418,6 +418,7 @@ entry("leave", function(s)
   if not s.n or (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   finish(s, false, s.outAt)
   write(s, "left", { n = s.n })
+  if not s.paused then s.mixRows = {} end -- the wade is over; a paused run keeps its rows for its resume (review of vNEXT)
   s.n, s.between = nil, nil
 end)
 
@@ -1354,6 +1355,7 @@ do
   rearm(s)
   s.revelRemoves, s.revelOpen = nil, nil -- do not pair across a reload; an old ripple without `revel` stays uncounted
   if s.rip and not s.rip.aff then s.rip.aff, s.rip.hid = {}, 0 end   -- a ripple that an older version began
+  if s.rip and s.blk then s.rip.noMix = true end                     -- an attack cut by the reload: no attack mix row from this ripple
   s.blk, s.lastAtk = nil, nil                                         -- (its `out` stays nil: its counts would start in the middle)
   for _, id in ipairs(s.handlers or {}) do if killAnonymousEventHandler then pcall(killAnonymousEventHandler, id) end end
   s.handlers = {}

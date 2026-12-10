@@ -2084,6 +2084,55 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(find(shown, "full plate: no recorded hits for Bard")).toBeTrue()
   end)
 
+  it("Forgeweaver: a plate class, a null row, a captured armour with no cutting, no armour model", function()
+    local desc = { Forgeweaver = "You may wear any armour regardless of class, but you lose 10% magic resistance." }
+    local keepArmour = ataxia.armour
+    local shown = offer({ off = {} }, desc, "Serpent")
+    expect(find(shown, "full plate: no armour model yet (tools/wade_report.py writes it)")).toBeTrue()
+    -- a JSON null in Mudlet is truthy userdata: `true` stands for it here (no table, no number)
+    local ins = { armour = { Serpent = { { from = 1, n = 9, armour = true, measured = true,
+      rows = { true, { now = true, change = -.5 }, { now = { ["physical cutting"] = .3 }, shield = "none", change = -.2 } } } } } }
+    ins.armour.Serpent[1].measured = "null"
+    shown = offer(ins, desc, "Serpent")
+    expect(find(shown, "full plate: -20% damage taken if armour stops 30% (9 ripples)")).toBeTrue()
+    expect(table.concat(shown, " | "):find("range: -20% to -20%", 1, true) ~= nil).toBeTrue()
+    ins = { armour = { Serpent = { { from = 1, n = 9, armour = "scale mail", measured = true,
+      rows = { { now = {}, shield = "none", change = -.31 } } } } } }
+    shown = offer(ins, desc, "Serpent")
+    expect(find(shown, "full plate: -31% damage taken from measured scale mail (9 ripples)")).toBeTrue()
+    shown = offer(ins, desc, "Runewarden", function() ataxia.armour = { classArmourType = { Runewarden = "fullplate" } } end)
+    ataxia.armour = keepArmour
+    expect(find(shown, "full plate: you wear full plate already: only the 10% magic resistance is lost")).toBeTrue()
+  end)
+
+  it("with no switch held the share is the ripples without a switch, not the pooled share", function()
+    local ins = serpentMix()
+    ins.off.Serpent[1].share = { Poison = .66, Asphyxiation = .34 } -- pooled with the bite ripples
+    offer(ins, VENOM, "Serpent")
+    local shares = ataxia.mnemosyne.dealtShares("Serpent", 17, {})
+    expect(shares.Poison).toBe(.05)
+  end)
+
+  it("a leave without a pause ends the wade's attack rows; a reload in an attack keeps that ripple out", function()
+    local M = world()
+    gmcp.Char.Status.class = "Serpent"
+    dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
+    liveBite()
+    expect(#ataxiaTemp.wadeLog.mixRows).toBe(2)
+    ataxiaTemp.wadeLog.paused = nil
+    ataxiaBasher.inMnemosyne = false
+    ataxiaWades.leave()
+    expect(#ataxiaTemp.wadeLog.mixRows).toBe(0)
+    ataxiaBasher.inMnemosyne = true
+    ataxiaWades.onStart(false); ataxiaWades.onRipple(1); ataxiaWades.onGo("Rats!")
+    hit("Damage dealt: 95 (poison).")
+    expect(ataxiaTemp.wadeLog.blk ~= nil).toBeTrue()
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    hit("Damage dealt: 5 (poison)."); hit("Balance used: 1.90s."); prompt()
+    clock = clock + 10; ataxiaWades.onScreen()
+    expect(#ataxiaTemp.wadeLog.mixRows).toBe(0)
+  end)
+
   it("a proc boon whose line is only inferred says no count, though its trigger exists", function()
     -- kb/raw/live/evocation_water_boon_2026-11-29.txt row 3, verbatim (its text names no chance: M.procLike says no)
     local WATER = "Your elementalism flood ability now deals cold damage to all denizens in your location and afflicts them with clumsiness for 5 seconds. This can only occur once every 30 seconds."

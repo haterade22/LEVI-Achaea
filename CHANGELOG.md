@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-10 - v4.7.651: Boon advisor: the damage mix of the attack we use, Forgeweaver per class
+
+**What.**
+- **The attack switch.** A boon that changes the attack the basher uses (Toxicologist: Serpent BITE; Serpent's Maw: BITE as unblockable; Warmarch: Bard FLICK PAEAN) changes our damage mix. A type-damage boon (Venom Mastery, "+15% poison damage") now scores and shows the share of that type with the attack we use or would use: `poison: 5% of our damage (14 ripples); with BITE 92% (2 ripples)`. This wade's completed ripples count before the history in `insights.json`; a switch with no recorded ripples says `no bite ripples yet` and adds no damage gain. With no switch held, the share is the ripples without a switch (not the pooled share).
+- **Forgeweaver per class.** The offer screen compares full plate (51% cutting and blunt, the maintainer's WP ARMOUR) with the armour of the current class, from that class's recorded hits only: `full plate: -24% damage taken if scale mail stops 20% (17 ripples)` and the range over 0% to 51% (NOT CAPTURED until the class's own WP ARMOUR is in `tools/wade_stats.py` ARMOUR_NOW). A class that wears full plate already shows only the lost 10% magic resistance. The score does not change.
+- `tools/wade_stats.py` and `tools/wade_report.py` write the per-attack mix and the per-class armour model; `kb/mechanics/armour.md` and `.claude/classes/serpent.md` hold the numbers.
+
+**Why.** The maintainer (2026-12-10), on Venom Mastery against Elder Wisdom: as a Serpent we deal venom damage if we bite. Wade 203 showed 3-8% poison before Toxicologist and 89-96% after, so the pooled share scored Venom Mastery far too low once we bite. On Forgeweaver: "we will always switch to fullplate fyi with this boon"; for our Serpent in wade 203 the cut is 31% if scale mail stops nothing and 0% if it stops 51%.
+
+**How.** 020 records each completed ripple's attack damage with the boons held at its start (`mixRows`, this session only; a leave without a pause clears them, and a ripple whose attack a reload cut adds none). 014 `M.dealtShares` picks the live rows of the same attack, then the history, and `forgeweaverRows` reads `insights.json.armour`. Outside review (Gemini) found 9 points; fixed: the pooled share with no switch, plate classes, JSON null rows, an armour with no cutting value, the stale rows. Tests: test_wade_log 141.
+
+---
+
 ## 2026-12-10 - v4.7.650: Priest cure timing, chat lessons, Revel in Slaughter cure count
 
 **What.**

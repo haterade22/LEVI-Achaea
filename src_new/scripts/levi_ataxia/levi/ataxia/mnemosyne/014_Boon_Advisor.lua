@@ -1026,6 +1026,9 @@ function M.dealtShares(class, ripple, held, offered)
   local row = R and R.offence and R.offence(class, ripple, OFFENCE_LEAST)
   local profile = attackProfile(class, held or (M._heldBoons and M._heldBoons()), offered)
   if not profile then
+    -- No switch held: the ripples without a switch (review of vNEXT: the pooled share mixed Toxicologist's bite ripples in).
+    local base = liveMix(class, nil) or historyMix(class, ripple, nil)
+    if base and type(base.share) == "table" then return base.share end
     if type(row) == "table" and type(row.share) == "table" then return row.share end
     return nil, nil, "too few recorded ripples of this class"
   end
@@ -1233,29 +1236,35 @@ local function signedPct(value)
 end
 
 local function forgeweaverRows(class)
+  local name = class and (tostring(class):gsub("^%l", string.upper)) or "your class"
+  local fit = class and M.forgeweaverSynergy(M.synergyClass(class))
+  if fit and fit[1] == "bad" then return { "full plate: " .. fit[2] } end -- a class that wears it already (review of vNEXT)
   local R = ataxiaWades
   local ins = R and R.insights and R.insights() or {}
+  if type(ins.armour) ~= "table" then return { "full plate: no armour model yet (tools/wade_report.py writes it)" } end
   local groups = classRows(ins.armour, class)
   local group = groups and groups[1] -- all recorded hits of this class, from ripple 1
-  if not (type(group) == "table" and type(group.rows) == "table" and group.rows[1]) then
-    return { "full plate: no recorded hits for " .. tostring(class):gsub("^%l", string.upper) }
+  if not (type(group) == "table" and type(group.rows) == "table") then
+    return { "full plate: no recorded hits for " .. name }
   end
-  local selected, low, high, nowLow, nowHigh = group.rows[1]
+  -- Only table rows with a number; a JSON null is truthy userdata in Mudlet. A captured armour that lists no cutting stops 0%.
+  local selected, low, high, nowLow, nowHigh
   for _, row in ipairs(group.rows) do
-    local change = tonumber(row.change)
-    local stop = type(row.now) == "table" and tonumber(row.now["physical cutting"])
+    local change = type(row) == "table" and tonumber(row.change)
+    local stop = change and type(row.now) == "table" and (tonumber(row.now["physical cutting"]) or 0)
     if change and stop then
       low, high = math.min(low or change, change), math.max(high or change, change)
       nowLow, nowHigh = math.min(nowLow or stop, stop), math.max(nowHigh or stop, stop)
-      if stop == 0.2 then selected = row end -- the 20% scenario in tools/wade_stats.py NOW_RANGE; not a default resistance
+      if not selected or stop == 0.2 then selected = row end -- 0.2: the 20% scenario in tools/wade_stats.py NOW_RANGE
     end
   end
-  if not low then return { "full plate: no valid armour model for " .. tostring(class) } end
-  local armour = tostring(group.armour or "armour")
-  local basis = group.measured and ("from measured " .. armour)
+  if not selected then return { "full plate: no valid armour model for " .. name } end
+  local measured = group.measured == true
+  local armour = type(group.armour) == "string" and group.armour or "armour"
+  local basis = measured and ("from measured " .. armour)
     or string.format("if %s stops %d%%", armour, pctOf(tonumber(selected.now["physical cutting"]) or 0))
-  local out = { string.format("full plate: %s damage taken %s (%d ripples)", signedPct(selected.change), basis, tonumber(group.n) or 0) }
-  if not group.measured then
+  local out = { string.format("full plate: %s damage taken %s (%d ripples)", signedPct(tonumber(selected.change)), basis, tonumber(group.n) or 0) }
+  if not measured then
     out[#out + 1] = string.format("range: %s to %s (%s %d%%-%d%%, NOT CAPTURED)",
       signedPct(low), signedPct(high), armour, pctOf(nowLow), pctOf(nowHigh))
   end
