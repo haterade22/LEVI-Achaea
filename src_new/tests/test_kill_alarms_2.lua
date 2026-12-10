@@ -546,6 +546,7 @@ describe("general-disloyalty-breaks-loyal-classes", function()
     gain("asthma", "disloyalty")
     expect(prios()).toBe("")
     seat("alchemist", "Priest")
+    selfLimbDamage["left leg"] = { damage = 80, lastHit = 25 } -- prepped: the Priest gate is open (v4.7.650)
     gain("guilt", "asthma", "disloyalty")
     expect(prios()).toBe("guilt,guilt,guilt") -- the class handler's own choice stands
   end)
@@ -607,8 +608,18 @@ describe("firelord-brand-levels-and-empty-handler", function()
 end)
 
 describe("priest-hellsight-is-the-slickness-gate", function()
+  -- v4.7.650: guilt goes first only once a Priest can use inquisition (a leg prepped, prone, inquisition).
+  local function prepped() selfLimbDamage["left leg"] = { damage = 80, lastHit = 25 } end
+
+  it("with no leg prepped the guilt waits", function()
+    fresh("Priest")
+    gain("guilt")
+    expect(prios()).toBe("")
+  end)
+
   it("hellsight behind asthma: the kelp goes before guilt", function()
     fresh("Priest")
+    prepped()
     gain("guilt")
     expect(prios()).toBe("guilt")
     gain("hellsight", "asthma")
@@ -620,6 +631,7 @@ describe("priest-hellsight-is-the-slickness-gate", function()
     gain("hellsight")
     expect(prios()).toBe("")
     fresh("Priest")
+    prepped()
     gain("paralysis", "hellsight", "asthma")
     expect(prios()).toBe("")
     gain("guilt") -- alone against a Priest the guilt goes over paralysis, as before
