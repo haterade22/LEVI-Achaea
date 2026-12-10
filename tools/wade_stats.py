@@ -442,10 +442,11 @@ def damage_types(data):
 
 # Forgeweaver (rare Defence boon): "You may wear any armour regardless of class, but you lose 10% magic resistance." With it we can
 # wear full plate. FULLPLATE is the maintainer's WP ARMOUR of 2026-12-07 (kb/raw/live/2026-12-07_forgeweaver_fullplate.txt): an
-# empowered suit with 3 paragons, so another suit can differ. ARMOUR_NOW is per class, without the boon:
-# NOT CAPTURED. While a class's value is None, each NOW_RANGE value is a scenario (UNVERIFIED), never a measured resistance.
+# empowered suit with 3 paragons, so another suit can differ. ARMOUR_NOW is per class, without the boon. Serpent: our scale mail's
+# WP ARMOUR of 2026-12-10 (kb/raw/live/2026-12-10_serpent_scalemail_wp_armour.txt). Magi: NOT CAPTURED. While a class's value is
+# None, each NOW_RANGE value is a scenario (UNVERIFIED), never a measured resistance.
 FULLPLATE = {"physical cutting": 0.51, "physical blunt": 0.51}
-ARMOUR_NOW = {"Magi": None, "Serpent": None}
+ARMOUR_NOW = {"Magi": None, "Serpent": {"physical cutting": 0.28, "physical blunt": 0.25}}
 ARMOUR_NAMES = {"Magi": "cloth", "Serpent": "scale mail"}
 NOW_RANGE = (0.0, 0.1, 0.2, 0.3, 0.4, 0.51)
 FORGEWEAVER_MAGIC = 0.10

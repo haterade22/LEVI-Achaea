@@ -576,8 +576,13 @@ class Analysis(unittest.TestCase):
                         [{"wade": 2, "ripple": n, "kind": kind, "total": amount}
                          for n in range(1, 18) for kind, amount in
                          (("physical cutting", 3820), ("physical blunt", 2460), ("magical", 520), ("fire", 3200))]}
-        self.assertEqual(stats.ARMOUR_NOW, {"Magi": None, "Serpent": None})
-        armour = stats.armour_swap(data)
+        self.assertEqual(stats.ARMOUR_NOW, {"Magi": None, "Serpent": {"physical cutting": 0.28, "physical blunt": 0.25}})
+        real = stats.armour_swap(data)["Serpent"][0]                   # the WP ARMOUR of 2026-12-10: one measured row
+        self.assertTrue(real["measured"])
+        self.assertEqual([r["now"] for r in real["rows"]], [{"physical cutting": 0.28, "physical blunt": 0.25}])
+        self.assertAlmostEqual(real["rows"][0]["change"], .382 * (.49 / .72 - 1) + .246 * (.49 / .75 - 1) + .052 * .1)
+        with mock.patch.dict(stats.ARMOUR_NOW, {"Serpent": None}):     # the scenarios of a class with no capture
+            armour = stats.armour_swap(data)
         m, s = armour["Magi"][0], armour["Serpent"][0]
         self.assertEqual((m["armour"], s["armour"], m["n"], s["n"]), ("cloth", "scale mail", 1, 17))
         self.assertEqual({r["shield"] for r in s["rows"]}, {"none"})

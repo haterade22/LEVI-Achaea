@@ -56,15 +56,14 @@ state throughout GARROTE and BITE remains UNVERIFIED. Wearing full plate alone d
 | Class | Armour without Forgeweaver | WP ARMOUR | Source |
 |---|---|---|---|
 | Magi | cloth | NOT CAPTURED; `ARMOUR_NOW["Magi"] = None` | Maintainer, 2026-12-07; full plate paste above |
-| Serpent | scale mail | NOT CAPTURED; `ARMOUR_NOW["Serpent"] = None` | Maintainer, 2026-12-10; task record `.tmp/am/fix_mix.md:18,28` |
+| Serpent | scale mail | Physical cutting 28%, blunt 25% (OURS, CONFIRMED); `ARMOUR_NOW["Serpent"]` | [raw/live/2026-12-10_serpent_scalemail_wp_armour.txt](../raw/live/2026-12-10_serpent_scalemail_wp_armour.txt) |
 
 The maintainer's 2026-12-10 paste describes **3 paragons** in the Serpent suit: **icosagon**, **aeneaous** ("Absorption effect"),
-and **crucious** (TOLD, recorded in `.tmp/am/fix_mix.md:28`). The full paste is not filed in `kb/raw/`; no WP defence percentages
-are supplied by that task record. An absorption effect is not a measured physical resistance. Do not copy the full plate's
-deltahedral paragon or its resistance into the scale mail row.
+and **crucious**. The WP ARMOUR of 2026-12-10 confirms them and gives the defences (raw file in the table). An absorption effect
+is not a measured physical resistance. Do not copy the full plate's deltahedral paragon or its resistance into the scale mail row.
 
-Capture each class's WP ARMOUR outside a wade. WP ARMOUR does not work inside one (maintainer, 2026-12-10, task record line 18).
-Put the captured numbers in that class's `tools/wade_stats.py` `ARMOUR_NOW` entry. Until then, the report and the advisor show
+WP ARMOUR answered inside a wade (ripple 31, 2026-12-10, the raw file above), so a capture does not need to wait for the end of
+a wade. Put the captured numbers in that class's `tools/wade_stats.py` `ARMOUR_NOW` entry. Until then, the report and the advisor show
 scenarios across `NOW_RANGE`, 0% through 51% physical resistance, labelled NOT CAPTURED. Each class uses only its own recorded hits.
 
 ## Forgeweaver
@@ -80,6 +79,6 @@ target remains the captured full plate above; the defences of a different target
 - "Lose 10% magic resistance" adds 10% to the magical damage that came through. This is exact only when our magic resistance is 0.
 - How armour stacks with the resistances of boons and defences is not measured (also open in `.claude/projects/mnemosyne/10-wade-log.md`).
 
-**The results** (OURS, by class): `.claude/projects/mnemosyne/10-wade-log.md`, "Forgeweaver and full plate". Serpent's wade 203,
-through ripple 17, supports about 24% less total damage if scale mail stops 20% of physical damage. This is a conditional model,
-not a captured resistance or proof of how the game stacks it. The advisor's Forgeweaver score is unchanged.
+**The results** (OURS, by class): `.claude/projects/mnemosyne/10-wade-log.md`, "Forgeweaver and full plate". Serpent, with the
+captured scale mail (28% cutting, 25% blunt), 30 ripples with recorded hits: about 19% less total damage, and 16% from ripple 21
+(2026-12-10). The resistances are captured; the layer and magic-loss rules of the model are still assumptions. The advisor's Forgeweaver score is unchanged.

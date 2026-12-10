@@ -360,8 +360,9 @@ physical cutting and blunt (WP ARMOUR, [armour.md](../../../kb/mechanics/armour.
 per class with recorded hits. The report, "Forgeweaver: full plate against what we wear", and `insights.json.armour/<class>`
 carry those blocks. Advisor 014 uses the current class's block, independently of whether it has recorded outgoing attacks.
 
-`ARMOUR_NOW` is per class: Magi cloth and Serpent scale mail are both `None`, NOT CAPTURED. Each column is an assumed resistance,
-not a reading. `NOW_RANGE` gives the range while a capture is missing. Magi keeps its Shield of Absorption; Serpent has no shield
+`ARMOUR_NOW` is per class. Serpent scale mail is captured (28% cutting, 25% blunt, WP ARMOUR of 2026-12-10, armour.md): its
+block is one measured row, about 19% less damage over 30 ripples and 16% from ripple 21. Magi cloth is `None`, NOT CAPTURED:
+each of its columns is an assumed resistance, not a reading. `NOW_RANGE` gives the range while a capture is missing. Magi keeps its Shield of Absorption; Serpent has no shield
 on either side in this model (INFERRED, not an equipment capture). Other classes have an unknown armour and an unchanged shield
 assumption, labelled UNVERIFIED. No class borrows Magi's damage mix. The layers and magic-loss model remain assumptions in armour.md.
 

@@ -1,0 +1,17 @@
+Source: our own profile (Leviticus, Serpent, inside a Mnemosyne wade at ripple 31), 2026-12-10. The command `wp armour` was
+sent by the lead session through the Mudlet MCP, with the maintainer's permission ("you can run commands that you need through
+the mcp"). The answer below is copied from the main window, from its first defence line to the prompt that followed it. The
+lines before "It offers the following defences:" were not copied. The suit is the one we wear without Forgeweaver.
+
+--- WP ARMOUR output
+It offers the following defences:
+Physical cutting:        28%
+Physical blunt:          25%
+A suit of scale mail has the following venoms or magical effects on it:
+Empowered
+This armour has 3 embrasures.
+The following paragons have been inserted:
+1: an auspicious icosagon paragon (paragon361796)     critical level increase chance
+2: an aeneaous paragon (paragon417591)     Absorption effect
+3: a crucious paragon (paragon514466)     critical level gambling
+12:51:42:940 [11904] [100] |(684507|85%)|[ [ ? ]]  
