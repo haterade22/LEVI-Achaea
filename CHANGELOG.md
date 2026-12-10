@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-10 - v4.7.652: Wade log: pool lows, Tireless refill, max pool at each stat claim
+
+**What.**
+- **Pools.** Each ripple records the lowest mana, willpower and endurance share, the combat seconds below 90% of each, the Tireless refill that a kill could use (what the pool was missing, up to 2% of the max), and the mana missed while below 90% (Thirst for Power). `wade_db.py` stores them (`migrate` for an old database); `wade_stats.py` and `wade_report.py` give per class the time below 90%, the useful Tireless refill per kill against the 2% it could give, and the same with the boon held and without.
+- **Stat claims.** At each confirmed claim of a stat boon, the max health, mana and endurance before the send and at the next vitals are recorded. The offer screen shows the measured pool per point: constitution gives health, intelligence gives mana, strength and dexterity have no pool row (HELP 4.20). A stat loss (Elusive Foolery, -1 constitution) counts on its own stat.
+- Tireless, Thirst for Power and Sharp Mind show these rows on the offer screen, beside their offence and proc rows. No score changes.
+
+**Why.** The maintainer (2026-12-10) thinks Tireless is strong in the long run, because every class uses willpower or endurance. The lead asked for measurement before a weight change: how often a pool runs low in our wades, and how much of the 2% refill a kill can use. The maintainer also asked to show how much health a constitution point adds.
+
+**How.** 020 takes a pool snapshot at each prompt and pairs it with the kill; a claim keeps the snapshot of its own send. Outside review (Gemini) found 3 HIGH and 2 MEDIUM defects in the claim records, all fixed: a sample is valid only when no other claim was sent or confirmed between its snapshot and the next vitals, inside the tower; a refused or timed-out claim leaves the queue; every start, pause, end, leave and reload clears the claim state; strength and dexterity no longer read as health; the resource rows no longer hide the offence rows. Tests: test_wade_log 153, test_wade_analysis 150.
+
+---
+
 ## 2026-12-10 - v4.7.651: Boon advisor: the damage mix of the attack we use, Forgeweaver per class
 
 **What.**
