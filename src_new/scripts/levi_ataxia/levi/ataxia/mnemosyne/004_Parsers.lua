@@ -2789,10 +2789,9 @@ end
 -- alias; it runs when the claim counts, with the boon's name (or the typed text, when no option on the
 -- screen is that).
 function M.onBoonClaim(name, arm)
-  if ataxiaWades and type(name) == "string" then ataxiaWades.onClaim(name) end -- the wade log (020)
-  if type(name) ~= "string" then return end
+  if type(name) ~= "string" then return nil, "claim name is not text" end
   name = name:gsub("^%s+", ""):gsub("%s+$", "")
-  if name == "" then return end
+  if name == "" then return nil, "blank claim name" end
   if ataxiaCape and ataxiaCape.onClaimSent then pcall(ataxiaCape.onClaimSent, name) end -- the cape pick (021)
   ataxiaTemp = ataxiaTemp or {}
   local p = { text = name, arm = arm, at = (getEpoch and getEpoch()) or os.time() }
@@ -2800,6 +2799,7 @@ function M.onBoonClaim(name, arm)
     p.name = M._resolveClaim(name, M.run.lastOffered)
     if not p.name then M.decho("BOON CLAIM '" .. name .. "' not resolvable against last offered set; not reporting.") end
   end
+  if ataxiaWades then ataxiaWades.onClaim(p.name or name, p) end -- the send's own snapshot (020)
   if p.name then
     p.rerolls, p.chain = ataxiaTemp.mnemRerolls, ataxiaTemp.mnemOfferChain
     p.goneAt, p.goneWhy = M._offerGoneAt, M._offerGoneWhy
@@ -2847,8 +2847,9 @@ end
 -- `No such echo of power lingers for you to claim.` (trigger 126). The screen is still open, so the
 -- reroll chain and the contemplates go on as if nothing was sent.
 function M.onBoonClaimRefused()
+  if ataxiaWades and ataxiaWades.onClaimRefused then ataxiaWades.onClaimRefused() end
   local p = table.remove(claimQueue(), 1)
-  if not p then return false end
+  if not p then return false, "no queued claim" end
   if ataxiaCape and ataxiaCape.onClaimRefused then pcall(ataxiaCape.onClaimRefused, p.text) end -- (021)
   if p.name then
     ataxiaTemp.mnemRerolls, ataxiaTemp.mnemOfferChain = p.rerolls, p.chain
@@ -2866,6 +2867,7 @@ end
 function M.checkClaimVerify()
   local q, now, last = claimQueue(), (getEpoch and getEpoch()) or os.time(), nil
   while q[1] and (now - (tonumber(q[1].at) or 0)) >= M.CLAIM_CONFIRM_WINDOW do
+    if ataxiaWades and ataxiaWades.onClaimRefused then ataxiaWades.onClaimRefused() end
     local p = table.remove(q, 1)
     if M._inRun() or (ataxiaBasher and ataxiaBasher.inMnemosyne) then
       last = p.name or p.text
@@ -2885,6 +2887,9 @@ end
 -- An option `(ECHO) Legacy` is claimed as `legacy` (live, 2026-12-03). Until v4.7.595 that matched
 -- nothing, so no claim of an echo was ever recorded or reported (938 echo offers, 0 claims).
 function M._resolveClaim(name, offered)
+  if type(name) ~= "string" then return nil, "claim name is not text" end
+  name = name:gsub("^%s+", ""):gsub("%s+$", "")
+  if name == "" then return nil, "blank claim name" end
   offered = offered or {}
   local n = name:match("^%d+$")
   if n then return offered[tonumber(n)] end -- slot number (array is in offer order)
@@ -2901,7 +2906,7 @@ function M._resolveClaim(name, offered)
     end
   end
   if count == 1 then return match end
-  return nil
+  return nil, "claim does not identify one offered boon"
 end
 
 -- Enrichment: when `contemplate` is enabled, BOON CONTEMPLATE each offered boon

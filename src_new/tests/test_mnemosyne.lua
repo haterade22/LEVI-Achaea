@@ -11713,6 +11713,58 @@ describe("boon advisor resource and stat measurements", function()
     return table.concat(M.offenceRows({ name = name, desc = desc }, ctx or { held = {} }, "Magi"), "\n")
   end
 
+  it("VR4 adds resource rows while retaining offence, proc fallback and proc width", function()
+    check({ off = {} }, function()
+      ataxiaWades.offence = function() return { n = 20, p = .2, m = 3, a = 1, eq = 1, f = 0, apk = 2 }, 20 end
+      ataxiaWades.procCounted = function(name) return name == "Sharp Mind" end
+      local thirst = shown("Thirst for Power", "You deal 10% more damage when above 90% mana.")
+      expect(thirst).toContain("mana: no data yet")
+      expect(thirst).toContain("attacks a kill:")
+      expect(thirst).toContain("no number (it depends on that)")
+      expect(shown("Sharp Mind")).toContain("Sharp Mind: no count yet (never held in a recorded ripple)")
+      ataxiaWades.procLine = function() return "Sharp Mind: " .. string.rep("x", 200) end
+      local proc = shown("Sharp Mind")
+      expect(proc).toContain("Sharp Mind:")
+      expect(proc).toContain("...")
+      expect(proc:find(string.rep("x", 200), 1, true)).toBeNil()
+      -- Proc measurements can exist before outgoing attack measurements.
+      ataxiaWades.insights().off = nil
+      expect(shown("Sharp Mind")).toContain("Sharp Mind:")
+      expect(shown("Sharp Mind"):find(string.rep("x", 200), 1, true)).toBeNil()
+      ataxiaWades.procLine = nil
+      expect(shown("Sharp Mind")).toContain("Sharp Mind: no count yet (never held in a recorded ripple)")
+    end)
+  end)
+
+  it("VR5 shows only the pools of each changed stat, including losses and dual-stat echoes", function()
+    local pool = { maxhp = { per_point = 200, claims = 3 }, maxmp = { per_point = 100, claims = 3 },
+      maxep = { per_point = 50, claims = 3 } }
+    check({ stat_pools = { Magi = { Providence = { pools = pool }, ["Elusive Foolery"] = { pools = pool },
+      Indomitable = { pools = pool } } } }, function()
+      for _, desc in ipairs({ "Gain 5 points of strength.", "Gain 2 points of dexterity." }) do
+        local text = shown("Test stat", desc)
+        expect(text:find("health", 1, true)).toBeNil()
+        expect(text:find("mana", 1, true)).toBeNil()
+      end
+      local both = shown("Providence", "Your strength, dexterity, constitution, and intelligence are each increased by 4.")
+      expect(both).toContain("+4 constitution: about +800 health")
+      expect(both).toContain("+4 constitution: about +200 endurance")
+      expect(both).toContain("+4 intelligence: about +400 mana")
+      local loss = shown("Elusive Foolery", "While slippery, your dexterity is increased by 2, but your constitution is reduced by 1.")
+      expect(loss).toContain("-1 constitution: about -200 health")
+      expect(loss:find("+2 dexterity:", 1, true)).toBeNil()
+      local echo = table.concat(M.offenceRows({ name = "Indomitable", echo = true,
+        desc = "Gain 1 points of constitution. Gain 1 points of intelligence." }, { held = { Indomitable = true } }, "Magi"), "\n")
+      expect(echo).toContain("+1 intelligence: about +100 mana")
+      expect(echo:find("health", 1, true)).toBeNil()
+    end)
+    -- Lua 5.1's full userdata represents the shape of Mudlet's yajl null.
+    check({ stat_pools = newproxy(), resources = { Magi = { wp = newproxy() } } }, function()
+      expect(shown("Indomitable", "Gain 1 points of constitution.")).toContain("health per point: not measured yet")
+      expect(shown("Tireless")).toContain("willpower: no data yet")
+    end)
+  end)
+
   it("shows class pool numbers without attack data, and says no data yet for missing pools", function()
     check({ resources = { magi = { wp = { ripples = 40, below_share = .025, useful_per_kill = .1 } } } }, function()
       local s = shown("Tireless")
@@ -11746,7 +11798,7 @@ describe("boon advisor resource and stat measurements", function()
     end)
   end)
 
-  it("shows a measurement placeholder for every positive stat boon in the seed", function()
+  it("shows pool placeholders only for pool stats in every stat boon in the seed", function()
     local wanted = {}
     for _, name in ipairs({ "Earthen Weights", "Elder Wisdom", "Fury of Ages", "Good Jera", "Heroic Strength", "Indomitable",
       "Meathead", "Offspring's Error", "Poindexter", "Providence", "Rose of Pain", "Serpentine", "Snowflake",
@@ -11756,7 +11808,9 @@ describe("boon advisor resource and stat measurements", function()
     check({}, function()
       for name, desc in source:gmatch('%["([^"\n]+)"%]%s*=%s*{%s*description = "([^"\n]+)"') do
         if wanted[name] then
-          assert(shown(name, desc):find("per point: not measured yet", 1, true), "no stat row for " .. name)
+          local text = shown(name, desc)
+          local poolStat = desc:find("constitution", 1, true) or desc:find("intelligence", 1, true)
+          assert(text:find(poolStat and "per point: not measured yet" or "no pool effect", 1, true), "wrong stat row for " .. name)
           wanted[name] = nil
         end
       end

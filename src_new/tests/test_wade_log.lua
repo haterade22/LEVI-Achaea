@@ -2444,6 +2444,95 @@ describe("wade resource pools and confirmed claim measurements", function()
     return v, ataxiaTemp.wadeLog.rip
   end
 
+  it("VR1 rejects intervening sends and confirmations even across a vitals packet", function()
+    local v = start()
+    local M = ataxia.mnemosyne
+    ataxiaWades.onScreen()
+    M.run.lastOffered = { "Indomitable", "Elder Wisdom" }
+    M.onBoonClaim("Indomitable"); wait(0.1); M.onBoonClaim("Elder Wisdom")
+    M.onBoonClaimConfirmed(); v.maxhp = "6200"; raiseEvent("gmcp.Char.Vitals")
+    wait(0.1); M.onBoonClaimConfirmed(); v.maxmp = "120"; raiseEvent("gmcp.Char.Vitals")
+    local samples = rows("claim_pools")
+    expect(#samples).toBe(2)
+    for _, row in ipairs(samples) do expect(has(row, '"reason":"overlapping claims"')).toBeTrue() end
+    -- A send alone invalidates an already confirmed claim waiting for its after-snapshot.
+    M.onBoonClaim("Indomitable"); M.onBoonClaimConfirmed()
+    M.onBoonClaim("Elder Wisdom"); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[3], '"reason":"overlapping claims"')).toBeTrue()
+    M.onBoonClaimRefused()
+    -- An isolated claim still measures string-valued GMCP maxima.
+    M.onBoonClaim("Indomitable"); M.onBoonClaimConfirmed()
+    v.maxhp = "6400"; raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[4], '"reason"')).toBeFalse()
+    expect(has(rows("claim_pools")[4], '"maxhp":6400')).toBeTrue()
+  end)
+
+  it("VR2 clears every claim boundary and rejects vitals during the leave grace period", function()
+    for _, action in ipairs({ "onStart", "onEnd", "onPause", "leave", "rearm", "reload" }) do
+      local v = start()
+      local M = ataxia.mnemosyne
+      ataxiaWades.onScreen(); ataxiaWades.onPrompt()
+      M.run.lastOffered = { "Indomitable", "Elder Wisdom" }
+      M.onBoonClaim("Indomitable"); M.onBoonClaimConfirmed(); M.onBoonClaim("Elder Wisdom")
+      local s = ataxiaTemp.wadeLog
+      if action == "reload" then dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+      elseif action == "rearm" then s.dead = "test faults"; ataxiaWades.command("on")
+      elseif action == "leave" then ataxiaBasher.inMnemosyne = false; ataxiaWades.leave()
+      else ataxiaWades[action](false) end
+      for _, key in ipairs({ "poolClaims", "claimRequests", "pending", "pendingMax", "pendingMaxAt",
+        "promptMax", "promptMaxAt", "promptClass", "killPools" }) do
+        assert(s[key] == nil, action .. " left " .. key)
+      end
+      local samples = rows("claim_pools")
+      expect(#samples).toBe(1); expect(has(samples[1], '"reason"')).toBeTrue()
+      ataxiaBasher.inMnemosyne = false; v.maxhp = "9000"; raiseEvent("gmcp.Char.Vitals")
+      expect(#rows("claim_pools")).toBe(#samples)
+    end
+    start(); ataxiaWades.onClaim("Indomitable"); ataxiaWades.onClaimed()
+    ataxiaBasher.inMnemosyne = false; ataxiaWades.onLeft()
+    raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[1], '"reason":"outside tower"')).toBeTrue()
+    expect(has(rows("claim_pools")[1], '"after":{}')).toBeTrue()
+  end)
+
+  it("VR3 discards refusals, trims sends, uses FIFO identity and never borrows a prompt", function()
+    start()
+    local M = ataxia.mnemosyne
+    ataxiaWades.onScreen(); M.run.lastOffered = { "Indomitable" }
+    M.onBoonClaim("   ")
+    expect(#(ataxiaTemp.wadeLog.claimRequests or {})).toBe(0)
+    M.onBoonClaim(" indom "); M.onBoonClaimRefused()
+    expect(#(ataxiaTemp.wadeLog.claimRequests or {})).toBe(0)
+    ataxiaWades.onGo("Rats!")
+    expect(#rows("claim")).toBe(0)
+    ataxiaWades.onPrompt(); M.onBoonClaimConfirmed(); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[1], '"reason"')).toBeTrue()
+    expect(has(rows("claim_pools")[1], '"before":{}')).toBeTrue()
+    -- Different offer arrays cannot change the send's name or cause a prompt fallback.
+    ataxiaWades.onOffer({ { name = "Elder Wisdom" } })
+    M.onBoonClaim(" indom "); M.onBoonClaimConfirmed(); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[2], '"b":"Indomitable"')).toBeTrue()
+    expect(has(rows("claim_pools")[2], '"reason"')).toBeFalse()
+    -- Two identical names at the same epoch must retain their own before-snapshot.
+    M.onBoonClaim("Indomitable"); gmcp.Char.Vitals.maxhp = "6100"; M.onBoonClaim("Indomitable")
+    M.onBoonClaimConfirmed(); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[3], '"before":{"maxep":100,"maxhp":6000,')).toBeTrue()
+    M.onBoonClaimConfirmed(); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[4], '"before":{"maxep":100,"maxhp":6100,')).toBeTrue()
+    M.onBoonClaim("Indomitable"); dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    ataxiaWades.onPrompt(); M.onBoonClaimConfirmed(); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[5], '"reason"')).toBeTrue()
+    expect(has(rows("claim_pools")[5], '"before":{}')).toBeTrue()
+    -- A grant has no send of its own, even if a recent prompt exists.
+    ataxiaWades.onGranted("Providence"); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[6], '"reason"')).toBeTrue()
+    expect(has(rows("claim_pools")[6], '"before":{}')).toBeTrue()
+    M.onBoonClaim("Indomitable"); wait(M.CLAIM_CONFIRM_WINDOW + 0.2)
+    expect(#(ataxiaTemp.wadeLog.claimRequests or {})).toBe(0)
+    M.onBoonClaimConfirmed(); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[7], '"reason"')).toBeTrue()
+  end)
+
   it("records exact pool lows and only combat time below 90, including the closing interval", function()
     local v, r = start(100, 80, 90)
     wait(30); bashStats.combatTime = 12
@@ -2480,6 +2569,8 @@ describe("wade resource pools and confirmed claim measurements", function()
     bashStats.combatTime = 11; raiseEvent("gmcp.Char.Vitals")
     ataxiaWades.onPrompt(); ataxiaWades.onKill("a rat")
     expect(r.tireless.wpKills).toBe(0); expect(r.tireless.epKills).toBe(0)
+    expect(r.pools.mp.missing).toBeNil()
+    expect(r.pools.wp.missing).toBeTrue(); expect(r.pools.ep.missing).toBeTrue()
     ataxiaWades.onScreen()
     local row = rows("rip")[1]
     expect(has(row, '"min":80')).toBeTrue()
@@ -2529,7 +2620,8 @@ describe("wade resource pools and confirmed claim measurements", function()
     raiseEvent("gmcp.Char.Vitals")
     expect(#rows("claim_pools")).toBe(3)
     expect(has(rows("claim_pools")[2], '"reason":"overlapping claims"')).toBeTrue()
-    expect(has(rows("claim_pools")[3], '"reason":"overlapping claims"')).toBeTrue()
+    -- The second send follows the first confirmation. No other send/confirmation interrupts its own window.
+    expect(has(rows("claim_pools")[3], '"reason"')).toBeFalse()
   end)
 
   it("names queued confirmations from the parser queue and does not attribute a refused claim", function()

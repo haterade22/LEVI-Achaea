@@ -126,9 +126,11 @@ end
 
 local function say(msg) if ataxiaEcho then ataxiaEcho("Wade log: " .. msg) end end
 local function inTower() return (ataxiaBasher and ataxiaBasher.inMnemosyne) and true or st().leaving or false end
+local clearClaimState -- defined beside the claim writer; also used by rearm at load and on command
 
 -- After a stop the ripple and its number are old: the next WADE STATUS says where we are.
 local function rearm(s)
+  clearClaimState(s, "recorder rearmed")
   if s.dead then s.n, s.rip, s.between, s.known, s.beat, s.offer, s.pending = nil end
   s.dead, s.faults = nil, nil
 end
@@ -356,16 +358,20 @@ local function poolRows(r)
 end
 
 -- The command snapshot precedes the claim's GMCP, which may arrive before its text line.
--- Keep every confirmed claim, but reject overlapping changes and samples outside the two-second window.
-local function claimSnapshot(s, name, before, beforeAt, beforeClass)
+-- Any other send or confirmation spoils a waiting sample, even within the same epoch tick.
+-- Remove the confirming request first: its own confirmation is not an intervening claim.
+local function interruptClaims(s)
+  for _, request in ipairs(s.claimRequests or {}) do request.reason = request.reason or "overlapping claims" end
+  for _, row in ipairs(s.poolClaims or {}) do row.reason = row.reason or "overlapping claims" end
+end
+
+local function claimSnapshot(s, request, reason)
+  interruptClaims(s)
   local pending = s.poolClaims or {}
-  local row = { n = s.n, b = name or "?", claim_t = now(), class = who().class,
-    before = before or s.promptMax or {}, before_t = beforeAt or s.promptMaxAt }
-  if (beforeClass or s.promptClass) and (beforeClass or s.promptClass) ~= row.class then row.reason = "class changed" end
-  if #pending > 0 then
-    for _, p in ipairs(pending) do p.reason = "overlapping claims" end
-    row.reason = "overlapping claims"
-  end
+  local row = { n = s.n, b = request.name or "?", claim_t = now(), class = who().class,
+    before = request.before or {}, before_t = request.at, reason = request.reason or reason }
+  if not request.before then row.reason = row.reason or "no pre-claim snapshot from this send" end
+  if request.class and request.class ~= row.class then row.reason = row.reason or "class changed" end
   pending[#pending + 1] = row
   s.poolClaims = pending
   return row
@@ -373,9 +379,12 @@ end
 
 local function finishClaims(s)
   if not s.poolClaims then return nil, "no claim waiting for vitals" end
-  local after = maxSnapshot()
+  -- inTower() includes the leave grace period for death logs. It is too broad for pool samples.
+  local inside = ataxiaBasher and ataxiaBasher.inMnemosyne and not s.paused
+  local after = inside and maxSnapshot() or {}
   for _, row in ipairs(s.poolClaims or {}) do
     row.after, row.dt = after, now() - row.claim_t
+    if not inside then row.reason = row.reason or "outside tower" end
     if row.dt < 0 or row.dt > 2 then row.reason = row.reason or "next vitals outside 2 s" end
     if not row.before_t or row.claim_t - row.before_t > 2 or row.claim_t < row.before_t then
       row.reason = row.reason or "no recent pre-claim vitals"
@@ -386,6 +395,17 @@ local function finishClaims(s)
   s.poolClaims = nil
 end
 
+clearClaimState = function(s, reason)
+  -- Flush rejected confirmations before the lifecycle row closes the wade. Never invent an after-snapshot.
+  local pending = s.poolClaims or {}
+  s.poolClaims, s.claimRequests, s.pending, s.pendingMax, s.pendingMaxAt = nil, nil, nil, nil, nil
+  s.promptMax, s.promptMaxAt, s.promptClass, s.killPools = nil, nil, nil, nil
+  for _, row in ipairs(pending) do
+    row.reason, row.after, row.dt = row.reason or reason, {}, now() - row.claim_t
+    write(s, "claim_pools", row)
+  end
+end
+
 local function unconfirmedClaims(s)
   local requests = s.claimRequests or (s.pending and { { name = s.pending } }) or {}
   for _, p in ipairs(requests) do write(s, "claim", { n = s.n, b = p.name, ok = false }) end
@@ -394,20 +414,16 @@ end
 
 local function confirmedRequest(s)
   local requests = s.claimRequests or {}
-  -- 004 calls this hook before removing its confirmed request. A refused request has already left that queue.
+  -- 004 supplies the same queue object at send time. No name/time matching and no prompt fallback.
   local queued = ataxiaTemp and ataxiaTemp.mnemClaims and ataxiaTemp.mnemClaims[1]
   if queued then
-    local M = ataxia and ataxia.mnemosyne
-    local name = queued.name or (M and M._resolveClaim and M._resolveClaim(queued.text, s.offer)) or queued.text
-    local index
     for i, p in ipairs(requests) do
-      if p.name == name and (not queued.at or p.at <= queued.at) then index = i end
+      if p.queued == queued then return table.remove(requests, i) end
     end
-    if index then return table.remove(requests, index) end
-    return { name = name }, "no pre-claim snapshot for this queued request"
+    return { name = queued.name or queued.text }, "no pre-claim snapshot for this queued request"
   end
-  if #requests > 0 then return table.remove(requests, 1) end
-  return { name = s.pending or "?", before = s.pendingMax, at = s.pendingMaxAt }, "no queued request"
+  if requests[1] and not requests[1].queued then return table.remove(requests, 1) end
+  return { name = "?" }, "no queued request"
 end
 
 local function newRip(s, partial)
@@ -505,7 +521,7 @@ entry("onStart", function(s, paused)
   s.paused = nil
   if s.rip then finish(s, false) end
   if not paused then s.mixRows = {} end
-  s.poolClaims, s.pendingMax, s.pendingMaxAt, s.promptMax, s.promptMaxAt, s.claimRequests, s.promptClass = nil, nil, nil, nil, nil, nil, nil
+  clearClaimState(s, "wade started before next vitals")
   s.n, s.offer, s.pending, s.between, s.heldKey, s.statN = nil, nil, nil, true, nil, nil
   s.beat, s.known = (not paused) and 0 or nil, nil   -- the ripple beaten before this screen; a status since it?
   local coin
@@ -520,6 +536,7 @@ end)
 
 entry("onPause", function(s)
   finish(s, false)
+  clearClaimState(s, "wade paused before next vitals")
   s.paused, s.between = true, true   -- what still lands before we are out is no ripple
   write(s, "pause", { n = s.n })
 end)
@@ -529,6 +546,7 @@ entry("onThreads", function(s, n) s.threads = tonumber(n) end)
 entry("onEnd", function(s)
   s.leaving = nil
   finish(s, false)
+  clearClaimState(s, "wade ended before next vitals")
   write(s, "end", { n = s.n, threads = s.threads, who = who() })
   s.mixRows = {}
   s.n, s.offer, s.pending, s.between, s.threads = nil, nil, nil, nil, nil
@@ -547,7 +565,8 @@ end)
 
 entry("leave", function(s)
   s.leaving = nil
-  if not s.n or (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
+  clearClaimState(s, "left tower before next vitals")
+  if not s.n or (ataxiaBasher and ataxiaBasher.inMnemosyne) then return nil, "no open wade outside tower" end
   finish(s, false, s.outAt)
   write(s, "left", { n = s.n })
   if not s.paused then s.mixRows = {} end -- the wade is over; a paused run keeps its rows for its resume (review of vNEXT)
@@ -640,20 +659,31 @@ entry("onOffer", function(s, list)
 end)
 
 -- The command was sent. The game's own line (trigger 077) makes it a claim.
-entry("onClaim", function(s, name)
+entry("onClaim", function(s, name, queued)
+  if type(name) ~= "string" then return nil, "claim name is not text" end
+  name = name:gsub("^%s+", ""):gsub("%s+$", "")
+  if name == "" then return nil, "blank claim name" end
   if not inTower() then return nil, "outside tower" end
   local M = ataxia and ataxia.mnemosyne
-  local full = M and M._resolveClaim and M._resolveClaim(name, s.offer)
-  s.pending = full or tostring(name)
-  s.pendingMax, s.pendingMaxAt = maxSnapshot(), now()
+  local full = queued and (queued.name or name) or (M and M._resolveClaim and M._resolveClaim(name, s.offer))
+  interruptClaims(s)
   s.claimRequests = s.claimRequests or {}
-  s.claimRequests[#s.claimRequests + 1] = { name = s.pending, before = s.pendingMax, at = s.pendingMaxAt, class = who().class }
+  s.claimRequests[#s.claimRequests + 1] = { name = full or name, before = maxSnapshot(), at = now(), class = who().class, queued = queued }
+end)
+
+-- The parser calls this before removing a refusal or a timed-out request from its queue.
+entry("onClaimRefused", function(s)
+  local queued = ataxiaTemp and ataxiaTemp.mnemClaims and ataxiaTemp.mnemClaims[1]
+  for i, request in ipairs(s.claimRequests or {}) do
+    if request.queued == queued then table.remove(s.claimRequests, i); return true end
+  end
+  return nil, "no matching claim request"
 end)
 
 entry("onClaimed", function(s)
   if not inTower() then return nil, "outside tower" end
-  local request = confirmedRequest(s)
-  local p = claimSnapshot(s, request.name, request.before, request.at, request.class)
+  local request, reason = confirmedRequest(s)
+  local p = claimSnapshot(s, request, reason)
   write(s, "claim", { n = s.n, at = s.beat, b = request.name, ok = true,
     before = p.before, before_t = p.before_t, class = p.class })
   s.pending, s.pendingMax, s.pendingMaxAt = nil, nil, nil
@@ -669,7 +699,7 @@ end)
 
 entry("onGranted", function(s, name)
   if not inTower() then return nil, "outside tower" end
-  local p = claimSnapshot(s, tostring(name))
+  local p = claimSnapshot(s, { name = tostring(name) }, "combo grant has no send snapshot")
   write(s, "claim", { n = s.n, at = s.beat, b = tostring(name), ok = true, how = "combo",
     before = p.before, before_t = p.before_t, class = p.class })
 end)
@@ -1004,7 +1034,7 @@ end)
 -- Every prompt: retain the pre-kill vitals for the next packet, then close any outgoing attack block.
 entry("onPrompt", function(s)
   if not inTower() then return nil, "outside tower" end
-  s.killPools, s.promptMax, s.promptMaxAt, s.promptClass = poolSnapshot(), maxSnapshot(), now(), who().class
+  s.killPools = poolSnapshot()
   if s.blk or s.lastAtk then return R.closePrompt() end
   return true
 end)

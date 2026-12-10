@@ -607,16 +607,18 @@ def resource_section(a):
                'This is not measured restoration or proof of a survival benefit. Thirst for Power states 10% more damage above 90% mana, '
                'not a refill; exactly 90% does not satisfy it. Sharp Mind states 5% mana on critical strikes (15% echoed); '
                'pool exposure does not measure its useful refill.</p></section>')
-    out.append('<section><h2>Stat boon pool changes</h2><p class="sub">Next vitals within 2 s of the claim line, with recent pre-claim vitals. '
+    out.append('<section><h2>Stat boon pool changes</h2><p class="sub">Next in-tower vitals within 2 s of the claim line, with the claim\'s own send snapshot. '
                'Late, overlapping, unknown and class-changing claims are excluded. Cape and other max-pool effects in this window can '
-               'still contribute. These are observed changes associated with a boon, not a health formula. For a multi-stat boon, '
-               'one point means one point of each listed stat together.</p>')
+               'still contribute. These are observed changes associated with a boon, not a health formula. Each pool uses its own '
+               'signed stat change: constitution for health/endurance, intelligence for mana. A stat loss reverses the measured change per point.</p>')
     stat_rows = []
     for cls, boons in sorted((a.get("stat_pools") or {}).items()):
         for name, b in sorted(boons.items()):
             for pool, p in sorted(b["pools"].items()):
-                stat_rows.append([cls, name, ", ".join(sorted(b["stats"])), pool, '%+.2f' % p["per_point"], p["claims"]])
-    out.append(table(["class", "boon", "stats", "max pool", "median change/point", "claims"], stat_rows, "health per point: not measured yet"))
+                stat = {"maxhp": "constitution", "maxep": "constitution", "maxmp": "intelligence"}.get(pool)
+                if stat:
+                    stat_rows.append([cls, name, stat, pool, '%+.2f' % p["per_point"], p["claims"]])
+    out.append(table(["class", "boon", "stat", "max pool", "median change/point", "claims"], stat_rows, "health per point: not measured yet"))
     out.append('</section>')
     return "".join(out)
 

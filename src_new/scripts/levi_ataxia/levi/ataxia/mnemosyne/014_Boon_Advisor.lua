@@ -1379,41 +1379,47 @@ local function measuredStats(desc)
       or low:match("grants (%d+) " .. stat) or low:match("%+(%d+) " .. stat)
     if names and names:find(stat, 1, true) then n = amount end
     if n then out[stat] = tonumber(n) end
+    local loss = low:match(stat .. " is reduced by (%d+)")
+    if loss then out[stat] = -tonumber(loss) end
   end
   return out
 end
 
 local function statPoolRows(r, ctx, class, ins)
   local stats = measuredStats(r.desc or descFor(r.name, r.echo))
-  if not next(stats) then return nil, "not a stated positive stat boon" end
+  if not next(stats) then return nil, "not a stated stat boon" end
   if r.echo and ctx.held and ctx.held[r.name] then
     local base = measuredStats(descFor(r.name, false))
     for stat, n in pairs(stats) do stats[stat] = n - (base[stat] or 0) end
   end
-  local names, amount = {}, nil
-  for stat, n in pairs(stats) do
-    if n > 0 then
-      if amount and amount ~= n then return { "health per point: not measured yet (different stat increments)" } end
-      names[#names + 1], amount = stat, n
-    end
-  end
-  if not amount then return { "health per point: not measured yet (no stated additional point)" } end
-  table.sort(names)
-  local pool = stats.constitution and "maxhp" or stats.intelligence and "maxmp" or "maxhp"
-  local label = pool == "maxhp" and "health" or "mana"
   local by = insightClass(ins, "stat_pools", class) or {}
   local b = type(by[r.name]) == "table" and by[r.name]
-  local p = b and type(b.pools) == "table" and b.pools[pool]
-  local per, claims = type(p) == "table" and tonumber(p.per_point), type(p) == "table" and tonumber(p.claims)
-  if not per or not claims or claims <= 0 then return { label .. " per point: not measured yet" } end
+  local pools = b and type(b.pools) == "table" and b.pools or {}
   local v = gmcp and gmcp.Char and gmcp.Char.Vitals or {}
-  local max, gain = tonumber(v[pool]), per * amount
-  local line = string.format("+%d %s: about %+.0f %s", amount, table.concat(names, "/"), gain, label)
-  if max and max > 0 then
-    local formatted = string.format("%.0f", max):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
-    line = line .. string.format(" (%+.1f%% of %s now)", gain / max * 100, formatted)
+  local out = {}
+  -- HELP 4.20: constitution -> health/endurance; intelligence -> mana. No pool for strength/dexterity.
+  for _, spec in ipairs({ { "constitution", "maxhp", "health" }, { "constitution", "maxep", "endurance" },
+    { "intelligence", "maxmp", "mana" } }) do
+    local stat, pool, label = spec[1], spec[2], spec[3]
+    local amount = tonumber(stats[stat]) or 0
+    if math.abs(amount) > 0 then
+      local p = pools[pool]
+      local per, claims = type(p) == "table" and tonumber(p.per_point), type(p) == "table" and tonumber(p.claims)
+      local measured = type(per) == "number" and type(claims) == "number" and claims > 0
+      if measured then
+        local max, gain = tonumber(v[pool]), per * amount
+        local line = string.format("%+d %s: about %+.0f %s", amount, stat, gain, label)
+        if max and max > 0 then
+          local formatted = string.format("%.0f", max):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+          line = line .. string.format(" (%+.1f%% of %s now)", gain / max * 100, formatted)
+        end
+        out[#out + 1] = line .. string.format(", from %d claims", claims)
+      elseif pool ~= "maxep" then
+        out[#out + 1] = label .. " per point: not measured yet"
+      end
+    end
   end
-  return { line .. string.format(", from %d claims", claims) }
+  return #out > 0 and out or { "no pool effect" }
 end
 
 -- The rows for one scored option (r from M.scoreBoon): what we measured, and what the boon does to it. ONE SHORT LINE A FACT
@@ -1529,13 +1535,12 @@ function M.offenceRows(r, ctx, class)
   local R = ataxiaWades
   local ins = R and R.insights and R.insights() or {}
   local resources = resourceRows(r, class, ins)
-  if resources then
-    local proc = r.name == "Sharp Mind" and R and R.procLine and R.procLine(class, r.name)
-    if type(proc) == "string" then resources[#resources + 1] = proc end
-    return resources
-  end
   local out, reason = offenceRows(r, ctx, class)
-  local measured = statPoolRows(r, ctx, class, ins)
+  if resources and r.name == "Sharp Mind" and #out == 0 and R then
+    local proc = procRow(R, class, r)
+    if proc then out[#out + 1] = fit(proc) end
+  end
+  local measured = resources or statPoolRows(r, ctx, class, ins)
   if measured then
     for _, line in ipairs(out) do measured[#measured + 1] = line end
     return measured

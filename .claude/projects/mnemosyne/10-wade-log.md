@@ -108,34 +108,52 @@ its screen gets mana exposure, not a refill estimate from kill counts.
 resource tables to an old database without changing its records. Old JSONL still imports, with
 unknown resource coverage. A resumed ripple with any unrecorded piece is excluded for that pool.
 `wade_stats.resource_pools` uses complete, non-partial sampled ripples of the current season.
+It excludes a ripple with no combat time and no kills, even if GO started it.
 It gives the share below 90%, the median lowest percentage, and mean and median combat seconds
 below 90% per ripple. Tireless also gets useful, empty-pool potential and wasted refill per kill
 and per ripple. Per-kill rates use sampled kills. Per-ripple refill uses only ripples whose kills
 were all sampled. Those denominators travel with the numbers in `insights.json.resources` and
 the report. No sample is reported as zero use.
 
-Each confirmed claim records the pre-command maximum pools and boon name, then `claim_pools`
-records the next vitals and elapsed time from the confirmation line. Combo grants use the last
-prompt's maximum pools. The pre-command reading avoids a post-claim GMCP update that arrives
-before the confirmation text. Claims without confirmation have no measurement. A measurement
-requires both a pre-claim sample no older than 2 s and next vitals within 2 s of confirmation.
-Overlapping claims, a class change, missing maxima and late samples cannot supply that pool's
-per-point number. The snapshots remain in the database with rejection reasons where applicable.
-The confirmation is associated with the parser's queued request, including when a prior request
-was refused. The window is a recorder rule, not a game cooldown.
+Each confirmed claim records its own send's maximum pools and boon name. `claim_pools` records
+the next vitals and time since confirmation. No other claim may be sent or confirmed between
+those snapshots. Each send and confirmation invalidates other waiting samples. Vitals between
+confirmations do not make an older send's snapshot valid again. The after-snapshot must be inside
+the tower; the death logger's leave grace period does not qualify.
 
-`wade_stats.stat_boons` reads every positive stat amount from `010_Boon_Seed.lua`, including
+`004_Parsers.lua:onBoonClaim` trims the name and skips blank input before notifying the logger.
+It passes the resolved name and the queue object. The logger matches that object, so equal names
+sent in the same epoch tick keep their own snapshots. Refusals and timeouts remove their requests.
+A confirmation without its own send snapshot records a reason and no measured gain. Combo grants
+also have no send snapshot. Neither path borrows maximum pools from a prompt.
+
+The pre-command reading allows GMCP to arrive before confirmation text. Claims without confirmation
+have no measurement. `020_Wade_Log.lua:finishClaims` requires a send no older than 2 s at confirmation
+and next vitals within 2 s after it. These windows are recorder rules, not game cooldowns.
+Overlaps, class changes and late samples retain rejection reasons. Missing maxima exclude that pool.
+Start, end, pause, leave, rearm and reload clear all logger claim state and cached pool readings.
+Pending confirmations get rejected rows before the lifecycle row closes the wade. No later vitals
+can finish those samples in another wade.
+
+`wade_stats.stat_boons` reads signed stat amounts from `010_Boon_Seed.lua`, including
 conditional and multi-stat boons. `stat_pool_claims` reports the median maximum-pool change per
 stated point, per boon and class, in `insights.json.stat_pools`. Echo amounts use the extra points
-above the base text, following `011_Bonuses.lua`'s replacement wording. For a multi-stat boon,
-one point means one point of each named stat together. It does not isolate their individual effects.
+above the base text, following `011_Bonuses.lua`'s replacement wording. Each pool uses its own stat:
+constitution for maximum health and recorded maximum endurance, intelligence for maximum mana.
+Strength and dexterity have no pool row (HELP 4.20, `kb/raw/help/4.20_character-statistics.txt:10-14`).
+Elusive Foolery's constitution loss uses its signed constitution amount (`010_Boon_Seed.lua:379`).
+Dual constitution/intelligence boons show both pools. An echo with no extra constitution shows no
+health row. Dividing a pool loss by a negative stat amount gives the change per positive stat point;
+the display multiplies by the offered signed amount to show the loss.
 The cape and other percentage-health effects can change the same maxima inside the window.
 These are measured associations, not a formula for constitution or intelligence.
 
 `014_Boon_Advisor.lua` shows pool exposure under Tireless, Thirst for Power and Sharp Mind, even
-without attack data. Missing measurements say `no data yet`. Positive-stat boons show the measured
+without attack data. These rows are added to the existing offence and proc rows, including the proc
+fallback and line-width limit. Missing measurements say `no data yet`. Pool-stat boons show the measured
 change at the offered point amount, its percentage of the current GMCP maximum, and the claim
 count. With no claims they say `health per point: not measured yet` (mana for intelligence).
+Strength/dexterity-only boons say `no pool effect`.
 These rows do not change any score.
 
 UNVERIFIED: no willpower or endurance refusal line was found in `kb/raw` or `kb/afflictions`,

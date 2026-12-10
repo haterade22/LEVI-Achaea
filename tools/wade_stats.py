@@ -1216,6 +1216,8 @@ def resource_pools(data):
     groups = collections.defaultdict(list)
     for r in data.get("resources", []):
         rip = ripples.get((r["wade"], r["ripple"]))
+        if rip and (rip.get("combat") or 0) <= 0 and (rip.get("kills") or 0) <= 0:
+            continue  # GO followed by a pause/leave without fighting is not a pool observation.
         if rip and not rip.get("partial") and r.get("complete") and r.get("minpct") is not None and r.get("class"):
             groups[(class_name(r["class"]), r["pool"])].append(r)
     out = {}
@@ -1249,7 +1251,7 @@ STAT_WORDS = r"strength|dexterity|constitution|intelligence"
 
 
 def stat_points(text):
-    """Only positive stat amounts stated in the seed, including multi-stat sentences. No pool conversion formula."""
+    """Signed stat amounts stated in the seed, including multi-stat sentences. No pool conversion formula."""
     low, out = (text or "").lower(), {}
     for match in re.finditer(r"(?:\+|(?:gain|grants(?: you)?|additional)\s+)(\d+)\s+(?:points? of |additional )?(" + STAT_WORDS + r")(?: and (" + STAT_WORDS + r"))?", low):
         for stat in match.groups()[1:]:
@@ -1260,11 +1262,13 @@ def stat_points(text):
         for names, amount in re.findall(pattern, low):
             for stat in re.findall(STAT_WORDS, names):
                 out[stat] = int(amount)
+    for stat, amount in re.findall(r"(" + STAT_WORDS + r") is reduced by (\d+)", low):
+        out[stat] = -int(amount)
     return out
 
 
 def stat_boons():
-    """Read every positive stat boon from 010, including conditional and multi-stat boons and echo wording."""
+    """Read stat gains and losses from 010, including conditional/multi-stat boons and echo wording."""
     seed = Path(__file__).resolve().parents[1] / "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua"
     out = {}
     for name, body in re.findall(r'\["([^"\n]+)"\]\s*=\s*\{([^\n]+)\}', seed.read_text(encoding="utf-8")):
@@ -1279,8 +1283,8 @@ def stat_boons():
 def stat_pool_claims(data):
     """Changes observed within 2 s of confirmation. Association with a claim, not an isolated causal stat formula.
 
-    Cape changes and other max-pool effects can share that window. Multi-stat boons report change per one step of
-    all their stated stats. Echo increments follow 011_Bonuses._bonusDesc: the echo replaces the base wording.
+    Cape changes and other max-pool effects can share that window. HELP 4.20 maps constitution to health/endurance,
+    intelligence to mana. Each pool uses its own signed stat delta. Echo wording replaces the base wording.
     """
     catalogue, groups = stat_boons(), collections.defaultdict(lambda: collections.defaultdict(list))
     for r in data.get("claim_pools", []):
@@ -1296,12 +1300,11 @@ def stat_pool_claims(data):
         points = boon["stats"]
         if raw != name:
             points = {s: v - points.get(s, 0) for s, v in boon["echo_stats"].items()}
-        amounts = set(points.values())
-        if len(amounts) != 1 or min(amounts) <= 0:
-            continue  # no stated increment, or different increments whose effects cannot be separated
-        amount = next(iter(amounts))
         before, after = json.loads(r["before_json"]), json.loads(r["after_json"])
-        for pool in ("maxhp", "maxmp", "maxwp", "maxep"):
+        for pool, stat in (("maxhp", "constitution"), ("maxep", "constitution"), ("maxmp", "intelligence")):
+            amount = points.get(stat, 0)
+            if not abs(amount) > 0:
+                continue  # Strength/dexterity and unchanged echo stats have no pool sample.
             a, b = before.get(pool), after.get(pool)
             if isinstance(a, (int, float)) and isinstance(b, (int, float)) and a > 0 and b > 0 and math.isfinite(a) and math.isfinite(b):
                 groups[(class_name(r["class"]), name)][pool].append((b - a) / amount)

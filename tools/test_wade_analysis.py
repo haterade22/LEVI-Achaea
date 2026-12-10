@@ -2237,6 +2237,21 @@ class Revel(unittest.TestCase):
 
 
 class ResourcePools(unittest.TestCase):
+    def test_vr6_zero_combat_zero_kill_ripples_do_not_enter_pool_statistics(self):
+        empty = self.measured(kills=0, wp=0, ep=0)
+        for pool in empty["pools"].values():
+            pool["observed"] = 0
+        for ending in ("pause", "end", "left"):
+            with self.subTest(ending=ending), tempfile.TemporaryDirectory() as folder:
+                rows = [status(TA, 1), rip(TA + 1, 1, cbt=0, nk=0, waves=1, done=False, **empty),
+                        {"e": ending, "n": 1, "t": TA + 2}]
+                self.assertEqual(stats.analyse(make_db(folder, rows))["resources"], {})
+        # Either combat time or kills is enough. The test does not exclude real fights without kills.
+        for combat, kills in ((1, 0), (0, 1)):
+            with self.subTest(combat=combat, kills=kills), tempfile.TemporaryDirectory() as folder:
+                rows = [status(TA, 1), rip(TA + 1, 1, cbt=combat, nk=kills, **self.measured(kills=kills))]
+                self.assertEqual(stats.analyse(make_db(folder, rows))["resources"]["Magi"]["mp"]["ripples"], 1)
+
     @staticmethod
     def measured(minimum=100, below=0, wp=1, ep=4, kills=2):
         return {"pools": {p: {"min": minimum, "low": minimum < 90, "below90": below, "observed": 80}
@@ -2304,6 +2319,40 @@ class ResourcePools(unittest.TestCase):
 
 
 class StatPoolClaims(unittest.TestCase):
+    def test_vr5_report_names_the_stat_for_each_pool(self):
+        a = {"stat_pools": {"Magi": {"Providence": {"stats": {"strength": 4, "constitution": 4, "intelligence": 4},
+             "pools": {"maxhp": {"per_point": 200, "claims": 1}, "maxmp": {"per_point": 100, "claims": 1}}}}}}
+        html = report.resource_section(a)
+        self.assertIn("<td>constitution</td><td>maxhp</td>", html)
+        self.assertIn("<td>intelligence</td><td>maxmp</td>", html)
+        self.assertNotIn("each listed stat together", html)
+
+    def test_vr5_each_pool_uses_its_own_signed_stat_amount(self):
+        rows = [status(TA, 1), self.claim(TA + 1, "Meathead", hp=500),
+                self.claim(TA + 4, "Sprightly", hp=500),
+                self.claim(TA + 7, "Elusive Foolery", hp=-200, mp=999),
+                self.claim(TA + 10, "Providence", hp=800, mp=400),
+                self.claim(TA + 13, "Wisdom of Aeloratha", hp=400, mp=200),
+                self.claim(TA + 16, "Elder Wisdom", hp=500, mp=120)]
+        with tempfile.TemporaryDirectory() as folder:
+            c = stats.analyse(make_db(folder, rows))["stat_pools"]["Magi"]
+        self.assertNotIn("Meathead", c)
+        self.assertNotIn("Sprightly", c)
+        self.assertEqual(c["Elusive Foolery"]["stats"], {"dexterity": 2, "constitution": -1})
+        self.assertEqual(c["Elusive Foolery"]["pools"]["maxhp"]["per_point"], 200)
+        self.assertEqual(set(c["Elusive Foolery"]["pools"]), {"maxhp", "maxep"})
+        for name in ("Providence", "Wisdom of Aeloratha"):
+            self.assertEqual(c[name]["pools"]["maxhp"]["per_point"], 200)
+            self.assertEqual(c[name]["pools"]["maxmp"]["per_point"], 100)
+            self.assertNotIn("maxwp", c[name]["pools"])
+        self.assertEqual(set(c["Elder Wisdom"]["pools"]), {"maxmp"})
+        # A mixed increment is valid per pool; a zero constitution echo must not select health.
+        catalogue = {"Mixed": {"stats": {"constitution": 1, "intelligence": 1},
+                               "echo_stats": {"constitution": 1, "intelligence": 2}}}
+        with mock.patch.object(stats, "stat_boons", return_value=catalogue), tempfile.TemporaryDirectory() as folder:
+            c = stats.analyse(make_db(folder, [status(TA, 1), self.claim(TA + 1, "(ECHO) Mixed", hp=999, mp=100)]))
+        self.assertEqual(c["stat_pools"]["Magi"]["Mixed"]["pools"], {"maxmp": {"per_point": 100, "claims": 1}})
+
     @staticmethod
     def claim(t, boon, hp=200, mp=0, dt=.5, **kw):
         before = {"maxhp": 16000, "maxmp": 8000, "maxwp": 30000, "maxep": 40000}
