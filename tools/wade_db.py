@@ -122,6 +122,15 @@ create table offence(wade int, ripple int, atk int, eq int, bal int, dmg int, cr
 create table picks(wade int, ripple int, pick text, atk int, dmg int, crit int);
 """
 
+RESOURCE_SCHEMA = """
+create table if not exists resources(wade int, ripple int, pool text, class text,
+  minpct real, low int, below90 real, observed real, complete int, useful real,
+  refill_kills int, deficit real, kill_samples int, kill_count int, primary key(wade, ripple, pool));
+create table if not exists claim_pools(wade int, ripple int, t real, boon text, class text,
+  before_t real, dt real, before_json text, after_json text, reason text);
+"""
+SCHEMA += RESOURCE_SCHEMA
+
 DAY = 86400.0
 TAIL = 30                    # seconds after a wade's last journal row that still belong to it (the death's last rows)
 SENT_CUT = 200               # characters of a decision's `sent` kept in the database
@@ -135,6 +144,13 @@ def migrate_revel(db):
         if name not in columns:
             db.execute("alter table ripples add column " + name + " int")
     db.execute("create table if not exists revel(wade int, ripple int, aff text, n int, primary key(wade, ripple, aff))")
+
+
+def migrate_resources(db):
+    """Add empty resource tables in place. Historical pools and claim changes remain unknown."""
+    for statement in RESOURCE_SCHEMA.split(";"):
+        if statement.strip():
+            db.execute(statement)
 
 
 # --------------------------------------------------------------------------- the client's table.save file
@@ -464,6 +480,8 @@ def apply_row(w, r):
                 break
         w["boons"].append((r.get("at", n - 1) + 1, name, "combo" if r.get("how") else "claim"))
         w["claimed"] = w["screen"]          # a band row after this is a stale one (`mnem advise`, a summary after a fast claim)
+    elif e == "claim_pools":
+        w.setdefault("claim_pools", []).append(dict(r, n=n))
     elif e == "band":
         arm = int(bool(r.get("arm")))
         if w["band"] is None:
@@ -483,6 +501,7 @@ def apply_row(w, r):
         rip["done"] = int(bool(r.get("done")))      # a reimport at a boon screen: seconds with no fight, so no ripple to count in
         w["beat_t"] = r["t"] if r.get("done") else w["beat_t"]
     elif e == "rip":
+        add_resources(rip, r, w["class"])
         rip["started"] = rip.get("started") or (r["t"] - (r.get("sec") or 0))
         for key, src in (("sec", "sec"), ("kills", "nk"), ("din", "din"), ("dout", "dout"), ("combat", "cbt"),
                          ("waves", "waves"), ("deaths", "deaths")):
@@ -537,6 +556,32 @@ def apply_row(w, r):
         w["reason"] = "died" if r["t"] - died < 120 and w["beat_t"] <= died else "left"    # beaten since: that cost a life only
 
 
+def add_resources(rip, row, cls):
+    """Merge pieces of one ripple; any missing piece or class change excludes that pool from analysis."""
+    pools = row.get("pools") or {}
+    merged = rip.setdefault("resources", {})
+    for pool in ("mp", "wp", "ep"):
+        p = pools.get(pool) or {}
+        dst = merged.setdefault(pool, {"class": row.get("poolClass") or cls, "minpct": None, "low": False,
+                                       "below90": 0, "observed": 0, "complete": True, "useful": 0,
+                                       "refill_kills": 0, "deficit": 0, "kill_samples": 0, "kill_count": 0})
+        if not p or p.get("min") is None or p.get("missing") or (row.get("poolClass") or cls) != dst["class"]:
+            dst["complete"] = False
+        if p.get("min") is not None:
+            dst["minpct"] = min(dst["minpct"] if dst["minpct"] is not None else 100, p["min"])
+        dst["low"] = dst["low"] or bool(p.get("low"))
+        for key in ("below90", "observed"):
+            dst[key] += p.get(key, 0)
+        tireless, thirst = row.get("tireless") or {}, row.get("thirst") or {}
+        dst["kill_count"] += tireless.get("kills", row.get("nk", 0))
+        if pool in ("wp", "ep"):
+            dst["useful"] += tireless.get(pool, 0)
+            dst["refill_kills"] += tireless.get(pool + "Kills", 0)
+        else:
+            dst["deficit"] += thirst.get("deficit", 0)
+            dst["kill_samples"] += thirst.get("kills", 0)
+
+
 def add_out(w, n, o):
     """OUR HITS of one rip row into the wade (a ripple can have several rows: a reimport cuts it)."""
     num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
@@ -575,8 +620,8 @@ def journal_wades(rows):
             cur["deaths"].append(r)
             continue
         held = e == "held" and cur and not cur["closed"]           # after a stop of the recorder: the number comes with the next status
-        if not n and (start or not cur or cur["closed"] or e in ("offer", "claim", "band") or held):
-            if start or e in ("offer", "claim", "band") or held:
+        if not n and (start or not cur or cur["closed"] or e in ("offer", "claim", "claim_pools", "band") or held):
+            if start or e in ("offer", "claim", "claim_pools", "band") or held:
                 wait.append(r)
             continue
         fresh = start is not None
@@ -783,6 +828,17 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
                 r.get("boss"), r.get("kills"), r.get("din"), r.get("dout"), r.get("combat"), r.get("minhp"),
                 r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto"), r.get("hidden"), r.get("dodge"), r.get("focus"), r.get("focusx"))
                 + tuple(None if r.get("revel_missing") else r.get("revel_" + k) for k in ("lines", "cured", "none")))
+            for pool, p in sorted(r.get("resources", {}).items()):
+                # No row for wholly old coverage. A mixed row stays visible with complete=0.
+                if p["minpct"] is not None:
+                    db.execute("insert into resources values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                        i, n, pool, p["class"], p["minpct"], int(p["low"]), p["below90"], p["observed"], int(p["complete"]),
+                        p["useful"] if pool != "mp" else None, p["refill_kills"] if pool != "mp" else None,
+                        p["deficit"] if pool == "mp" else None, p["kill_samples"] if pool == "mp" else None, p["kill_count"]))
+        for p in w.get("claim_pools", []):
+            db.execute("insert into claim_pools values(?,?,?,?,?,?,?,?,?,?)", (
+                i, p["n"], p.get("claim_t"), p.get("b"), p.get("class") or w["class"], p.get("before_t"), p.get("dt"),
+                json.dumps(p.get("before") or {}, sort_keys=True), json.dumps(p.get("after") or {}, sort_keys=True), p.get("reason")))
         db.executemany("insert into offers values(?,?,?,?,?)", [(i,) + o for o in w["offers"]])
         db.executemany("insert into boons values(?,?,?,?)", [(i,) + x for x in w["boons"]])
         db.executemany("insert into affixes values(?,?,?)", [(i,) + x for x in sorted(w["affixes"])])
@@ -865,9 +921,11 @@ def main(argv=None):
         try:
             with db:
                 migrate_revel(db)
+                migrate_resources(db)
         finally:
             db.close()
         print("Revel schema ready; old counters remain unknown.")
+        print("Resource schema ready; old pools and claim measurements remain unknown.")
         return 0
     if a.command == "sql":
         db = sqlite3.connect("file:%s?mode=ro" % os.path.join(a.out, "wades.db").replace("\\", "/"), uri=True)

@@ -80,6 +80,68 @@ last one is two days old AND the log has three more finished wades. What a run d
 - what killed us in the last death, what we can do, and whether a fix is ready: once, at the next boon screen or start, never in a
   fight (`news`). `wadelog advice` says it again.
 
+## Resource pools and stat claims
+
+`020_Wade_Log.lua` reads `gmcp.Char.Vitals` for mana (`mp/maxmp`), willpower (`wp/maxwp`) and
+endurance (`ep/maxep`). Each `rip.pools` entry has `min` (lowest sampled percent), `low` (a sample
+strictly below 90%), `below90` (combat seconds below that threshold), and `observed` (combat
+seconds covered by valid samples). The clock is `bashStats.combatTime`, the same counter as `cbt`.
+The preceding reading holds until the next reading or the end of the ripple. It is an estimate
+between GMCP samples. Exactly 90% is not below 90%. Missing vitals or a reset of the combat clock
+mark the pool `missing`; they never become full pools or zero time. Old ripples are not backfilled.
+
+The kill hook that counts `nk` also sums `tireless = {wp, ep, kills, wpKills, epKills}`.
+Each valid pool sample contributes `min(2, 100 - pct)`, in percentage points of a full pool.
+The stated amount comes from `010_Boon_Seed.lua:342`. `wpKills` and `epKills` count sampled kills;
+`kills` counts all kills. The pre-kill estimate uses the last completed prompt, or the GO! snapshot
+before the first prompt. GMCP can precede the kill text, so reading its current value there can
+see the refill already. Kills before the same prompt share a sample. This is useful refill
+capacity, whether the boon was held or not. It is not a measured proc or a simulation of a whole
+wade with Tireless removed. Exact pre-kill ordering and batches remain a live check.
+
+`thirst = {deficit, kills}` holds the sum of mana deficits at sampled kills. Thirst for Power
+states damage above 90% mana, with no refill amount (`010_Boon_Seed.lua:336`). There is no invented
+mana refill. Sharp Mind's stated critical-strike refill is separate (`010_Boon_Seed.lua:298`);
+its screen gets mana exposure, not a refill estimate from kill counts.
+
+`tools/wade_db.py` writes `resources` per class, ripple and pool. Its `migrate` command adds empty
+resource tables to an old database without changing its records. Old JSONL still imports, with
+unknown resource coverage. A resumed ripple with any unrecorded piece is excluded for that pool.
+`wade_stats.resource_pools` uses complete, non-partial sampled ripples of the current season.
+It gives the share below 90%, the median lowest percentage, and mean and median combat seconds
+below 90% per ripple. Tireless also gets useful, empty-pool potential and wasted refill per kill
+and per ripple. Per-kill rates use sampled kills. Per-ripple refill uses only ripples whose kills
+were all sampled. Those denominators travel with the numbers in `insights.json.resources` and
+the report. No sample is reported as zero use.
+
+Each confirmed claim records the pre-command maximum pools and boon name, then `claim_pools`
+records the next vitals and elapsed time from the confirmation line. Combo grants use the last
+prompt's maximum pools. The pre-command reading avoids a post-claim GMCP update that arrives
+before the confirmation text. Claims without confirmation have no measurement. A measurement
+requires both a pre-claim sample no older than 2 s and next vitals within 2 s of confirmation.
+Overlapping claims, a class change, missing maxima and late samples cannot supply that pool's
+per-point number. The snapshots remain in the database with rejection reasons where applicable.
+The confirmation is associated with the parser's queued request, including when a prior request
+was refused. The window is a recorder rule, not a game cooldown.
+
+`wade_stats.stat_boons` reads every positive stat amount from `010_Boon_Seed.lua`, including
+conditional and multi-stat boons. `stat_pool_claims` reports the median maximum-pool change per
+stated point, per boon and class, in `insights.json.stat_pools`. Echo amounts use the extra points
+above the base text, following `011_Bonuses.lua`'s replacement wording. For a multi-stat boon,
+one point means one point of each named stat together. It does not isolate their individual effects.
+The cape and other percentage-health effects can change the same maxima inside the window.
+These are measured associations, not a formula for constitution or intelligence.
+
+`014_Boon_Advisor.lua` shows pool exposure under Tireless, Thirst for Power and Sharp Mind, even
+without attack data. Missing measurements say `no data yet`. Positive-stat boons show the measured
+change at the offered point amount, its percentage of the current GMCP maximum, and the claim
+count. With no claims they say `health per point: not measured yet` (mana for intelligence).
+These rows do not change any score.
+
+UNVERIFIED: no willpower or endurance refusal line was found in `kb/raw` or `kb/afflictions`,
+including `kb/raw/help`. No trigger was added. Capture the actual refusal before adding a counter.
+UNVERIFIED: the event order and stat attribution need the live check in `docs/live-checks.md`.
+
 ## A death, from the log to a fix
 
 1. **The log.** Three seconds after a real death, `020` saves the text of the main window from the last `GO!` (at most 4,000 lines), with

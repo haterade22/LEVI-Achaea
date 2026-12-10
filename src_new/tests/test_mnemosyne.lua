@@ -11699,3 +11699,68 @@ describe("ripple map lava marker", function()
     M.explore.lavaRooms = savedLava
   end)
 end)
+
+describe("boon advisor resource and stat measurements", function()
+  local function check(ins, fn)
+    local keep, keepGmcp = ataxiaWades, gmcp
+    ataxiaWades = { insights = function() return ins end }
+    gmcp = { Char = { Vitals = { maxhp = "16126", maxmp = "8000", maxwp = "30000", maxep = "40000" } } }
+    local ok, err = pcall(fn)
+    ataxiaWades, gmcp = keep, keepGmcp
+    assert(ok, err)
+  end
+  local function shown(name, desc, ctx)
+    return table.concat(M.offenceRows({ name = name, desc = desc }, ctx or { held = {} }, "Magi"), "\n")
+  end
+
+  it("shows class pool numbers without attack data, and says no data yet for missing pools", function()
+    check({ resources = { magi = { wp = { ripples = 40, below_share = .025, useful_per_kill = .1 } } } }, function()
+      local s = shown("Tireless")
+      expect(s:find("willpower: below 90% in 3% of ripples (40); Tireless refills 0.1% a kill", 1, true) ~= nil).toBeTrue()
+      expect(s:find("endurance: no data yet", 1, true) ~= nil).toBeTrue()
+    end)
+    check({}, function()
+      for _, name in ipairs({ "Thirst for Power", "Sharp Mind" }) do
+        expect(shown(name):find("mana: no data yet", 1, true) ~= nil).toBeTrue()
+      end
+    end)
+  end)
+
+  it("converts measured health per point using current max health and keeps scores unchanged", function()
+    local desc = "Gain 1 points of constitution."
+    local ctx = { held = {}, cats = {}, resists = {}, immune = {}, class = "magi" }
+    local score = M.scoreBoon("Indomitable", ctx, M.boonWeights()).score
+    check({ stat_pools = { Magi = { Indomitable = { stats = { constitution = 1 },
+      pools = { maxhp = { per_point = 200, claims = 4 } } } } } }, function()
+      expect(shown("Indomitable", desc):find("+1 constitution: about +200 health (+1.2% of 16,126 now), from 4 claims", 1, true) ~= nil).toBeTrue()
+      expect(M.scoreBoon("Indomitable", ctx, M.boonWeights()).score).toBe(score)
+      gmcp.Char.Vitals.maxhp = "20000"
+      expect(shown("Indomitable", desc):find("+1.0% of 20,000 now", 1, true) ~= nil).toBeTrue()
+    end)
+    check({}, function()
+      expect(shown("Indomitable", desc):find("health per point: not measured yet", 1, true) ~= nil).toBeTrue()
+      expect(shown("Strength of Lessers", "While you are in lesserform (not a Dragon or Elemental Lord) your constitution is increased by 5.")
+        :find("health per point: not measured yet", 1, true) ~= nil).toBeTrue()
+      expect(shown("Providence", "Your strength, dexterity, constitution, and intelligence are each increased by 4.")
+        :find("health per point: not measured yet", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("shows a measurement placeholder for every positive stat boon in the seed", function()
+    local wanted = {}
+    for _, name in ipairs({ "Earthen Weights", "Elder Wisdom", "Fury of Ages", "Good Jera", "Heroic Strength", "Indomitable",
+      "Meathead", "Offspring's Error", "Poindexter", "Providence", "Rose of Pain", "Serpentine", "Snowflake",
+      "Strength of Lessers", "Sprightly", "Elusive Foolery", "Wisdom of Aeloratha" }) do wanted[name] = true end
+    local f = assert(io.open("src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua", "r"))
+    local source = f:read("*a"); f:close()
+    check({}, function()
+      for name, desc in source:gmatch('%["([^"\n]+)"%]%s*=%s*{%s*description = "([^"\n]+)"') do
+        if wanted[name] then
+          assert(shown(name, desc):find("per point: not measured yet", 1, true), "no stat row for " .. name)
+          wanted[name] = nil
+        end
+      end
+      expect(next(wanted)).toBeNil()
+    end)
+  end)
+end)

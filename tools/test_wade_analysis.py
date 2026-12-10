@@ -421,7 +421,7 @@ class Analysis(unittest.TestCase):
 
     def test_the_insights_are_what_the_client_reads(self):
         out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
-        self.assertEqual(set(out), {"made", "head", "top", "boons", "bstat", "waves", "dmg", "off", "armour"},
+        self.assertEqual(set(out), {"made", "head", "top", "boons", "bstat", "waves", "dmg", "off", "armour", "resources", "stat_pools"},
                          "`off` always; armour is per class with recorded incoming hits")
         # the boon bands (014) read each boon's verdict and pick count as data: [verdict or "", wades held, offered, taken]
         self.assertEqual(out["bstat"]["Bad"][0], "bad")
@@ -2234,6 +2234,112 @@ class Revel(unittest.TestCase):
                 con.execute("insert into wades(id, class, first_ripple, last_ripple, end_reason, season) values(2, 'Magi', 1, 1, 'open', 3)")
             a = stats.analyse(path)
         self.assertEqual(a["revel"], {})
+
+
+class ResourcePools(unittest.TestCase):
+    @staticmethod
+    def measured(minimum=100, below=0, wp=1, ep=4, kills=2):
+        return {"pools": {p: {"min": minimum, "low": minimum < 90, "below90": below, "observed": 80}
+                          for p in ("mp", "wp", "ep")},
+                "tireless": {"wp": wp, "ep": ep, "kills": kills, "wpKills": kills, "epKills": kills},
+                "thirst": {"deficit": 12, "kills": kills}}
+
+    def journal(self):
+        return [status(TA, 1), rip(TA + 100, 1, **self.measured(80, 12)),
+                status(TA + 101, 2), rip(TA + 200, 2, **self.measured(100, 0, wp=0, ep=0)),
+                status(TA + 201, 3), rip(TA + 300, 3),  # old coverage
+                status(TA + 301, 4), rip(TA + 350, 4, **self.measured()), rip(TA + 400, 4),
+                status(TA + 401, 5), rip(TA + 500, 5, partial=True, **self.measured()),
+                {"e": "end", "n": 5, "t": TA + 501}]
+
+    def test_resources_roundtrip_old_jsonl_mixed_coverage_and_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = os.path.join(folder, "resources.jsonl")
+            with open(source, "w", encoding="utf-8") as f:
+                f.writelines(json.dumps(r) + "\n" for r in self.journal())
+            rows, bad = db.read_journal(folder)
+            self.assertEqual(bad, 0)
+            a = stats.analyse(make_db(folder, rows))
+        p = a["resources"]["Magi"]["wp"]
+        self.assertEqual((p["ripples"], p["below_share"], p["median_min"], p["below90_per_ripple"]), (2, .5, 90, 6))
+        self.assertEqual((p["refill_kills"], p["useful_per_kill"], p["useful_per_ripple"]), (4, .25, .5))
+        self.assertEqual((p["potential_per_kill"], p["waste_per_kill"], p["waste_per_ripple"]), (2, 1.75, 3.5))
+        ins = report.insights(a, [], [], TA)
+        self.assertEqual(ins["resources"]["Magi"]["wp"]["refill_kills"], 4)
+        self.assertIn("willpower: below 90% in 50% of ripples (2)", report.page(a, [], "", TA))
+        self.assertNotIn("useful_per_kill", a["resources"]["Magi"]["mp"])
+        self.assertEqual(a["resources"]["Magi"]["mp"]["deficit_per_kill"], 6)
+
+    def test_migration_is_idempotent_and_old_data_stays_unknown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = make_db(folder, [status(TA, 1), rip(TA + 100, 1)])
+            with contextlib.closing(sqlite3.connect(path)) as con, con:
+                con.execute("drop table resources"); con.execute("drop table claim_pools")
+            self.assertEqual(stats.analyse(path)["resources"], {})
+            with contextlib.closing(sqlite3.connect(path)) as con, con:
+                before = con.execute("select * from ripples").fetchall()
+                db.migrate_resources(con); db.migrate_resources(con)
+                self.assertEqual(con.execute("select * from ripples").fetchall(), before)
+                self.assertEqual(con.execute("select count(*) from resources").fetchone()[0], 0)
+            self.assertIn("Resource pools: no data yet", report.page(stats.analyse(path), [], "", TA))
+
+    def test_joined_pieces_add_time_and_kills_take_minimum_and_keep_class_separate(self):
+        rows = [status(TA, 1), rip(TA + 50, 1, **self.measured(89.99, 10)),
+                rip(TA + 100, 1, **self.measured(70, 20)), {"e": "end", "n": 1, "t": TA + 101},
+                status(TA + 102, 1, who=dict(WHO, **{"class": "Serpent"})), rip(TA + 202, 1, **self.measured())]
+        with tempfile.TemporaryDirectory() as folder:
+            a = stats.analyse(make_db(folder, rows))
+        self.assertEqual(a["resources"]["Magi"]["wp"]["median_min"], 70)
+        self.assertEqual(a["resources"]["Magi"]["wp"]["below90_per_ripple"], 30)
+        self.assertEqual(a["resources"]["Serpent"]["wp"]["below_share"], 0)
+
+    def test_missing_pool_and_missing_kill_samples_do_not_mean_zero_refill(self):
+        row = self.measured()
+        row["pools"]["wp"]["missing"] = True
+        row["tireless"]["epKills"] = 0
+        with tempfile.TemporaryDirectory() as folder:
+            a = stats.analyse(make_db(folder, [status(TA, 1), rip(TA + 100, 1, **row)]))
+        self.assertNotIn("wp", a["resources"]["Magi"])
+        self.assertIsNone(a["resources"]["Magi"]["ep"]["useful_per_kill"])
+
+
+class StatPoolClaims(unittest.TestCase):
+    @staticmethod
+    def claim(t, boon, hp=200, mp=0, dt=.5, **kw):
+        before = {"maxhp": 16000, "maxmp": 8000, "maxwp": 30000, "maxep": 40000}
+        return dict({"e": "claim_pools", "n": 1, "t": t + dt, "claim_t": t, "before_t": t,
+                     "b": boon, "class": "Magi", "dt": dt, "before": before,
+                     "after": dict(before, maxhp=16000 + hp, maxmp=8000 + mp)}, **kw)
+
+    def test_stat_claims_are_measured_per_point_per_boon_and_class_with_two_second_limit(self):
+        rows = [status(TA, 1), self.claim(TA + 1, "Indomitable", hp=200),
+                self.claim(TA + 4, "(ECHO) Indomitable", hp=300),
+                self.claim(TA + 7, "Indomitable", hp=9999, dt=2.01),
+                self.claim(TA + 10, "Indomitable", hp=9999, reason="overlapping claims"),
+                self.claim(TA + 13, "Elder Wisdom", hp=0, mp=120),
+                self.claim(TA + 16, "Strength of Lessers", hp=1000),
+                self.claim(TA + 19, "Indomitable", hp=80, **{"class": "Serpent"}),
+                self.claim(TA + 22, "Providence", hp=800, mp=400), rip(TA + 100, 1)]
+        with tempfile.TemporaryDirectory() as folder:
+            a = stats.analyse(make_db(folder, rows))
+        c = a["stat_pools"]["Magi"]
+        # Echo text says two points total, replacing the held one: one additional point.
+        self.assertEqual(c["Indomitable"]["pools"]["maxhp"], {"per_point": 250, "claims": 2})
+        self.assertEqual(c["Strength of Lessers"]["pools"]["maxhp"]["per_point"], 200)
+        self.assertEqual(c["Elder Wisdom"]["pools"]["maxmp"]["per_point"], 120)
+        self.assertEqual(c["Providence"]["pools"]["maxhp"]["per_point"], 200)
+        self.assertEqual(a["stat_pools"]["Serpent"]["Indomitable"]["pools"]["maxhp"]["per_point"], 80)
+        self.assertEqual(report.insights(a, [], [], TA)["stat_pools"], a["stat_pools"])
+        self.assertIn("within 2 s", report.page(a, [], "", TA))
+
+    def test_all_positive_stat_boons_in_the_seed_have_points_without_invented_health(self):
+        expected = {"Earthen Weights", "Elder Wisdom", "Fury of Ages", "Good Jera", "Heroic Strength", "Indomitable",
+                    "Meathead", "Offspring's Error", "Poindexter", "Providence", "Rose of Pain", "Serpentine",
+                    "Snowflake", "Strength of Lessers", "Sprightly", "Elusive Foolery", "Wisdom of Aeloratha"}
+        catalogue = stats.stat_boons()
+        self.assertEqual(set(catalogue), expected)
+        self.assertEqual(catalogue["Good Jera"]["stats"], {"strength": 1, "constitution": 1})
+        self.assertEqual(catalogue["Wisdom of Aeloratha"]["stats"], {"constitution": 2, "intelligence": 2})
 
 
 if __name__ == "__main__":

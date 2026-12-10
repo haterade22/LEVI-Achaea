@@ -155,6 +155,48 @@ worth x% of that type's share of the damage that we deal, for the class that we 
 wade log, `.claude/projects/mnemosyne/10-wade-log.md`, "Our hits"): one rule, `M.typeDamageGain` in `014_Boon_Advisor.lua`. A class
 that deals none of the type gets only the resistance half.
 
+## Resource boons and measured stat pools
+
+The seed gives these effects. These are source texts, not measured refill results:
+
+| Boon | Stated effect | Source |
+|---|---|---|
+| Tireless | Defeating a denizen restores 2% willpower and 2% endurance | `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua:342` |
+| Thirst for Power | Deal 10% more damage above 90% mana. It states no refill | `010_Boon_Seed.lua:336` |
+| Sharp Mind | Critical strikes restore 5% mana; the echo text says 15% | `010_Boon_Seed.lua:298` |
+| Indomitable | Gain 1 constitution; the echo text says 2 | `010_Boon_Seed.lua:191` |
+| Elder Wisdom | Gain 1 intelligence; the echo text says 2 | `010_Boon_Seed.lua:127` |
+| Strength of Lessers | Gain 5 constitution in lesserform, excluding Dragon and Elemental Lord | `010_Boon_Seed.lua:322` |
+
+`raw/help/4.20_character-statistics.txt:13-16` relates constitution to maximum health and endurance,
+and intelligence to maximum mana and magical damage. It gives no amount of health per point.
+Its lines 31-32 also warn of diminishing returns. A fixed health formula is **UNVERIFIED**.
+
+The recorder now measures pool minima and combat seconds below 90% per ripple. At each kill,
+Tireless's useful capacity is `min(2, 100 - percent at the pre-kill prompt)` for each of willpower
+and endurance. The difference from its stated 2% is waste. This is an estimate from available
+samples, not a captured restoration. Several kills before a prompt share a sample. Mana records
+the deficit only; Thirst for Power supplies no refill to model. Strictly below 90% is exposure,
+not exact Thirst downtime: exactly 90% also fails the boon's stated above-90% condition.
+
+Confirmed claims record maximum health, mana, willpower and endurance before the command and at
+the next vitals after the claim line. Analysis accepts only a recent baseline and next vitals
+within 2 s of confirmation. This is an attribution window chosen for the recorder, not a game
+timing claim. It excludes overlapping claims and class changes. It measures every positive-stat
+boon named in the seed, by class and boon. For boons that change several stats, change per point
+means one point of all those stats together. The cape and other percentage-health boons can still
+change maximum health in that same window. A causal stat-only effect is **UNVERIFIED**.
+
+The boon screen uses these measured medians and the current GMCP maximum. Without observations it
+says `health per point: not measured yet`, or `no data yet` for resource exposure. Scores stay as
+they are. See `.claude/projects/mnemosyne/10-wade-log.md`, "Resource pools and stat claims", for
+fields, coverage, denominators and echo increments.
+
+**UNVERIFIED:** no action refusal for insufficient willpower or endurance was found in `kb/raw`
+or `kb/afflictions`, including `kb/raw/help`. No refusal trigger was added. The next live check
+must capture those lines and verify the vitals/kill/claim ordering before treating estimates as
+exact refill or isolated health gain.
+
 ## Seasons
 
 - **Season 3 starts on 2026-12-18**, with new boons and boons that change. **UNCONFIRMED**: the maintainer's word, 2026-12-03 ("on the 18th of

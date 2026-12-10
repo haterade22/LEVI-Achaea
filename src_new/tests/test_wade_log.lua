@@ -464,8 +464,8 @@ describe("wade log: boons", function()
     feed("GO!")
     local c = rows("claim")
     expect(#c).toBe(3)
-    expect(has(c[1], '"b":"Iron Throat"') and has(c[1], '"ok":false')).toBeTrue()
-    expect(has(c[2], '"b":"Songstep"') and has(c[2], '"ok":true')).toBeTrue()
+    expect(has(c[1], '"b":"Iron Throat"') and has(c[1], '"ok":true')).toBeTrue()
+    expect(has(c[2], '"b":"Songstep"') and has(c[2], '"ok":false')).toBeTrue()
     expect(has(c[3], '"b":"Iron Throat"') and has(c[3], '"ok":false')).toBeTrue()
   end)
 
@@ -2171,6 +2171,16 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     end
   end)
 
+  it("keeps existing attack and proc rows alongside the new stat and pool measurements", function()
+    local ins = file(45)
+    ins.procs.Magi["Sharp Mind"] = "Sharp Mind: 40% of our attacks (45)"
+    local shown = offer(ins, { ["Rose of Pain"] = "Your intelligence is increased by 3, and your equilibrium recovers 15% faster, but you suffer from permanent hallucinations, and your fire resistance is reduced by 20%.",
+      ["Sharp Mind"] = "Critical strikes restore 5% of your mana." })
+    expect(find(shown, "mana per point: not measured yet")).toBeTrue()
+    expect(find(shown, "equilibrium: 95% of our attacks (45 ripples)")).toBeTrue()
+    expect(find(shown, "Sharp Mind: 40% of our attacks (45)")).toBeTrue()
+  end)
+
   it("Revel uses the existing proc insight even without offence data, and says no data yet otherwise", function()
     local boon = "Revel in Slaughter"
     local desc = { [boon] = "When you slay a denizen, a random affliction will be cured." }
@@ -2422,6 +2432,129 @@ describe("Revel in Slaughter cure records", function()
     expect(rows("rip")[1]:find('"revel"', 1, true)).toBeNil()
     start(); ataxia.settings.wadelog.on = false; remove({ "asthma" }); feed(LINE)
     counts(0, 0, 0)
+  end)
+end)
+
+describe("wade resource pools and confirmed claim measurements", function()
+  local function start(mp, wp, ep)
+    world()
+    local v = gmcp.Char.Vitals
+    v.mp, v.maxmp, v.wp, v.maxwp, v.ep, v.maxep = mp or 100, 100, wp or 100, 100, ep or 100, 100
+    ataxiaWades.onStart(false); ataxiaWades.onRipple(1); ataxiaWades.onGo("Rats!")
+    return v, ataxiaTemp.wadeLog.rip
+  end
+
+  it("records exact pool lows and only combat time below 90, including the closing interval", function()
+    local v, r = start(100, 80, 90)
+    wait(30); bashStats.combatTime = 12
+    v.mp, v.wp, v.ep = 89.9, 100, 89
+    raiseEvent("gmcp.Char.Vitals")
+    wait(70); bashStats.combatTime = 15
+    ataxiaWades.onScreen()
+    local row = rows("rip")[1]
+    expect(has(row, '"cbt":5')).toBeTrue()
+    expect(has(row, '"mp":{"below90":3,"low":true,"min":89.9,"observed":5}')).toBeTrue()
+    expect(has(row, '"wp":{"below90":2,"low":true,"min":80,"observed":5}')).toBeTrue()
+    expect(has(row, '"ep":{"below90":3,"low":true,"min":89,"observed":5}')).toBeTrue()
+  end)
+
+  it("uses the previous prompt for kill estimates when GMCP precedes the kill text", function()
+    local v, r = start(85, 99, 70)
+    ataxiaWades.onPrompt()
+    v.mp, v.wp, v.ep = 100, 100, 100
+    raiseEvent("gmcp.Char.Vitals")
+    ataxiaWades.onKill("a rat")
+    expect(r.tireless.wp).toBe(1); expect(r.tireless.ep).toBe(2)
+    expect(r.tireless.kills).toBe(1)
+    expect(r.thirst.deficit).toBe(15)
+    ataxiaWades.onPrompt(); ataxiaWades.onKill("a rat")
+    expect(r.tireless.wp).toBe(1); expect(r.tireless.ep).toBe(2)
+    expect(r.tireless.kills).toBe(2); expect(r.thirst.kills).toBe(2)
+    ataxiaWades.onScreen()
+    expect(has(rows("rip")[1], '"thirst":{"deficit":15,"kills":2}')).toBeTrue()
+  end)
+
+  it("does not turn missing or invalid vitals into full pools, even without health", function()
+    local v, r = start()
+    v.hp, v.wp, v.maxep, v.mp = nil, nil, 0, 80
+    bashStats.combatTime = 11; raiseEvent("gmcp.Char.Vitals")
+    ataxiaWades.onPrompt(); ataxiaWades.onKill("a rat")
+    expect(r.tireless.wpKills).toBe(0); expect(r.tireless.epKills).toBe(0)
+    ataxiaWades.onScreen()
+    local row = rows("rip")[1]
+    expect(has(row, '"min":80')).toBeTrue()
+    expect(has(row, '"missing":true')).toBeTrue()
+  end)
+
+  it("does not backfill old ripples, and marks combat clock resets as unknown time", function()
+    local v, r = start(70)
+    bashStats.combatTime = 15; raiseEvent("gmcp.Char.Vitals")
+    bashStats.combatTime = 0; raiseEvent("gmcp.Char.Vitals")
+    ataxiaWades.onScreen()
+    expect(has(rows("rip")[1], '"missing":true')).toBeTrue()
+    v, r = start(); r.pools, r.tireless, r.thirst = nil, nil, nil
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    raiseEvent("gmcp.Char.Vitals"); ataxiaWades.onKill("a rat"); ataxiaWades.onScreen()
+    expect(has(rows("rip")[1], '"pools"')).toBeFalse()
+    expect(ataxiaTemp.wadeLog.faults).toBeNil()
+  end)
+
+  it("captures each confirmed claim at the next vitals, including a GMCP change before its line", function()
+    local v = start()
+    ataxiaWades.onScreen()
+    ataxiaWades.onClaim("Indomitable")
+    v.maxhp = 6200; raiseEvent("gmcp.Char.Vitals") -- updated before the confirmation text
+    ataxiaWades.onClaimed()
+    wait(0.5); raiseEvent("gmcp.Char.Vitals")
+    local row = rows("claim_pools")[1]
+    expect(has(row, '"b":"Indomitable"')).toBeTrue()
+    expect(has(row, '"before":{"maxep":100,"maxhp":6000,"maxmp":100,"maxwp":100}')).toBeTrue()
+    expect(has(row, '"after":{"maxep":100,"maxhp":6200,"maxmp":100,"maxwp":100}')).toBeTrue()
+    expect(has(row, '"dt":0.5')).toBeTrue()
+    expect(has(row, '"class":"Magi"')).toBeTrue()
+    expect(has(row, '"reason"')).toBeFalse()
+    ataxiaWades.onClaim("Elder Wisdom") -- sent but never confirmed
+    wait(0.5); raiseEvent("gmcp.Char.Vitals")
+    expect(#rows("claim_pools")).toBe(1)
+  end)
+
+  it("keeps late and overlapping claim snapshots with reasons, without measuring them", function()
+    local v = start()
+    ataxiaWades.onScreen()
+    ataxiaWades.onClaim("Indomitable"); ataxiaWades.onClaimed()
+    wait(2.01); v.maxhp = 7000; raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[1], '"reason":"next vitals outside 2 s"')).toBeTrue()
+    ataxiaWades.onClaim("Indomitable"); ataxiaWades.onClaimed()
+    ataxiaWades.onClaim("Snowflake"); ataxiaWades.onClaimed()
+    raiseEvent("gmcp.Char.Vitals")
+    expect(#rows("claim_pools")).toBe(3)
+    expect(has(rows("claim_pools")[2], '"reason":"overlapping claims"')).toBeTrue()
+    expect(has(rows("claim_pools")[3], '"reason":"overlapping claims"')).toBeTrue()
+  end)
+
+  it("names queued confirmations from the parser queue and does not attribute a refused claim", function()
+    local v = start()
+    local M = ataxia.mnemosyne
+    ataxiaWades.onScreen()
+    M.run.lastOffered = { "Indomitable", "Elder Wisdom" }
+    ataxiaWades.onOffer({ { name = "Indomitable" }, { name = "Elder Wisdom" } })
+    M.onBoonClaim("Indomitable"); wait(0.1); M.onBoonClaim("Elder Wisdom")
+    M.onBoonClaimConfirmed(); M.onBoonClaimConfirmed()
+    raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[1], '"b":"Indomitable"')).toBeTrue()
+    expect(has(rows("claim_pools")[2], '"b":"Elder Wisdom"')).toBeTrue()
+    M.onBoonClaim("Indomitable"); M.onBoonClaimRefused()
+    wait(0.1); M.onBoonClaim("Elder Wisdom"); M.onBoonClaimConfirmed()
+    raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[3], '"b":"Elder Wisdom"')).toBeTrue()
+  end)
+
+  it("does not turn a class change before confirmation into a stat boon gain", function()
+    local v = start()
+    ataxiaWades.onScreen(); ataxiaWades.onClaim("Indomitable")
+    gmcp.Char.Status.class = "Serpent"; v.maxhp = 9000
+    ataxiaWades.onClaimed(); raiseEvent("gmcp.Char.Vitals")
+    expect(has(rows("claim_pools")[1], '"reason":"class changed"')).toBeTrue()
   end)
 end)
 

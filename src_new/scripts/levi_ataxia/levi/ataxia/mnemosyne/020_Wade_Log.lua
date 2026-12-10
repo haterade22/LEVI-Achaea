@@ -32,7 +32,8 @@ packageName: ''
               go, auto, run, who  WADE STATUS; affixes only after GO! (the game prints them there)
       offer   n, at, b            a boon screen: the names. `at` = the ripple that was beaten before it (0 at the
                                   start): WADE STATUS moves n on while the screen, a reroll or a second pick is still up
-      claim   n, at, b, ok, how   a claim; ok = the game's own line confirmed it; how = "combo"
+      claim   n, at, b, ok, how   a claim; ok = the game's own line confirmed it; how = "combo"; before = max pools
+      claim_pools b, before, after, dt, class   next vitals after confirmation; reason excludes an ambiguous/late change
       held    n, b                the BOONS list: { name, echoes, rarity } rows
       band    n, at, arm, band,   a screen that the boon advisor judged (014, the boon bands trial): arm = bands on;
               today, how          the RECOMMEND of the bands and of today's sort; how = trial | setting
@@ -64,6 +65,8 @@ packageName: ''
     FOCUS cures we made (balances/009 calls R.onFocus) and `focusx`: the extra cures of Sohtanate's Suffering (trigger
     highlighting/080 calls R.onFocusExtra), both 0 when none.
     `revel` = { lines, cured, none, affs = { name = cures } }: Revel in Slaughter's lines paired with GMCP removes in either order.
+    `pools` = { mp/wp/ep = { min, low, below90, observed, missing } }; `tireless` = useful percent at sampled kills.
+    `thirst` = mana deficit at sampled kills, not a refill (010 states a damage condition).
     `none` means no paired remove, not proof that nothing was cured. Absent on ripples begun before this counter.
     No row of a ripple that an older version began, after a reload: its counts would start in the middle.
 
@@ -286,6 +289,127 @@ function R.procCounted(boon)
   return false
 end
 
+-- Sampled percentages, never an assumed full pool when GMCP omits a value.
+local POOLS = { "mp", "wp", "ep" }
+local MAX_POOLS = { "maxhp", "maxmp", "maxwp", "maxep" }
+local function number(v)
+  local n = tonumber(v)
+  if not n or n ~= n or n == math.huge or n == -math.huge then return nil, "not a finite number" end
+  return n
+end
+
+local function poolSnapshot()
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals or {}
+  local out = {}
+  for _, key in ipairs(POOLS) do
+    local cur, max = number(v[key]), number(v["max" .. key])
+    if cur and cur >= 0 and max and max > 0 then out[key] = math.min(100, cur / max * 100) end
+  end
+  return out
+end
+
+local function maxSnapshot()
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals or {}
+  local out = {}
+  for _, key in ipairs(MAX_POOLS) do
+    local n = number(v[key])
+    if n and n > 0 then out[key] = n end
+  end
+  return out
+end
+
+-- Use bashStats.combatTime, exactly the clock of cbt. Hold the preceding sample over the interval.
+-- A reset or an invalid sample makes the coverage incomplete, not zero seconds below the threshold.
+local function samplePools(r, values)
+  if not r.pools then return nil, "ripple began before resource recording" end
+  local clock = number(bashStats and bashStats.combatTime)
+  local delta = clock and r.poolClock and clock - r.poolClock or 0
+  local reset = not clock or not r.poolClock or delta < 0 or who().class ~= r.mixClass
+  delta = math.max(0, delta)
+  for _, key in ipairs(POOLS) do
+    local p = r.pools[key]
+    if reset then p.missing = true end
+    if p.last then
+      p.observed = p.observed + delta
+      if p.last < 90 then p.below90 = p.below90 + delta end
+    elseif delta > 0 then p.missing = true end
+    if values then
+      local pct = values[key]
+      if pct then
+        p.min = math.min(p.min or pct, pct)
+        p.low = p.low or pct < 90
+      else p.missing = true end
+      p.last = pct
+    end
+  end
+  r.poolClock = clock
+end
+
+local function poolRows(r)
+  if not r.pools then return nil, "ripple began before resource recording" end
+  local out = {}
+  for _, key in ipairs(POOLS) do
+    local p = r.pools[key]
+    out[key] = { min = p.min, low = p.low, below90 = p.below90, observed = p.observed, missing = p.missing }
+  end
+  return out
+end
+
+-- The command snapshot precedes the claim's GMCP, which may arrive before its text line.
+-- Keep every confirmed claim, but reject overlapping changes and samples outside the two-second window.
+local function claimSnapshot(s, name, before, beforeAt, beforeClass)
+  local pending = s.poolClaims or {}
+  local row = { n = s.n, b = name or "?", claim_t = now(), class = who().class,
+    before = before or s.promptMax or {}, before_t = beforeAt or s.promptMaxAt }
+  if (beforeClass or s.promptClass) and (beforeClass or s.promptClass) ~= row.class then row.reason = "class changed" end
+  if #pending > 0 then
+    for _, p in ipairs(pending) do p.reason = "overlapping claims" end
+    row.reason = "overlapping claims"
+  end
+  pending[#pending + 1] = row
+  s.poolClaims = pending
+  return row
+end
+
+local function finishClaims(s)
+  if not s.poolClaims then return nil, "no claim waiting for vitals" end
+  local after = maxSnapshot()
+  for _, row in ipairs(s.poolClaims or {}) do
+    row.after, row.dt = after, now() - row.claim_t
+    if row.dt < 0 or row.dt > 2 then row.reason = row.reason or "next vitals outside 2 s" end
+    if not row.before_t or row.claim_t - row.before_t > 2 or row.claim_t < row.before_t then
+      row.reason = row.reason or "no recent pre-claim vitals"
+    end
+    if row.class ~= who().class then row.reason = row.reason or "class changed" end
+    write(s, "claim_pools", row)
+  end
+  s.poolClaims = nil
+end
+
+local function unconfirmedClaims(s)
+  local requests = s.claimRequests or (s.pending and { { name = s.pending } }) or {}
+  for _, p in ipairs(requests) do write(s, "claim", { n = s.n, b = p.name, ok = false }) end
+  s.claimRequests, s.pending = nil, nil
+end
+
+local function confirmedRequest(s)
+  local requests = s.claimRequests or {}
+  -- 004 calls this hook before removing its confirmed request. A refused request has already left that queue.
+  local queued = ataxiaTemp and ataxiaTemp.mnemClaims and ataxiaTemp.mnemClaims[1]
+  if queued then
+    local M = ataxia and ataxia.mnemosyne
+    local name = queued.name or (M and M._resolveClaim and M._resolveClaim(queued.text, s.offer)) or queued.text
+    local index
+    for i, p in ipairs(requests) do
+      if p.name == name and (not queued.at or p.at <= queued.at) then index = i end
+    end
+    if index then return table.remove(requests, index) end
+    return { name = name }, "no pre-claim snapshot for this queued request"
+  end
+  if #requests > 0 then return table.remove(requests, 1) end
+  return { name = s.pending or "?", before = s.pendingMax, at = s.pendingMaxAt }, "no queued request"
+end
+
 local function newRip(s, partial)
   local M = ataxia and ataxia.mnemosyne
   local held = {}
@@ -300,7 +424,13 @@ local function newRip(s, partial)
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
     out = newOut(),
     revel = { lines = 0, cured = 0, none = 0, affs = {} },
+    pools = {}, poolClock = number(bashStats and bashStats.combatTime),
+    tireless = { wp = 0, ep = 0, kills = 0, wpKills = 0, epKills = 0 },
+    thirst = { deficit = 0, kills = 0 },
   }
+  for _, key in ipairs(POOLS) do s.rip.pools[key] = { low = false, below90 = 0, observed = 0 } end
+  s.killPools = poolSnapshot()
+  samplePools(s.rip, s.killPools)
   s.revelRemoves, s.revelOpen = nil, nil -- a remove or a waiting line belongs only to the ripple in which it arrived
   s.blk, s.lastAtk = nil, nil      -- a block that was open at the screen belongs to no ripple
   s.pick, s.pickAt, s.rounds = nil, nil, nil
@@ -342,6 +472,7 @@ local function finish(s, done, at)
     return a[1] .. a[2] < b[1] .. b[2]
   end)
   local cbt = grown(bashStats and bashStats.combatTime, r.cbt0)
+  samplePools(r)
   local out = r.out
   -- NO COST LINE, NO ATTACKS (review of v4.7.610): an attack closes on "Equilibrium used" / "Balance used", which the game prints
   -- only with CONFIG SEEBALANCES (`aconfig seebalances on`; the package default is off). Without it every damage row reads as
@@ -361,7 +492,7 @@ local function finish(s, done, at)
     spawn = r.spawn[1] and r.spawn or nil, boss = r.boss, kills = next(r.kills) and r.kills or nil, nk = r.nk,
     hit = hit[1] and hit or nil, din = r.din, dodge = r.dodge, focus = r.focus, focusx = r.focusx, minhp = r.minhp, deaths = r.deaths,
     dout = grown(bashStats and bashStats.totalDamage, r.out0),
-    cbt = cbt,
+    cbt = cbt, pools = poolRows(r), tireless = r.tireless, thirst = r.thirst, poolClass = r.mixClass,
     tac = next(r.tac) and r.tac or nil, refused = next(r.refused) and r.refused or nil,
     limb = next(r.limb) and r.limb or nil, aff = next(r.aff) and r.aff or nil, hid = r.hid, out = out, revel = r.revel,
   })
@@ -374,6 +505,7 @@ entry("onStart", function(s, paused)
   s.paused = nil
   if s.rip then finish(s, false) end
   if not paused then s.mixRows = {} end
+  s.poolClaims, s.pendingMax, s.pendingMaxAt, s.promptMax, s.promptMaxAt, s.claimRequests, s.promptClass = nil, nil, nil, nil, nil, nil, nil
   s.n, s.offer, s.pending, s.between, s.heldKey, s.statN = nil, nil, nil, true, nil, nil
   s.beat, s.known = (not paused) and 0 or nil, nil   -- the ripple beaten before this screen; a status since it?
   local coin
@@ -471,7 +603,7 @@ end)
 
 entry("onGo", function(s, spawn)
   if not inTower() then return end
-  if s.pending then write(s, "claim", { n = s.n, b = s.pending, ok = false }); s.pending = nil end
+  unconfirmedClaims(s)
   -- No status since the boon screen (with no tracker token nobody asks for one there): s.n is still the ripple
   -- that we beat, so this is the next one. The status of this ripple corrects a wrong guess.
   local guess = s.between and not s.known
@@ -509,17 +641,22 @@ end)
 
 -- The command was sent. The game's own line (trigger 077) makes it a claim.
 entry("onClaim", function(s, name)
-  if not inTower() then return end
-  if s.pending then write(s, "claim", { n = s.n, b = s.pending, ok = false }) end
+  if not inTower() then return nil, "outside tower" end
   local M = ataxia and ataxia.mnemosyne
   local full = M and M._resolveClaim and M._resolveClaim(name, s.offer)
   s.pending = full or tostring(name)
+  s.pendingMax, s.pendingMaxAt = maxSnapshot(), now()
+  s.claimRequests = s.claimRequests or {}
+  s.claimRequests[#s.claimRequests + 1] = { name = s.pending, before = s.pendingMax, at = s.pendingMaxAt, class = who().class }
 end)
 
 entry("onClaimed", function(s)
-  if not inTower() then return end
-  write(s, "claim", { n = s.n, at = s.beat, b = s.pending or "?", ok = true })
-  s.pending = nil
+  if not inTower() then return nil, "outside tower" end
+  local request = confirmedRequest(s)
+  local p = claimSnapshot(s, request.name, request.before, request.at, request.class)
+  write(s, "claim", { n = s.n, at = s.beat, b = request.name, ok = true,
+    before = p.before, before_t = p.before_t, class = p.class })
+  s.pending, s.pendingMax, s.pendingMaxAt = nil, nil, nil
 end)
 
 -- The boon bands trial (014): one row a screen that the advisor judged. arm = the band ranking was on; band / today = the name
@@ -531,7 +668,10 @@ entry("onBand", function(s, arm, band, today, how)
 end)
 
 entry("onGranted", function(s, name)
-  if inTower() then write(s, "claim", { n = s.n, at = s.beat, b = tostring(name), ok = true, how = "combo" }) end
+  if not inTower() then return nil, "outside tower" end
+  local p = claimSnapshot(s, tostring(name))
+  write(s, "claim", { n = s.n, at = s.beat, b = tostring(name), ok = true, how = "combo",
+    before = p.before, before_t = p.before_t, class = p.class })
 end)
 
 -- A row of the BOONS list: what we hold, by the game's own account. One row for the whole list.
@@ -575,10 +715,26 @@ end
 
 entry("onKill", function(s, name)
   local r = rip(s)
-  if not r then return end
+  if not r then return nil, "no active ripple" end
   local key = (ataxiaBasher_mobKey and ataxiaBasher_mobKey(name)) or "?"
   r.kills[key] = (r.kills[key] or 0) + 1
   r.nk = r.nk + 1
+  if not r.tireless then return nil, "ripple began before resource recording" end
+  -- GMCP precedes the attack text (see onSent). Use the last completed prompt, not the post-kill refill.
+  -- Several kills before one prompt share a sample: these are useful-refill estimates, not observed procs.
+  local pre = s.killPools or {}
+  r.tireless.kills = r.tireless.kills + 1
+  for _, pool in ipairs({ "wp", "ep" }) do
+    if pre[pool] then
+      r.tireless[pool] = r.tireless[pool] + math.min(2, math.max(0, 100 - pre[pool])) -- 010 Tireless
+      r.tireless[pool .. "Kills"] = r.tireless[pool .. "Kills"] + 1
+    end
+  end
+  if pre.mp then
+    -- 010 Thirst for Power: damage ABOVE 90% mana; no refill amount is stated.
+    r.thirst.deficit = r.thirst.deficit + math.max(0, 100 - pre.mp)
+    r.thirst.kills = r.thirst.kills + 1
+  end
 end)
 
 -- What is in the room, what is on us and what we have up: read by a hit (snapshot) and by a death outside the tower.
@@ -845,11 +1001,13 @@ entry("onFocusExtra", function(s)
   if r then r.focusx = (r.focusx or 0) + 1 end
 end)
 
--- Every prompt: one table read when no block is open.
-function R.onPrompt()
-  local s = ataxiaTemp and ataxiaTemp.wadeLog
-  if type(s) == "table" and (s.blk or s.lastAtk) then return R.closePrompt() end
-end
+-- Every prompt: retain the pre-kill vitals for the next packet, then close any outgoing attack block.
+entry("onPrompt", function(s)
+  if not inTower() then return nil, "outside tower" end
+  s.killPools, s.promptMax, s.promptMaxAt, s.promptClass = poolSnapshot(), maxSnapshot(), now(), who().class
+  if s.blk or s.lastAtk then return R.closePrompt() end
+  return true
+end)
 
 -- A parry (trigger 027), a hit with limb damage (the event of self_limb_tracking/002) and a broken limb (trigger
 -- 038). A parry can stop only a hit that is aimed at a body part: aim + parry is the most that parrying can do.
@@ -982,11 +1140,13 @@ entry("onHidden", function(s)
 end)
 
 entry("onVitals", function(s)
+  finishClaims(s) -- claims happen between ripples, and do not require a health reading
+  local r = rip(s)
+  if not r then return nil, "no active ripple" end
+  samplePools(r, poolSnapshot())
   local v = gmcp and gmcp.Char and gmcp.Char.Vitals
   local hp, max = tonumber(v and v.hp), tonumber(v and v.maxhp)
-  if not (hp and max and max > 0) then return end
-  local r = rip(s)
-  if not r then return end
+  if not (hp and max and max > 0) then return nil, "no valid health vitals" end
   local pct = math.floor(hp / max * 100 + 0.5)
   if not r.minhp or pct < r.minhp then r.minhp = pct end
   local last = s.hp[#s.hp]

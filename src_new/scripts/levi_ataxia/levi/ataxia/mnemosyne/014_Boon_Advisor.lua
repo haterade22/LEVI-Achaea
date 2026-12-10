@@ -1329,11 +1329,98 @@ local function textGain(e, class, ripple)
   return "with it: " .. dpsText(g.dR) .. " (" .. why .. "; " .. basis .. ")"
 end
 
+-- Pool and stat measurements are display-only. They must also work without outgoing-attack data.
+local function insightClass(ins, key, class)
+  local rows = type(ins) == "table" and ins[key]
+  if type(rows) ~= "table" then return nil, "no class measurements" end
+  local wanted = M.synergyClass(class)
+  if not wanted then return nil, "unknown class" end
+  for name, value in pairs(rows) do
+    if M.synergyClass(name) == wanted and type(value) == "table" then return value end
+  end
+  return nil, "no measurements for this class"
+end
+
+local function resourceRows(r, class, ins)
+  local wanted = r.name == "Tireless" and { "wp", "ep" }
+    or ((r.name == "Thirst for Power" or r.name == "Sharp Mind") and { "mp" })
+  if not wanted then return nil, "not a resource boon" end
+  local by = insightClass(ins, "resources", class) or {}
+  local labels, out = { mp = "mana", wp = "willpower", ep = "endurance" }, {}
+  for _, pool in ipairs(wanted) do
+    local p = by[pool]
+    local n, share = type(p) == "table" and tonumber(p.ripples), type(p) == "table" and tonumber(p.below_share)
+    local line = labels[pool] .. ": no data yet"
+    if n and n > 0 and share then
+      line = string.format("%s: below 90%% in %d%% of ripples (%d)", labels[pool], math.floor(share * 100 + 0.5), n)
+      if r.name == "Tireless" then
+        local useful = tonumber(p.useful_per_kill)
+        line = line .. (useful and string.format("; Tireless refills %.1f%% a kill", useful) or "; Tireless refill: no data yet")
+      end
+    end
+    out[#out + 1] = line
+  end
+  return out
+end
+
+-- Broader than the score parser: includes Good Jera, Providence, Offspring's Error and Wisdom of Aeloratha.
+-- Read amounts from the effect text. No inferred stat-to-pool formula and no change to scoring.
+local function measuredStats(desc)
+  if type(desc) ~= "string" then return {}, "no effect text" end
+  local low, out = desc:lower(), {}
+  local stats = { "strength", "dexterity", "constitution", "intelligence" }
+  local names, amount = low:match("increases your ([%a%s,]+) by an additional (%d+)")
+  if not names then names, amount = low:match("increases your ([%a%s,]+) by (%d+)") end
+  if not names then names, amount = low:match("your ([%a%s,]+) are each increased by (%d+)") end
+  if not names then names, amount = low:match("your ([%a%s,]+) is increased by (%d+)") end
+  if not names then amount, names = low:match("additional (%d+) ([%a%s,]+)") end
+  for _, stat in ipairs(stats) do
+    local n = low:match("gain (%d+) points? of " .. stat) or low:match("gain (%d+) additional " .. stat)
+      or low:match("grants (%d+) " .. stat) or low:match("%+(%d+) " .. stat)
+    if names and names:find(stat, 1, true) then n = amount end
+    if n then out[stat] = tonumber(n) end
+  end
+  return out
+end
+
+local function statPoolRows(r, ctx, class, ins)
+  local stats = measuredStats(r.desc or descFor(r.name, r.echo))
+  if not next(stats) then return nil, "not a stated positive stat boon" end
+  if r.echo and ctx.held and ctx.held[r.name] then
+    local base = measuredStats(descFor(r.name, false))
+    for stat, n in pairs(stats) do stats[stat] = n - (base[stat] or 0) end
+  end
+  local names, amount = {}, nil
+  for stat, n in pairs(stats) do
+    if n > 0 then
+      if amount and amount ~= n then return { "health per point: not measured yet (different stat increments)" } end
+      names[#names + 1], amount = stat, n
+    end
+  end
+  if not amount then return { "health per point: not measured yet (no stated additional point)" } end
+  table.sort(names)
+  local pool = stats.constitution and "maxhp" or stats.intelligence and "maxmp" or "maxhp"
+  local label = pool == "maxhp" and "health" or "mana"
+  local by = insightClass(ins, "stat_pools", class) or {}
+  local b = type(by[r.name]) == "table" and by[r.name]
+  local p = b and type(b.pools) == "table" and b.pools[pool]
+  local per, claims = type(p) == "table" and tonumber(p.per_point), type(p) == "table" and tonumber(p.claims)
+  if not per or not claims or claims <= 0 then return { label .. " per point: not measured yet" } end
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals or {}
+  local max, gain = tonumber(v[pool]), per * amount
+  local line = string.format("+%d %s: about %+.0f %s", amount, table.concat(names, "/"), gain, label)
+  if max and max > 0 then
+    local formatted = string.format("%.0f", max):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+    line = line .. string.format(" (%+.1f%% of %s now)", gain / max * 100, formatted)
+  end
+  return { line .. string.format(", from %d claims", claims) }
+end
+
 -- The rows for one scored option (r from M.scoreBoon): what we measured, and what the boon does to it. ONE SHORT LINE A FACT
 -- (the maintainer, 2026-12-04: "We can be short and concise"): the name, the one number, its base in brackets. The details (attacks a
 -- ripple, the mean multiplier, the stated chance) are in the wade report, "Our hits".
 -- Revel and Forgeweaver do not need outgoing attacks. A switch can use live rows before an offence file exists.
-function M.offenceRows(r, ctx, class)
+local function offenceRows(r, ctx, class)
   local R = ataxiaWades
   if r.name == "Forgeweaver" then return forgeweaverRows(class) end
   -- Revel counts cures, so it needs neither attack-cost lines nor an `off` table. Use the existing per-class proc insight.
@@ -1436,6 +1523,24 @@ function M.offenceRows(r, ctx, class)
     out[#out + 1] = fit(e.conds[1] .. ": no number (it depends on that)")
   end
   return out
+end
+
+function M.offenceRows(r, ctx, class)
+  local R = ataxiaWades
+  local ins = R and R.insights and R.insights() or {}
+  local resources = resourceRows(r, class, ins)
+  if resources then
+    local proc = r.name == "Sharp Mind" and R and R.procLine and R.procLine(class, r.name)
+    if type(proc) == "string" then resources[#resources + 1] = proc end
+    return resources
+  end
+  local out, reason = offenceRows(r, ctx, class)
+  local measured = statPoolRows(r, ctx, class, ins)
+  if measured then
+    for _, line in ipairs(out) do measured[#measured + 1] = line end
+    return measured
+  end
+  return out, reason
 end
 
 -- THE RECOMMENDATION of a ranked offer: the best option that nothing blocks, and the next one.

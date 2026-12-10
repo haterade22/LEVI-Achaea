@@ -210,6 +210,7 @@ def insights(a, adv, review_top, made):
            for x in a.get("dmg_types") or [] if x["n"] >= 10]
     count.update({"dmg": dmg} if dmg else {})
     count.update(hits_export(a))
+    count.update({"resources": a.get("resources") or {}, "stat_pools": a.get("stat_pools") or {}})
     return no_null({"made": int(made), "head": "analysis of %d wades, %s" % (n, time.strftime("%Y-%m-%d %H:%M", time.localtime(made))),
                     "top": top, "boons": boons, "bstat": bstat, "waves": waves, **count})
 
@@ -574,6 +575,52 @@ def revel_section(a):
             'UNVERIFIED: the pairing window and GMCP order need a live check.</p>%s</section>' % "".join(blocks))
 
 
+def resource_section(a):
+    pools = a.get("resources") or {}
+    labels = {"mp": "mana", "wp": "willpower", "ep": "endurance"}
+    out = ['<section><h2>Resource pools</h2>']
+    if not pools:
+        out.append('<p>Resource pools: no data yet</p>')
+    for cls, records in sorted(pools.items()):
+        out.append('<h3>%s</h3>' % esc(cls))
+        rows, refill = [], []
+        for pool in ("mp", "wp", "ep"):
+            p = records.get(pool)
+            if not p:
+                out.append('<p>%s: no data yet</p>' % labels[pool])
+                continue
+            out.append('<p>%s</p>' % esc('%s: below 90%% in %.0f%% of ripples (%d)' % (labels[pool], 100 * p["below_share"], p["ripples"])))
+            rows.append([labels[pool], p["ripples"], '%.2f%%' % p["median_min"], '%.2f' % p["below90_per_ripple"], '%.2f' % p["median_below90"]])
+            if pool != "mp":
+                fmt = lambda value: "no data yet" if value is None else '%.2f%%' % value
+                refill.append([labels[pool], p["refill_kills"], p["refill_ripples"], fmt(p["useful_per_kill"]),
+                               fmt(p["potential_per_kill"]), fmt(p["waste_per_kill"]), fmt(p["useful_per_ripple"]),
+                               fmt(p["potential_per_ripple"]), fmt(p["waste_per_ripple"])])
+            elif p.get("deficit_per_kill") is not None:
+                out.append('<p>Mana deficit at the pre-kill prompt: %.2f%% a kill (%d sampled kills).</p>' % (p["deficit_per_kill"], p["kill_samples"]))
+        out.append(table(["pool", "ripples", "median lowest", "mean combat s below 90/ripple", "median combat s below 90/ripple"], rows))
+        out.append(table(["Tireless pool", "sampled kills", "fully sampled ripples", "useful/kill", "empty-pool/kill", "waste/kill",
+                          "useful/ripple", "empty-pool/ripple", "waste/ripple"], refill, "Tireless: no data yet"))
+    out.append('<p class="sub">Current season, complete sampled ripples only, per class. Time holds each GMCP reading until the next, '
+               'on the ripple combat clock. Tireless estimates useful capacity from the last prompt before the kill text, whether held or not; '
+               'several kills before a prompt share a sample. Waste is the stated 2% per pool less useful capacity, in percentage points. '
+               'This is not measured restoration or proof of a survival benefit. Thirst for Power states 10% more damage above 90% mana, '
+               'not a refill; exactly 90% does not satisfy it. Sharp Mind states 5% mana on critical strikes (15% echoed); '
+               'pool exposure does not measure its useful refill.</p></section>')
+    out.append('<section><h2>Stat boon pool changes</h2><p class="sub">Next vitals within 2 s of the claim line, with recent pre-claim vitals. '
+               'Late, overlapping, unknown and class-changing claims are excluded. Cape and other max-pool effects in this window can '
+               'still contribute. These are observed changes associated with a boon, not a health formula. For a multi-stat boon, '
+               'one point means one point of each listed stat together.</p>')
+    stat_rows = []
+    for cls, boons in sorted((a.get("stat_pools") or {}).items()):
+        for name, b in sorted(boons.items()):
+            for pool, p in sorted(b["pools"].items()):
+                stat_rows.append([cls, name, ", ".join(sorted(b["stats"])), pool, '%+.2f' % p["per_point"], p["claims"]])
+    out.append(table(["class", "boon", "stats", "max pool", "median change/point", "claims"], stat_rows, "health per point: not measured yet"))
+    out.append('</section>')
+    return "".join(out)
+
+
 def hits_section(a):
     """"Our hits": attacks, crits, tiers, our skills and the boons that fire, from the wade log's `out` (020) and the decision log."""
     off, ab, pr = a.get("offence") or {}, a.get("abilities") or {}, a.get("procs") or {}
@@ -732,6 +779,7 @@ def page(a, adv, review, made, explained=None):
     out.append(decision_section(a))
     out.append(hits_section(a))
     out.append(revel_section(a))
+    out.append(resource_section(a))
     out.append(armour_section(a))
     f = a["fights"]
     cls = {w["id"]: w["class"] for w in wades}

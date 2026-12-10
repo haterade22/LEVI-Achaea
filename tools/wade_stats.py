@@ -15,6 +15,7 @@ The same rule ranks classes: a class played twice is pulled toward the average o
 import collections
 import json
 import math
+from pathlib import Path
 import re
 import sqlite3
 
@@ -49,7 +50,7 @@ def load(path):
     db.row_factory = sqlite3.Row
     out = {t: [dict(r) for r in db.execute("select * from " + t)] for t in (
         "wades", "ripples", "offers", "boons", "affixes", "kills", "hits", "tactics", "deaths", "limbs", "affs", "library", "visits")}
-    for t in ("decisions", "skips", "echoes", "offence", "picks", "band_screens", "revel"):  # older databases can lack these tables
+    for t in ("decisions", "skips", "echoes", "offence", "picks", "band_screens", "revel", "resources", "claim_pools"):  # older databases can lack these tables
         try:
             out[t] = [dict(r) for r in db.execute("select * from " + t)]
         except sqlite3.OperationalError:
@@ -1205,6 +1206,112 @@ def band_trial(data):
     return out
 
 
+def resource_pools(data):
+    """Current-season complete sampled ripples, by class and pool. Percentages are percentage points of a full pool.
+
+    Tireless is a hypothetical capacity at the last pre-kill prompt, whether held or not. Missing kill samples never
+    become zero refill. Per-ripple refill uses only ripples with all kills sampled; per-kill uses sampled kills.
+    """
+    ripples = {(r["wade"], r["ripple"]): r for r in data["ripples"]}
+    groups = collections.defaultdict(list)
+    for r in data.get("resources", []):
+        rip = ripples.get((r["wade"], r["ripple"]))
+        if rip and not rip.get("partial") and r.get("complete") and r.get("minpct") is not None and r.get("class"):
+            groups[(class_name(r["class"]), r["pool"])].append(r)
+    out = {}
+    for (cls, pool), rows in sorted(groups.items()):
+        n = len(rows)
+        p = {"ripples": n, "wades": len({r["wade"] for r in rows}), "below_share": sum(bool(r["low"]) for r in rows) / n,
+             "median_min": median([r["minpct"] for r in rows]), "below90_per_ripple": sum(r["below90"] for r in rows) / n,
+             "median_below90": median([r["below90"] for r in rows])}
+        if pool in ("wp", "ep"):
+            sampled = [r for r in rows if r["refill_kills"] and r["useful"] is not None]
+            full = [r for r in rows if r["refill_kills"] == r["kill_count"] and r["useful"] is not None]
+            kills = sum(r["refill_kills"] for r in sampled)
+            useful = sum(r["useful"] for r in sampled)
+            potential = 2 * kills  # 010_Boon_Seed.lua: Tireless restores 2% of each pool per kill
+            per_kill = useful / kills if kills else None
+            p.update({"refill_kills": kills, "refill_ripples": len(full), "useful": useful,
+                      "potential": potential, "waste": potential - useful, "useful_per_kill": per_kill,
+                      "potential_per_kill": 2 if kills else None, "waste_per_kill": 2 - per_kill if kills else None,
+                      "waste_share": (potential - useful) / potential if potential else None,
+                      "useful_per_ripple": sum(r["useful"] for r in full) / len(full) if full else None,
+                      "potential_per_ripple": sum(2 * r["kill_count"] for r in full) / len(full) if full else None,
+                      "waste_per_ripple": sum(2 * r["kill_count"] - r["useful"] for r in full) / len(full) if full else None})
+        else:
+            kills = sum(r["kill_samples"] or 0 for r in rows)
+            p.update({"kill_samples": kills, "deficit_per_kill": sum(r["deficit"] or 0 for r in rows) / kills if kills else None})
+        out.setdefault(cls, {})[pool] = p
+    return out
+
+
+STAT_WORDS = r"strength|dexterity|constitution|intelligence"
+
+
+def stat_points(text):
+    """Only positive stat amounts stated in the seed, including multi-stat sentences. No pool conversion formula."""
+    low, out = (text or "").lower(), {}
+    for match in re.finditer(r"(?:\+|(?:gain|grants(?: you)?|additional)\s+)(\d+)\s+(?:points? of |additional )?(" + STAT_WORDS + r")(?: and (" + STAT_WORDS + r"))?", low):
+        for stat in match.groups()[1:]:
+            if stat:
+                out[stat] = int(match[1])
+    for pattern in (r"increases your ([a-z ,]+?) by (?:an additional )?(\d+)",
+                    r"your ([a-z ,]+?) (?:is|are each) increased by (\d+)"):
+        for names, amount in re.findall(pattern, low):
+            for stat in re.findall(STAT_WORDS, names):
+                out[stat] = int(amount)
+    return out
+
+
+def stat_boons():
+    """Read every positive stat boon from 010, including conditional and multi-stat boons and echo wording."""
+    seed = Path(__file__).resolve().parents[1] / "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua"
+    out = {}
+    for name, body in re.findall(r'\["([^"\n]+)"\]\s*=\s*\{([^\n]+)\}', seed.read_text(encoding="utf-8")):
+        desc = re.search(r'description = "([^"]+)"', body)
+        points = stat_points(desc[1]) if desc else {}
+        if points:
+            echo = re.search(r'echo = "([^"]+)"', body)
+            out[name] = {"stats": points, "echo_stats": stat_points(echo[1]) if echo else {}}
+    return out
+
+
+def stat_pool_claims(data):
+    """Changes observed within 2 s of confirmation. Association with a claim, not an isolated causal stat formula.
+
+    Cape changes and other max-pool effects can share that window. Multi-stat boons report change per one step of
+    all their stated stats. Echo increments follow 011_Bonuses._bonusDesc: the echo replaces the base wording.
+    """
+    catalogue, groups = stat_boons(), collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in data.get("claim_pools", []):
+        if r.get("reason") or r.get("dt") is None or not 0 <= r["dt"] <= 2:
+            continue
+        if r.get("t") is None or r.get("before_t") is None or not 0 <= r["t"] - r["before_t"] <= 2:
+            continue
+        raw = r.get("boon") or ""
+        name = re.sub(r"^\(ECHO\)\s*", "", raw, flags=re.I)
+        boon = catalogue.get(name)
+        if not boon or not r.get("class"):
+            continue
+        points = boon["stats"]
+        if raw != name:
+            points = {s: v - points.get(s, 0) for s, v in boon["echo_stats"].items()}
+        amounts = set(points.values())
+        if len(amounts) != 1 or min(amounts) <= 0:
+            continue  # no stated increment, or different increments whose effects cannot be separated
+        amount = next(iter(amounts))
+        before, after = json.loads(r["before_json"]), json.loads(r["after_json"])
+        for pool in ("maxhp", "maxmp", "maxwp", "maxep"):
+            a, b = before.get(pool), after.get(pool)
+            if isinstance(a, (int, float)) and isinstance(b, (int, float)) and a > 0 and b > 0 and math.isfinite(a) and math.isfinite(b):
+                groups[(class_name(r["class"]), name)][pool].append((b - a) / amount)
+    out = {}
+    for (cls, name), pools in sorted(groups.items()):
+        out.setdefault(cls, {})[name] = {"stats": catalogue[name]["stats"],
+                                       "pools": {p: {"per_point": median(values), "claims": len(values)} for p, values in sorted(pools.items())}}
+    return out
+
+
 def analyse(path):
     data = load(path)
     classes, fit = class_table(data["wades"])
@@ -1224,4 +1331,5 @@ def analyse(path):
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
             "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data),
             "revel": revel_rates(sd),
+            "resources": resource_pools(sd), "stat_pools": stat_pool_claims(sd),
             "band_trial": band_trial(data)}
