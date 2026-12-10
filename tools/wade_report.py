@@ -310,7 +310,9 @@ def hits_export(a):
     r = lambda v, d=3: None if v is None else round(v, d)
     off = {c: [{"from": x["from"], "n": x["n"], "w": x["w"], "atk": r(x["atk"], 1), "kills": r(x["kills"], 2), "apk": r(x["apk"], 2),
                 "p": r(x["p"]), "m": r(x["m"], 2), "a": r(x["a"]), "eq": r(x["eq"]), "f": r(x["f"]),
-                "share": {t: r(s) for t, s in x["share"].items()}} for x in rows]
+                "share": {t: r(s) for t, s in x["share"].items()},
+                "mix": {key: {"n": m["n"], "share": {t: r(s) for t, s in m["share"].items()}}
+                        for key, m in x.get("mix", {}).items()}} for x in rows]
            for c, rows in (a.get("offence") or {}).items()}
     abil = {c: {b: {"text": plain(ability_line(x)), "share": r(x["share"]), "picks": x["picks"], "boost": x["boost"]}
                 for b, x in v["boons"].items()} for c, v in (a.get("abilities") or {}).items() if v["boons"]}
@@ -326,6 +328,8 @@ def hits_export(a):
     # `off` is always there, also empty: the screen tells "no ripple recorded" (and why: CONFIG SEEBALANCES) from "an analysis
     # older than our hits" (no key: the screen is as before).
     out = {"off": off}
+    if a.get("armour"):
+        out["armour"] = a["armour"]
     out.update({"abil": abil} if abil else {})
     out.update({"procs": {c: v for c, v in procs.items() if v}} if any(procs.values()) else {})
     out.update({"focus": {c: {"rate": r(v["rate"]), "n": v["ripples"], "w": v["wades"],
@@ -612,29 +616,32 @@ def hits_section(a):
 def armour_section(a):
     """Forgeweaver: full plate against the armour that we wear (wade_stats.armour_swap). Until the armour that we wear is captured
     (wade_stats.ARMOUR_NOW), each column is one guess of its physical resistance."""
-    groups = a.get("armour") or []
-    if not groups:
+    classes = a.get("armour") or {}
+    if not classes:
         return '<section><h2>Forgeweaver: full plate against what we wear</h2><p class="sub">No recorded hit yet.</p></section>'
-    cases = [c[0] for c in wade_stats.SHIELD_CASES]
-    title = {"kept": "The shield on both sides (as our Magi, who wields it now)",
-             "added": "No shield now; full plate and the shield after (a class that wields none now; the same damage mix)"}
+    title = {"kept": "Shield of Absorption kept", "none": "No shield on either side (INFERRED)"}
     tables = []
-    for case in cases:
-        first = [r for r in groups[0]["rows"] if r["shield"] == case]
-        heads = ["from ripple", "ripples", "health bars a ripple", "physical", "magical"] + [
-            ("now: measured" if groups[0]["measured"] else "now %d%% physical" % round(100 * r["now"]["physical cutting"])) for r in first]
-        rows = [("ripples we died in" if g["from"] == "died" else g["from"], g["n"], "%.1f" % g["bars"], pct(g["physical"]), pct(g["magical"]),
-                 *("%+d%% (%+.2f bars)" % (round(100 * r["change"]), r["bars"]) for r in g["rows"] if r["shield"] == case)) for g in groups]
-        tables.append("<h3>%s</h3>%s" % (esc(title.get(case, case)), table(heads, rows)))
-    guess = "" if groups[0]["measured"] else (
-        " The armour that we wear now is NOT CAPTURED (UNVERIFIED): each column is one guess of its physical resistance. Capture it "
-        "with WP ARMOUR outside a wade and put it in <code>wade_stats.ARMOUR_NOW</code>.")
+    for cls, groups in sorted(classes.items()):
+        armour = groups[0]["armour"]
+        tables.append("<h3>%s: full plate against %s</h3>" % (esc(cls), esc(armour)))
+        if not groups[0]["measured"]:
+            tables.append('<p class="sub">%s WP ARMOUR: NOT CAPTURED (UNVERIFIED). Each column is a scenario, not a measured '
+                          'resistance. Capture outside a wade and set wade_stats.ARMOUR_NOW[%s].</p>' % (esc(armour), esc(repr(cls))))
+        cases = list(dict.fromkeys(r["shield"] for r in groups[0]["rows"]))
+        for case in cases:
+            first = [r for r in groups[0]["rows"] if r["shield"] == case]
+            heads = ["from ripple", "ripples", "health bars a ripple", "physical", "magical"] + [
+                ("now: measured" if groups[0]["measured"] else "now %d%% physical" % round(100 * r["now"]["physical cutting"])) for r in first]
+            rows = [("ripples we died in" if g["from"] == "died" else g["from"], g["n"], "%.1f" % g["bars"], pct(g["physical"]), pct(g["magical"]),
+                     *("%+d%% (%+.2f bars)" % (round(100 * r["change"]), r["bars"]) for r in g["rows"] if r["shield"] == case)) for g in groups]
+            tables.append('<p class="sub">%s</p>%s' % (esc(title.get(case, case)), table(heads, rows)))
     return ('<section><h2>Forgeweaver: full plate against what we wear</h2><p class="sub">Forgeweaver lets us wear any armour and costs 10%% '
-            "magic resistance. Full plate: %d%% physical cutting and blunt; the Shield of Absorption: %d%% (WP, 2026-12-07). A cell is the "
+            "magic resistance. We always switch to full plate with it (maintainer, 2026-12-10). Full plate: %d%% physical cutting and blunt; "
+            "the Shield of Absorption: %d%% (WP, 2026-12-07). Each class uses its own recorded hits. A cell is the "
             "change of the damage that we take, and of the health bars in a ripple: below zero is less damage. Model: the type that came "
             "through is scaled by (1 - full plate)(1 - shield after) / ((1 - now)(1 - shield before)): layers that multiply (UNVERIFIED); "
-            "magical damage is 10%% more (exact only at 0%% magic resistance); unblockable and raw do not change.%s</p>%s</section>" % (
-                round(100 * wade_stats.FULLPLATE["physical cutting"]), round(100 * wade_stats.SHIELD["physical cutting"]), guess,
+            "magical damage is 10%% more (exact only at 0%% magic resistance); unblockable and raw do not change.</p>%s</section>" % (
+                round(100 * wade_stats.FULLPLATE["physical cutting"]), round(100 * wade_stats.SHIELD["physical cutting"]),
                 "".join(tables)))
 
 

@@ -746,13 +746,17 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     end
   end
   -- A boost to one damage type (the masteries): by our share of that type in the damage that we deal, for the class that we
-  -- play now (M.typeDamageGain, the one rule). With fewer recorded ripples of the class, the flat weight, as before.
-  local dealt = M.dealtShares and M.dealtShares(ctx.class, ctx.ripple)
+  -- play now (M.typeDamageGain, the one rule). A known switch uses matching ripples or says why it has no estimate.
+  -- Without a switch, fewer recorded ripples keep the flat weight, as before.
+  local dealt, mix = M.dealtShares(ctx.class, ctx.ripple, ctx.held, name)
   for t, n in pairs((M._dmgBoostFrom and M._dmgBoostFrom(desc)) or {}) do
     if dealt then
       local share = tonumber(dealt[t]) or 0
       add(r, 100 * M.typeDamageGain(n, share) * W.damagePerPct,
-        string.format("+%d%% %s damage, %d%% of the damage that we deal", n, t, math.floor(share * 100 + 0.5)))
+        string.format("+%d%% %s damage, %d%% of the damage that we deal", n, t, math.floor(share * 100 + 0.5))
+          .. (mix and mix.profile and string.format(" with %s (%d ripples)", mix.profile.attack:upper(), mix.used.n) or ""))
+    elseif mix and mix.profile then
+      r.flags[#r.flags + 1] = mix.reason -- no measured mix for this attack, so no invented type-damage score
     else
       add(r, n * W.damageTypePerPct, "+" .. n .. "% " .. t .. " damage")
     end
@@ -941,13 +945,95 @@ function M.typeDamageGain(pct, share)
   return (tonumber(pct) or 0) / 100 * math.max(0, math.min(1, tonumber(share) or 0))
 end
 
--- Our shares of the damage that we deal, by 011's type names ({ Fire = 0.15, Magical = 0.08 }), for `class` at `ripple`: the row
--- of the deepest start ripple with OFFENCE_LEAST recorded ripples of that class (020 R.offence), or nil (too few, no analysis).
-function M.dealtShares(class, ripple)
+-- Primary attack switches proved by basher/002: Serpent (v4.7.381), Bard's Warmarch refrain; also in wade_stats.ATTACK_SWITCHES.
+-- Maw changes the venom to unblockable. Never lend its mix to Toxicologist's poison bite, or the reverse.
+-- The type labels identify a regime; measured shares, not these labels, decide every type boost.
+local ATTACK_SWITCHES = {
+  ["Toxicologist"] = { class = "Serpent", attack = "bite", damage = "Poison", without = "Serpent's Maw" },
+  ["Serpent's Maw"] = { class = "Serpent", attack = "bite", damage = "Unblockable" },
+  ["Warmarch"] = { class = "Bard", attack = "flick paean", damage = "Psychic" },
+}
+
+local function attackProfile(class, held, offered)
+  held = held or {}
+  local function has(name) return name and (held[name] or name == offered) end
+  for name, spec in pairs(ATTACK_SWITCHES) do
+    if tostring(class):lower() == spec.class:lower() and has(name) and not has(spec.without) then return spec end
+  end
+  return nil, "no proved attack switch for this class and held boons"
+end
+
+local function profileKey(profile)
+  return profile and (profile.attack .. "/" .. profile.damage) or "base"
+end
+
+local function classRows(all, class)
+  for name, rows in pairs(type(all) == "table" and all or {}) do
+    if type(name) == "string" and name:lower() == tostring(class):lower() and type(rows) == "table" then return rows end
+  end
+  return nil, "no rows for this class"
+end
+
+local DEALT_TYPES = { ["physical cutting"] = "Physical", ["physical blunt"] = "Physical", physical = "Physical",
+  cutting = "Physical", blunt = "Physical", fire = "Fire", cold = "Cold", psychic = "Psychic", magic = "Magical", magical = "Magical",
+  poison = "Poison", asphyxiation = "Asphyxiation", electricity = "Electric", electric = "Electric", arcane = "Arcane" }
+
+local function liveMix(class, profile)
+  local s = ataxiaTemp and ataxiaTemp.wadeLog
+  local total, types, seen, n = 0, {}, {}, 0
+  for _, row in ipairs(s and s.mixRows or {}) do
+    local out = row.out
+    if tostring(row.class):lower() == tostring(class):lower() and row.n and type(out) == "table"
+        and (tonumber(out.atk) or 0) > 0 and profileKey(attackProfile(class, row.held)) == profileKey(profile) then
+      local dealt = 0
+      for _, field in ipairs({ "dmg", "pas" }) do
+        for kind, value in pairs(type(out[field]) == "table" and out[field] or {}) do
+          local v, t = tonumber(value) or 0, DEALT_TYPES[kind]
+          dealt = dealt + v -- unblockable and unknown types stay in the denominator
+          if t then types[t] = (types[t] or 0) + v end
+        end
+      end
+      total = total + dealt
+      if dealt > 0 and not seen[row.n] then seen[row.n], n = true, n + 1 end
+    end
+  end
+  if total <= 0 then return nil, "no completed live ripples with damage for this attack" end
+  local share = {}
+  for t, amount in pairs(types) do share[t] = amount / total end
+  return { share = share, n = n }
+end
+
+local function historyMix(class, ripple, profile)
   local R = ataxiaWades
-  if not (R and R.offence and type(class) == "string") then return nil end
-  local row = R.offence(class, ripple, OFFENCE_LEAST)
-  return type(row) == "table" and type(row.share) == "table" and row.share or nil
+  local ins = R and R.insights and R.insights() or {}
+  local best, from = nil, nil
+  for _, row in ipairs(classRows(ins.off, class) or {}) do
+    local start = tonumber(row.from)
+    local mix = type(row.mix) == "table" and row.mix[profileKey(profile)]
+    if start and start <= math.max(tonumber(ripple) or 1, 1) and type(mix) == "table"
+        and (tonumber(mix.n) or 0) > 0 and type(mix.share) == "table" and (not from or start > from) then
+      best, from = mix, start
+    end
+  end
+  if best then return best end
+  return nil, "no historical ripples with damage for this attack"
+end
+
+-- Both the score and screen use this mix. A switch accepts any measured matching ripples and states their count.
+-- Live rows win over history; do not add them to history, which may already include them. No matching rows means no estimate.
+function M.dealtShares(class, ripple, held, offered)
+  local R = ataxiaWades
+  local row = R and R.offence and R.offence(class, ripple, OFFENCE_LEAST)
+  local profile = attackProfile(class, held or (M._heldBoons and M._heldBoons()), offered)
+  if not profile then
+    if type(row) == "table" and type(row.share) == "table" then return row.share end
+    return nil, nil, "too few recorded ripples of this class"
+  end
+  local used = liveMix(class, profile) or historyMix(class, ripple, profile)
+  local base = liveMix(class, nil) or historyMix(class, ripple, nil) or row
+  local info = { profile = profile, used = used, base = base,
+    reason = not used and ("no " .. profile.attack .. " ripples yet") or nil }
+  return used and used.share or nil, info
 end
 
 local SENTENCE_COND = {
@@ -1121,6 +1207,63 @@ local function dpsText(x)
   return string.format("%+d%% dps", (v < 0 and -1 or 1) * math.floor(math.abs(v) + 0.5))
 end
 
+local function typeMixLine(t, share, row, mix)
+  local base = mix and mix.base or row
+  local text = string.format("%s: no base ripples yet", t:lower())
+  if base and type(base.share) == "table" then
+    text = string.format("%s: %d%% of our damage (%d ripples)", t:lower(), pctOf(tonumber(base.share[t]) or 0), tonumber(base.n) or 0)
+  end
+  if mix and mix.profile then
+    text = text .. (mix.used and string.format("; with %s %d%% (%d ripples)", mix.profile.attack:upper(),
+      pctOf(tonumber(share[t]) or 0), mix.used.n) or ("; " .. mix.reason))
+  end
+  return fit(text)
+end
+
+local function mixEffect(e, mix)
+  if not (e and mix and not mix.used) then return e, "no missing switch data to remove" end
+  local copy = {}
+  for key, value in pairs(e) do copy[key] = value end
+  copy.types = {} -- no number for unmeasured type boosts; other effects still apply
+  return copy
+end
+
+local function signedPct(value)
+  return string.format("%+d%%", (value < 0 and -1 or 1) * pctOf(value))
+end
+
+local function forgeweaverRows(class)
+  local R = ataxiaWades
+  local ins = R and R.insights and R.insights() or {}
+  local groups = classRows(ins.armour, class)
+  local group = groups and groups[1] -- all recorded hits of this class, from ripple 1
+  if not (type(group) == "table" and type(group.rows) == "table" and group.rows[1]) then
+    return { "full plate: no recorded hits for " .. tostring(class):gsub("^%l", string.upper) }
+  end
+  local selected, low, high, nowLow, nowHigh = group.rows[1]
+  for _, row in ipairs(group.rows) do
+    local change = tonumber(row.change)
+    local stop = type(row.now) == "table" and tonumber(row.now["physical cutting"])
+    if change and stop then
+      low, high = math.min(low or change, change), math.max(high or change, change)
+      nowLow, nowHigh = math.min(nowLow or stop, stop), math.max(nowHigh or stop, stop)
+      if stop == 0.2 then selected = row end -- the 20% scenario in tools/wade_stats.py NOW_RANGE; not a default resistance
+    end
+  end
+  if not low then return { "full plate: no valid armour model for " .. tostring(class) } end
+  local armour = tostring(group.armour or "armour")
+  local basis = group.measured and ("from measured " .. armour)
+    or string.format("if %s stops %d%%", armour, pctOf(tonumber(selected.now["physical cutting"]) or 0))
+  local out = { string.format("full plate: %s damage taken %s (%d ripples)", signedPct(selected.change), basis, tonumber(group.n) or 0) }
+  if not group.measured then
+    out[#out + 1] = string.format("range: %s to %s (%s %d%%-%d%%, NOT CAPTURED)",
+      signedPct(low), signedPct(high), armour, pctOf(nowLow), pctOf(nowHigh))
+  end
+  out[#out + 1] = selected.shield == "none" and "model: no shield (INFERRED); stacking and magic loss UNVERIFIED"
+    or "model: shield unchanged; stacking and magic loss UNVERIFIED"
+  return out
+end
+
 -- Does a boon fire by chance (a proc), by its text? As wade_stats.PROC_TEXT / NOT_PROC: a crit chance, a dodge or a miss is none.
 local PROC_WORDS = { "%f[%a]chance%f[%A]", "%f[%a]cleaves?%f[%A]", "splash damage", "another random denizen" }
 local NOT_PROC = { "critical strike chance", "critical chance", "chance to critically strike", "chance to dodge", "to fully miss", "reroll" }
@@ -1180,9 +1323,10 @@ end
 -- The rows for one scored option (r from M.scoreBoon): what we measured, and what the boon does to it. ONE SHORT LINE A FACT
 -- (the maintainer, 2026-12-04: "We can be short and concise"): the name, the one number, its base in brackets. The details (attacks a
 -- ripple, the mean multiplier, the stated chance) are in the wade report, "Our hits".
--- Revel's cure row is independent of offence data. Other boons need the offence table (no file or an older file gives no rows).
+-- Revel and Forgeweaver do not need outgoing attacks. A switch can use live rows before an offence file exists.
 function M.offenceRows(r, ctx, class)
   local R = ataxiaWades
+  if r.name == "Forgeweaver" then return forgeweaverRows(class) end
   -- Revel counts cures, so it needs neither attack-cost lines nor an `off` table. Use the existing per-class proc insight.
   if r.name == "Revel in Slaughter" then
     local text = (R and R.procLine and R.procLine(class, r.name)) or (r.name .. ": no data yet")
@@ -1190,8 +1334,9 @@ function M.offenceRows(r, ctx, class)
     for line in text:gmatch("[^\r\n]+") do rows[#rows + 1] = line end
     return rows
   end
-  if not (R and R.offence and R.insights) or r.restore then return {} end
-  if type(R.insights().off) ~= "table" then return {} end
+  if not (R and R.offence and R.insights) or r.restore then return {}, "no offence reader or a restoration offer" end
+  local dealt, mix = M.dealtShares(class, ctx.ripple, ctx.held, r.name)
+  if type(R.insights().off) ~= "table" and not mix then return {}, "no offence insights or live attack switch" end
   local desc = r.desc
   local e = M.offenceEffect(desc)
   if e and r.echo and ctx.held and ctx.held[r.name] then
@@ -1206,6 +1351,20 @@ function M.offenceRows(r, ctx, class)
   if not (e or ab or r.category == "offence") then return out end
   local row, all = R.offence(class, ctx.ripple, OFFENCE_LEAST)
   if not row then
+    if mix then
+      local types = {}
+      for t in pairs(e and e.types or {}) do types[#types + 1] = t end
+      table.sort(types)
+      for _, t in ipairs(types) do out[#out + 1] = typeMixLine(t, dealt or {}, nil, mix) end
+      if dealt and #types > 0 then
+        -- A measured type mix needs no borrowed crit rate, fight time or ten-ripple minimum.
+        local gain = M.offenceGain({ types = e.types }, { share = dealt })
+        out[#out + 1] = "with it: " .. dpsText(gain.dR)
+      end
+      local guess = textGain(e, class, ctx.ripple)
+      if guess then out[#out + 1] = fit(guess) end
+      return out
+    end
     -- None at all and no cost lines asked for: an attack closes only on "Equilibrium used" (CONFIG SEEBALANCES), so 020 records
     -- nothing; the setting is the fix. (Off here can still be on in the game, which keeps its own setting: then ripples come.)
     local none = (tonumber(all) or 0) == 0 and not (ataxia and ataxia.settings and ataxia.settings.seebalances == true)
@@ -1228,7 +1387,13 @@ function M.offenceRows(r, ctx, class)
     local pick = type(ab.picks) == "table" and type(ab.picks[1]) == "string" and ab.picks[1] or "it"
     ability = { pct = x, share = tonumber(ab.share), name = pick }
   end
-  local gain = (e or ability) and M.offenceGain(e or { types = {} }, row, ability)
+  local gainRow = row
+  if mix and dealt then
+    gainRow = {}
+    for key, value in pairs(row) do gainRow[key] = value end
+    gainRow.share = dealt
+  end
+  local gain = (e or ability) and M.offenceGain(mixEffect(e, mix) or { types = {} }, gainRow, ability)
   -- What we measured: the attacks a kill always, then each number that this boon's effect acts on.
   out[#out + 1] = "attacks a kill: " .. (apk and string.format("%.1f", apk) or "?") .. base
   if e and (e.crit or e.critDmg) then
@@ -1239,7 +1404,7 @@ function M.offenceRows(r, ctx, class)
   for t in pairs(e and e.types or {}) do types[#types + 1] = t end
   table.sort(types)
   for _, t in ipairs(types) do
-    out[#out + 1] = fit(string.format("%s: %d%% of our damage%s", t:lower(), pctOf(tonumber(share[t]) or 0), base))
+    out[#out + 1] = typeMixLine(t, dealt or share, row, mix)
   end
   if ability then
     out[#out + 1] = fit(string.format("%s: %d%% of our damage%s", ability.name:upper(), pctOf(ability.share), base))

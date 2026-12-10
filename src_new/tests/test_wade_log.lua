@@ -1938,6 +1938,152 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(bard["Fire Mastery"]["+15% Fire damage"]).toBe(5)
   end)
 
+  local VENOM = { ["Venom Mastery"] = "Your poison damage is increased by 15% and you gain 10% poison resistance." }
+  local function serpentMix()
+    local ins = file(14)
+    local row = ins.off.Magi[1]
+    row.share = { Poison = .05, Asphyxiation = .95 }
+    row.mix = { base = { n = 14, share = row.share },
+      ["bite/Poison"] = { n = 2, share = { Poison = .92, Asphyxiation = .08 } },
+      ["bite/Unblockable"] = { n = 1, share = { Poison = .03 } } }
+    ins.off = { Serpent = { row } }
+    return ins
+  end
+  local function holdVenom(maw)
+    ataxia.mnemosyne._heldBoons = function()
+      return { Toxicologist = true, ["Serpent's Maw"] = maw or nil }
+    end
+  end
+
+  it("Venom Mastery scores and shows the BITE mix, even with only two matching ripples", function()
+    local shown, _, parts = offer(serpentMix(), VENOM, "Serpent", holdVenom)
+    expect(find(shown, "poison: 5% of our damage (14 ripples); with BITE 92% (2 ripples)")).toBeTrue()
+    expect(parts["Venom Mastery"]["+15% Poison damage, 92% of the damage that we deal with BITE (2 ripples)"]).toBe(11)
+    expect(table.concat(shown, " | "):find("+14% dps", 1, true) ~= nil).toBeTrue()
+    local noSwitch = offer(serpentMix(), VENOM, "Serpent")
+    expect(find(noSwitch, "poison: 5% of our damage (14 ripples)")).toBeTrue()
+  end)
+
+  it("Maw's unblockable bite never borrows Toxicologist's poison mix", function()
+    local shown = offer(serpentMix(), VENOM, "Serpent", function() holdVenom(true) end)
+    expect(find(shown, "poison: 5% of our damage (14 ripples); with BITE 3% (1 ripples)")).toBeTrue()
+    local ins = serpentMix()
+    ins.off.Serpent[1].mix["bite/Unblockable"] = nil
+    shown = offer(ins, VENOM, "Serpent", function() holdVenom(true) end)
+    expect(find(shown, "poison: 5% of our damage (14 ripples); no bite ripples yet")).toBeTrue()
+    expect(table.concat(shown, " | "):find("dps", 1, true)).toBeNil()
+  end)
+
+  it("Warmarch uses the Bard refrain's measured mix for a psychic boost", function()
+    local ins = file(14)
+    local row = ins.off.Magi[1]
+    row.share = { Psychic = .1 }
+    row.mix = { base = { n = 14, share = row.share }, ["flick paean/Psychic"] = { n = 2, share = { Psychic = .8 } } }
+    ins.off = { Bard = { row } }
+    local shown, _, parts = offer(ins, { ["Psychic boost"] = "Your psychic damage is increased by 15%." }, "Bard", function()
+      ataxia.mnemosyne._heldBoons = function() return { Warmarch = true } end
+    end)
+    expect(find(shown, "psychic: 10% of our damage (14 ripples); with FLICK PAEAN 80% (2 ripples)")).toBeTrue()
+    expect(parts["Psychic boost"]["+15% Psychic damage, 80% of the damage that we deal with FLICK PAEAN (2 ripples)"]).toBe(10)
+  end)
+
+  it("a switch with no matching records says so and invents no type gain", function()
+    local ins = serpentMix()
+    ins.off.Serpent[1].mix = nil -- an older insights file
+    local shown, _, parts = offer(ins, VENOM, "Serpent", holdVenom)
+    expect(find(shown, "poison: 5% of our damage (14 ripples); no bite ripples yet")).toBeTrue()
+    expect(parts["Venom Mastery"]["+15% Poison damage"]).toBeNil()
+    expect(table.concat(shown, " | "):find("dps", 1, true)).toBeNil()
+    shown = offer(nil, VENOM, "Serpent", holdVenom)
+    expect(table.concat(shown, " | "):find("no bite ripples yet", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("the offered switch is applied to all boosted types without mutating the insight", function()
+    offer(serpentMix(), VENOM, "Serpent")
+    local M = ataxia.mnemosyne
+    local shares = M.dealtShares("Serpent", 17, {}, "Toxicologist")
+    expect(shares.Poison).toBe(.92)
+    expect(shares.Asphyxiation).toBe(.08)
+    expect(ataxiaWades.offence("Serpent", 17, 10).share.Poison).toBe(.05)
+    local rows = M.offenceRows({ name = "Toxicologist", desc = "Your asphyxiation damage is increased by 15%." },
+      { held = {}, ripple = 17 }, "Serpent")
+    expect(table.concat(rows, " | "):find("with BITE 8% (2 ripples)", 1, true) ~= nil).toBeTrue()
+  end)
+
+  local function liveBite()
+    local M = ataxia.mnemosyne
+    M._heldBoons = function() return {} end
+    ataxiaWades.onStart(false)
+    ataxiaWades.onRipple(1); ataxiaWades.onGo("Rats!")
+    hit("Damage dealt: 95 (asphyxiation)."); hit("Balance used: 1.90s.")
+    hit("Damage dealt: 5 (poison)."); prompt()
+    clock = clock + 10; ataxiaWades.onScreen()
+    holdVenom()
+    ataxiaWades.onRipple(2); ataxiaWades.onGo("Rats!")
+    hit("Damage dealt: 80 (poison)."); hit("Balance used: 1.90s.")
+    hit("Damage dealt: 12 (poison)."); hit("Damage dealt: 8 (asphyxiation)."); prompt()
+    clock = clock + 10; ataxiaWades.onScreen()
+  end
+
+  it("this wade's completed recorder rows beat stale history and work without insights", function()
+    for _, ins in ipairs({ serpentMix(), false }) do
+      local shown, _, parts = offer(ins or nil, VENOM, "Serpent", liveBite)
+      expect(find(shown, "poison: 5% of our damage (1 ripples); with BITE 92% (1 ripples)")).toBeTrue()
+      expect(parts["Venom Mastery"]["+15% Poison damage, 92% of the damage that we deal with BITE (1 ripples)"]).toBe(11)
+      expect(table.concat(shown, " | "):find("+14% dps", 1, true) ~= nil).toBeTrue()
+    end
+    expect(ataxiaTemp.wadeLog.mixRows ~= nil).toBeTrue()
+    ataxiaWades.onStart(true) -- a pause keeps the same run's rows
+    expect(#ataxiaTemp.wadeLog.mixRows).toBe(2)
+    ataxiaWades.onStart(false)
+    expect(#ataxiaTemp.wadeLog.mixRows).toBe(0)
+    local shares, info = ataxia.mnemosyne.dealtShares("Serpent", 17, { Toxicologist = true })
+    expect(shares).toBeNil()
+    expect(info.reason).toBe("no bite ripples yet")
+  end)
+
+  it("live mixes reject partial and uncounted damage and never borrow another class", function()
+    local M = world()
+    gmcp.Char.Status.class = "Serpent"
+    dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
+    holdVenom()
+    -- No GO!: this is a partial ripple and cannot supply a measured mix.
+    ataxiaWades.onStart(false); ataxiaWades.onRipple(1)
+    ataxiaTemp.wadeLog.between = false
+    hit("Damage dealt: 100 (poison)."); hit("Balance used: 1.90s."); prompt()
+    clock = clock + 10; ataxiaWades.onScreen()
+    expect(M.dealtShares("Serpent", 17, { Toxicologist = true })).toBeNil()
+    -- A complete ripple without cost lines also supplies no mix.
+    ataxiaWades.onRipple(2); ataxiaWades.onGo("Rats!")
+    hit("Damage dealt: 100 (poison)."); prompt()
+    clock = clock + 10; ataxiaWades.onScreen()
+    expect(M.dealtShares("Serpent", 17, { Toxicologist = true })).toBeNil()
+    liveBite()
+    expect(M.dealtShares("Magi", 17, { Toxicologist = true })).toBeNil()
+    ataxiaWades.onEnd()
+    expect(#ataxiaTemp.wadeLog.mixRows).toBe(0)
+  end)
+
+  it("Forgeweaver shows the current class's model and range without changing its score", function()
+    local desc = { Forgeweaver = "You may wear any armour regardless of class, but you lose 10% magic resistance." }
+    local ins = { armour = { Serpent = { { from = 1, n = 17, armour = "scale mail", measured = false,
+      rows = { { now = { ["physical cutting"] = 0 }, shield = "none", change = -.31508 },
+               { now = { ["physical cutting"] = .2 }, shield = "none", change = -.23815 },
+               { now = { ["physical cutting"] = .51 }, shield = "none", change = .0052 } } } },
+      Magi = { { from = 1, n = 112, armour = "cloth", measured = false,
+        rows = { { now = { ["physical cutting"] = .2 }, shield = "kept", change = -.18 } } } } } }
+    local shown, withScore = offer(ins, desc, "Serpent")
+    expect(find(shown, "full plate: -24% damage taken if scale mail stops 20% (17 ripples)")).toBeTrue()
+    expect(table.concat(shown, " | "):find("-32% to +1%", 1, true) ~= nil).toBeTrue()
+    expect(table.concat(shown, " | "):find("NOT CAPTURED", 1, true) ~= nil).toBeTrue()
+    local _, beforeScore = offer(nil, desc, "Serpent")
+    expect(withScore.Forgeweaver).toBe(beforeScore.Forgeweaver)
+    shown = offer(ins, desc, "Magi")
+    expect(find(shown, "full plate: -18% damage taken if cloth stops 20% (112 ripples)")).toBeTrue()
+    shown = offer(ins, desc, "Bard")
+    expect(find(shown, "full plate: no recorded hits for Bard")).toBeTrue()
+  end)
+
   it("a proc boon whose line is only inferred says no count, though its trigger exists", function()
     -- kb/raw/live/evocation_water_boon_2026-11-29.txt row 3, verbatim (its text names no chance: M.procLike says no)
     local WATER = "Your elementalism flood ability now deals cold damage to all denizens in your location and afflicts them with clumsiness for 5 seconds. This can only occur once every 30 seconds."

@@ -287,8 +287,14 @@ function R.procCounted(boon)
 end
 
 local function newRip(s, partial)
+  local M = ataxia and ataxia.mnemosyne
+  local held = {}
+  for name, value in pairs((M and M._heldBoons and M._heldBoons()) or {}) do
+    if value then held[name] = true end
+  end
   s.rip = {
     n = s.n, t0 = now(), partial = partial or nil, waves = 0, spawn = {}, kills = {}, nk = 0,
+    mixClass = who().class, mixHeld = held,
     hit = {}, din = 0, dodge = 0, focus = 0, focusx = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
     out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
@@ -342,6 +348,14 @@ local function finish(s, done, at)
   -- passive, and the ripple would say "0 attacks" for a fight: it writes no `out`.
   if out and not out.cost and (next(out.pas) or next(out.dmg)) then out = nil end
   if out then out.sec, out.npk, out.cost = cbt, nil, nil end
+  -- 014 reads these completed rows immediately, before a report can update insights.json.
+  -- Keep the boons from the START of the ripple: a claim on its closing screen changes the next attack.
+  -- Session-only, and reset by a fresh start/end. A paused run keeps its rows; 014 counts a resumed ripple once.
+  if out and not r.partial and (at or now()) > r.t0 then
+    s.mixRows = s.mixRows or {}
+    s.mixRows[#s.mixRows + 1] = { n = r.n or s.n, class = r.mixClass, held = r.mixHeld,
+      out = { atk = out.atk, cdmg = out.cdmg, pdmg = out.pdmg, dmg = out.dmg, pas = out.pas } }
+  end
   write(s, "rip", {
     n = r.n or s.n, sec = (at or now()) - r.t0, done = done, partial = r.partial, waves = r.waves,
     spawn = r.spawn[1] and r.spawn or nil, boss = r.boss, kills = next(r.kills) and r.kills or nil, nk = r.nk,
@@ -359,6 +373,7 @@ end
 entry("onStart", function(s, paused)
   s.paused = nil
   if s.rip then finish(s, false) end
+  if not paused then s.mixRows = {} end
   s.n, s.offer, s.pending, s.between, s.heldKey, s.statN = nil, nil, nil, true, nil, nil
   s.beat, s.known = (not paused) and 0 or nil, nil   -- the ripple beaten before this screen; a status since it?
   local coin
@@ -383,6 +398,7 @@ entry("onEnd", function(s)
   s.leaving = nil
   finish(s, false)
   write(s, "end", { n = s.n, threads = s.threads, who = who() })
+  s.mixRows = {}
   s.n, s.offer, s.pending, s.between, s.threads = nil, nil, nil, nil, nil
 end)
 

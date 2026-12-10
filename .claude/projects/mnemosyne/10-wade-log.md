@@ -354,12 +354,18 @@ score uses them only from the third (v4.7.600). Not measured: how much balance
 itching takes, how resistances add up, and what a permanent affliction costs in a wade (no recorded wade held a Corrupted boon; history: Corrupted
 Flesh offered 155 times and taken 0, Corrupted Mind 160 and 9).
 
-**Forgeweaver and full plate** (2026-12-07; the maintainer: *"How much damage is this going to reduce compared to what we currently
-wear and put it in the boon wade analysis"*). Forgeweaver lets a Magi wear full plate and costs 10% magic resistance. Our full plate
-stops 51% of physical cutting and blunt (WP ARMOUR, [armour.md](../../../kb/mechanics/armour.md)). The resistance of the cloth that
-we wear without it is NOT CAPTURED, so each number below is for one guess of it (UNVERIFIED). The model and its assumptions are in
-armour.md; the code is `wade_stats.armour_swap`, and the report shows the table "Forgeweaver: full plate against what we wear".
-Data: 15 Magi wades with recorded hits (112 ripples, 2026-12-07; the other classes have no recorded hits yet). Change of the damage that we take:
+**Forgeweaver and full plate** (updated 2026-12-10). The maintainer: *"we will always switch to fullplate with this boon"*
+(`.tmp/am/fix_mix.md:26`). Forgeweaver permits that armour and costs 10% magic resistance. Our captured full plate stops 51% of
+physical cutting and blunt (WP ARMOUR, [armour.md](../../../kb/mechanics/armour.md)). `wade_stats.armour_swap` now returns a block
+per class with recorded hits. The report, "Forgeweaver: full plate against what we wear", and `insights.json.armour/<class>`
+carry those blocks. Advisor 014 uses the current class's block, independently of whether it has recorded outgoing attacks.
+
+`ARMOUR_NOW` is per class: Magi cloth and Serpent scale mail are both `None`, NOT CAPTURED. Each column is an assumed resistance,
+not a reading. `NOW_RANGE` gives the range while a capture is missing. Magi keeps its Shield of Absorption; Serpent has no shield
+on either side in this model (INFERRED, not an equipment capture). Other classes have an unknown armour and an unchanged shield
+assumption, labelled UNVERIFIED. No class borrows Magi's damage mix. The layers and magic-loss model remain assumptions in armour.md.
+
+Magi, historical snapshot: 15 wades with recorded hits, 112 ripples on 2026-12-07. Change of the damage that we take:
 
 | from ripple | ripples | physical share | magical share | cloth 0% | cloth 10% | cloth 20% | cloth 30% | cloth 40% |
 |---|---|---|---|---|---|---|---|---|
@@ -368,19 +374,24 @@ Data: 15 Magi wades with recorded hits (112 ripples, 2026-12-07; the other class
 | 31 | 21 | 39% | 1% | -20% (-2.0 bars) | -18% | -15% | -11% | -7% |
 | the ripples we died in | 4 | 20% | 2% | -10% (-2.2 bars) | -9% | -8% | -6% | -4% |
 
-**The shield** (Shield of Absorption, 11% cutting and blunt, WP 2026-12-07; the maintainer: "if the class can wield a shield then they
-also have this shield damage reduction"). Our Magi wields it in every attack, so the recorded damage already went through it. With
-layers that multiply (UNVERIFIED), a shield on both sides cancels: the table above is the Magi answer. For a class that wields no shield
-now and takes one up with full plate, on the same damage mix (from ripple 21, 52 ripples by then): cloth 0% -24%, 20% -19%, 40% -12%, and
-at 51% still -4%, the shield's own share. Which classes wield one: [armour.md](../../../kb/mechanics/armour.md), "The Shield of Absorption".
+Serpent, OURS: wade 203 through ripple 17, 2026-12-10. Source: `../.wades/wades.db`, `hits`, normalised by this wade's max health
+16,126; the bounded calculation is in `.tmp/am/fix_mix_ripple17.log`. Physical cutting is 38.2%, physical blunt 24.6%, magical 5.2%.
+The database now extends past that cutoff; this table deliberately uses only the task's first 17 ripples.
 
-A health bar is the wade's maximum health (13,907 in the paste). The magic loss costs +0.1% to +0.3% of all damage: magical is 1% to 3%
-of what hits us (the boon screen said 3% from ripple 21, which matches). So full plate is worth it whenever cloth stops less than
-about 50% of physical damage, and the cut grows as cloth stops less. It cuts least where we die: in the ripples of our 9 recorded deaths
-(4 of them with recorded hits) the damage was 52% fire and 17% asphyxiation, and only 16% physical, so full plate stops little there. So it lowers the steady cost of a ripple (fewer sips, longer fights
-before a retreat) more than it prevents the deaths that we have recorded. The advisor (014) scores the armour half by the class's armour
-only (`M.forgeweaverSynergy`: cloth +30, leather +12, full plate -20, first settings), not by these numbers. **Owed:** (1) the cloth WP ARMOUR, outside a wade, into `wade_stats.ARMOUR_NOW`; (2) whether the
-maintainer changes the suit by MORPHARMOUR (the same paragons); (3) a score from the number in 014, once (1) gives it.
+| ripples | scale mail 0% | scale mail 10% | scale mail 20% | scale mail 30% | scale mail 40% | scale mail 51% |
+|---|---|---|---|---|---|---|
+| 17 | -31% | -28% | -24% | -18% | -11% | +1% |
+
+The screen's example is `full plate: -24% damage taken if scale mail stops 20% (17 ripples)`, followed by the range and
+NOT CAPTURED. The 20% column is a named scenario, not a default resistance. After a WP capture it shows the measured baseline
+instead of the range. Serpent's paragon paste is described in armour.md; its absorption effect supplies no resistance percentage.
+
+**Score rule supported, not implemented:** value the net fraction of incoming damage prevented on this class's own mix,
+`-change` from `armour_swap`, on the same score scale as other damage reduction. This includes the magic penalty once. A future
+score that uses that net number must replace the separate Forgeweaver magic-loss charge, not charge it again. Until the baseline
+armour and resistance stacking are captured, report the range rather than invent a single measured value. `M.forgeweaverSynergy`
+and the rest of the Forgeweaver score are unchanged. Owed: each class's WP ARMOUR outside a wade, the target suit after the swap,
+how the layers stack, and the existing magic resistance used to price the loss.
 
 ## Our hits
 
@@ -563,6 +574,24 @@ The screen shows dD on the `with it:` row and `M.scoreBoon` scores it as always-
 +15% of 8% = 1.2 points). With fewer ripples of the class the old flat `damageTypePerPct` (0.3 a point: 15% = 4.5) stays, and the screen
 says `our hits: N ripples recorded (10 needed)`. A class that deals none of the type keeps only the resistance half. The mastery family and
 which boon word is which dealt type: `kb/mechanics/mnemosyne-boons.md`, "The masteries".
+
+**After an attack switch (2026-12-10):** `ATTACK_SWITCHES` in 014 and `wade_stats` maps boon names to class, attack and damage type.
+Toxicologist selects poison BITE. Serpent's Maw selects unblockable BITE, even with Toxicologist also held. These are separate
+groups; the full measured mix of each group supplies every type boost, not just poison. The basher's proof is
+`002_Class_Bashing.lua`, the v4.7.381 branch; `.claude/classes/serpent.md`, `venom_boons`, gives our measured change.
+Warmarch also has a row: the Bard branch changes FLICK NOMOS to FLICK PAEAN and names psychic damage. Recorded mixes include
+the other attacks in those ripples, including the Bard's punctuate overrides; they do not assume every hit uses the named attack.
+
+020 snapshots the class and held boons when a ripple starts. Its completed `out.dmg` and `out.pas` stay in
+`ataxiaTemp.wadeLog.mixRows` for this run, including across a pause, and clear on a fresh start or confirmed end. Partial rows and
+damage without recorded attacks supply no mix. 014 uses matching live rows first, otherwise historical `off/<class>/<band>/mix`.
+The historical groups come from the held-boon cells and `offence.types + ptypes`; they sum damage before taking shares. Live and
+historical counts are not added, since the report may already contain this run. A resumed ripple counts once in the live group.
+
+The score and screen both use `M.dealtShares`, including a switch boon being scored. Matching switch rows need no ten-ripple
+wait; their actual count is shown: `poison: 5% of our damage (14 ripples); with BITE 92% (2 ripples)` is the task's example.
+With no matching rows, `no bite ripples yet` replaces the gain and the type boost earns no estimated damage points. There is no
+assumed BITE percentage. Without a known switch the existing class-wide rule and its minimum remain.
 
 **What it does not say.** `a` is low for a class whose battlerage or boon strikes hit hard: on 2026-12-04 the culling blade was all of our
 unblockable damage, 448,452 of 1,642,115 in rows A and C of `kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt` (42 attacks, all by

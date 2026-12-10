@@ -1528,6 +1528,19 @@ venom_boons: |
   Highlights (v4.7.384): our bite ("You sink your fangs into <x>, injecting just the proper amount of <venom>.")
   in bold chartreuse (highlighting/068); Toxicologist's relapse ("<x> screams out in agony, struck by the
   effects of a vicious venom.") in bold yellow (mnemosyne/108), which also re-latches mnemToxicologist.
+  OURS (wade 203, 2026-12-10, offence.types + offence.ptypes in ../.wades/wades.db): before Toxicologist,
+  poison was about 3%-8% of our damage across ripples 1-15. Toxicologist was first held in ripple 16;
+  poison became 89% in ripple 16 and 96% in ripple 17. The task record (.tmp/am/fix_mix.md:16-17) quotes
+  the old ripple-17 screen as "poison: 5% of our damage (14 ripples)" and "+0.8% dps" for Venom Mastery.
+  A fresh calculation through ripple 17 gives 4.77% poison in 15 pre-switch ripples and 91.66% in the
+  2 BITE ripples (.tmp/am/fix_mix_ripple17.log). Thus +15% poison is about +13.75% total damage at that
+  measured mix, shown as +14% dps, not a measured clear-time improvement. The task's screen counts
+  14 pre-switch ripples; the later bounded database query counts 15. Keep each count with its sample.
+  Advisor 014 now uses completed live rows from ataxiaTemp.wadeLog.mixRows, else the matching historical
+  off/Serpent mix. It shows the baseline and BITE shares together and uses the same mix for every type
+  boost's score. With no matching rows it says "no bite ripples yet" and gives no estimated type gain.
+  Serpent's Maw says venom damage becomes unblockable, so its BITE rows form a separate group from
+  Toxicologist alone. The poison share with Maw is UNVERIFIED until that group has recorded damage.
 battlerage: |
   Table (_groups.yaml ataxiaBasher.battlerage.Serpent): small = thrash, large = throatrip,
   special = obliviate, raze = excoriate. Serpent runs the SHARED path (ataxiaBasher_standardBattlerage,

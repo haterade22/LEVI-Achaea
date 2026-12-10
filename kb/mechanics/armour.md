@@ -7,7 +7,7 @@ sources:
 code:
   - tools/wade_stats.py (armour_swap, FULLPLATE, ARMOUR_NOW)
   - src_new/scripts/levi_ataxia/levi/levi_scripts/gear_system/002_Armour_Paragons.lua (classArmourType)
-last_verified: 2026-12-07
+last_verified: 2026-12-10
 ---
 
 # Armour: what each type stops, and Forgeweaver
@@ -47,18 +47,32 @@ Classes that wield a shield in our code or docs (a class not in this list is UNV
 
 Two-handed and dual-wielding forms (Blademaster, Runewarden 2H and DWC, Serpent's dirk and whip) have no hand for it: INFERRED from
 the weapon forms, not checked in the game.
+The Forgeweaver model keeps the Magi shield and assumes no Serpent shield on either side of the swap. This is not an equipment
+capture. The Serpent backstab opener actually sends `wield shield dirk` (`.claude/classes/serpent.md`, `assassins_blade`); the shield
+state throughout GARROTE and BITE remains UNVERIFIED. Wearing full plate alone does not prove a shield was added.
 
 ## The armour that we wear without the boon
 
-**NOT CAPTURED.** As Magi we wear cloth. Its WP ARMOUR answer is owed: capture it outside a wade (WP ARMOUR does not work in a wade, the
-maintainer 2026-12-07), and put its numbers in `tools/wade_stats.py`, `ARMOUR_NOW`. Until then the wade report shows the result for
-0% to 51% physical resistance.
+| Class | Armour without Forgeweaver | WP ARMOUR | Source |
+|---|---|---|---|
+| Magi | cloth | NOT CAPTURED; `ARMOUR_NOW["Magi"] = None` | Maintainer, 2026-12-07; full plate paste above |
+| Serpent | scale mail | NOT CAPTURED; `ARMOUR_NOW["Serpent"] = None` | Maintainer, 2026-12-10; task record `.tmp/am/fix_mix.md:18,28` |
+
+The maintainer's 2026-12-10 paste describes **3 paragons** in the Serpent suit: **icosagon**, **aeneaous** ("Absorption effect"),
+and **crucious** (TOLD, recorded in `.tmp/am/fix_mix.md:28`). The full paste is not filed in `kb/raw/`; no WP defence percentages
+are supplied by that task record. An absorption effect is not a measured physical resistance. Do not copy the full plate's
+deltahedral paragon or its resistance into the scale mail row.
+
+Capture each class's WP ARMOUR outside a wade. WP ARMOUR does not work inside one (maintainer, 2026-12-10, task record line 18).
+Put the captured numbers in that class's `tools/wade_stats.py` `ARMOUR_NOW` entry. Until then, the report and the advisor show
+scenarios across `NOW_RANGE`, 0% through 51% physical resistance, labelled NOT CAPTURED. Each class uses only its own recorded hits.
 
 ## Forgeweaver
 
 "You may wear any armour regardless of class, but you lose 10% magic resistance." Rare Defence boon (`010_Boon_Seed.lua`; SECOND-HAND,
-the seed). With it a Magi can wear full plate in a wade. Which way the maintainer changes the armour (MORPHARMOUR on the suit that
-holds the paragons, or another suit) is not recorded.
+the seed). The maintainer's rule is "we will always switch to fullplate with this boon" (2026-12-10, `.tmp/am/fix_mix.md:26`).
+Which way the armour changes (MORPHARMOUR on the suit that holds the paragons, or another suit) is not recorded. The model's
+target remains the captured full plate above; the defences of a different target suit are UNVERIFIED.
 
 **The model** (`wade_stats.armour_swap`; each part an ASSUMPTION, none measured):
 - A resistance r to a type lets (1 - r) of it through, so the damage of that type that came through in our armour is scaled by
@@ -66,5 +80,6 @@ holds the paragons, or another suit) is not recorded.
 - "Lose 10% magic resistance" adds 10% to the magical damage that came through. This is exact only when our magic resistance is 0.
 - How armour stacks with the resistances of boons and defences is not measured (also open in `.claude/projects/mnemosyne/10-wade-log.md`).
 
-**The result** (OURS, 15 Magi wades with recorded hits, 2026-12-07): `.claude/projects/mnemosyne/10-wade-log.md`, "Forgeweaver and
-full plate".
+**The results** (OURS, by class): `.claude/projects/mnemosyne/10-wade-log.md`, "Forgeweaver and full plate". Serpent's wade 203,
+through ripple 17, supports about 24% less total damage if scale mail stops 20% of physical damage. This is a conditional model,
+not a captured resistance or proof of how the game stacks it. The advisor's Forgeweaver score is unchanged.

@@ -421,7 +421,8 @@ class Analysis(unittest.TestCase):
 
     def test_the_insights_are_what_the_client_reads(self):
         out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
-        self.assertEqual(set(out), {"made", "head", "top", "boons", "bstat", "waves", "dmg", "off"}, "`off` always: none recorded is an answer too")
+        self.assertEqual(set(out), {"made", "head", "top", "boons", "bstat", "waves", "dmg", "off", "armour"},
+                         "`off` always; armour is per class with recorded incoming hits")
         # the boon bands (014) read each boon's verdict and pick count as data: [verdict or "", wades held, offered, taken]
         self.assertEqual(out["bstat"]["Bad"][0], "bad")
         self.assertEqual(out["bstat"]["Dull"][0], "")
@@ -550,7 +551,7 @@ class Analysis(unittest.TestCase):
             rows += [status(n * 100, n), rip(n * 100 + 50, n, hit=hit)]
         with tempfile.TemporaryDirectory() as d:
             data = stats.load(make_db(d, rows))
-        g, = stats.armour_swap(data)                                     # 10 ripples: only the group "from ripple 1"; no death
+        g, = stats.armour_swap(data)["Magi"]                             # 10 ripples: only the group "from ripple 1"; no death
         self.assertEqual((g["from"], g["n"], g["measured"]), (1, 10, False))
         self.assertAlmostEqual(g["bars"], 0.7)                           # 6,300 of 9,000 health in each ripple
         self.assertAlmostEqual(g["physical"], 0.7142857)
@@ -558,14 +559,43 @@ class Analysis(unittest.TestCase):
         self.assertEqual(sorted(k[1] for k in by if k[0] == "kept"), [0.0, 0.1, 0.2, 0.3, 0.4, 0.51])
         self.assertAlmostEqual(by["kept", 0.0], -0.35, msg="cloth at 0%: 51% of the cutting goes, magic +10%; the shield is on both sides")
         self.assertAlmostEqual(by["kept", 0.51], 0.0142857, msg="the same physical resistance: only the magic loss is left")
-        self.assertAlmostEqual(by["added", 0.0], -0.3885, msg="no shield now, full plate and the shield after: 1 - 0.49 x 0.89")
-        g, = stats.armour_swap(data, now={"physical cutting": 0.2, "physical blunt": 0.2})
+        self.assertNotIn("added", {k[0] for k in by}, "our Magi already wields the shield")
+        g, = stats.armour_swap(data, now={"physical cutting": 0.2, "physical blunt": 0.2})["Magi"]
         self.assertTrue(g["measured"])
-        self.assertEqual([r["shield"] for r in g["rows"]], ["kept", "added"])
+        self.assertEqual([r["shield"] for r in g["rows"]], ["kept"])
         self.assertAlmostEqual(g["rows"][0]["change"], -0.2625, msg="what came through at 20% is scaled")
         self.assertAlmostEqual(g["rows"][0]["bars"], -0.18375)
         self.assertIn("Full plate", report.armour_section({"armour": stats.armour_swap(data)}))
         self.assertIn("UNVERIFIED", report.armour_section({"armour": stats.armour_swap(data)}))
+
+    def test_full_plate_uses_each_class_hits_armour_and_shield(self):
+        # Synthetic shares from the task's wade 203 figures, not a new WP capture.
+        data = {"wades": [{"id": 1, "class": "Magi", "maxhp": 9000},
+                          {"id": 2, "class": "Serpent", "maxhp": 16126}], "deaths": [],
+                "hits": [{"wade": 1, "ripple": 1, "kind": "fire", "total": 9000}] +
+                        [{"wade": 2, "ripple": n, "kind": kind, "total": amount}
+                         for n in range(1, 18) for kind, amount in
+                         (("physical cutting", 3820), ("physical blunt", 2460), ("magical", 520), ("fire", 3200))]}
+        self.assertEqual(stats.ARMOUR_NOW, {"Magi": None, "Serpent": None})
+        armour = stats.armour_swap(data)
+        m, s = armour["Magi"][0], armour["Serpent"][0]
+        self.assertEqual((m["armour"], s["armour"], m["n"], s["n"]), ("cloth", "scale mail", 1, 17))
+        self.assertEqual({r["shield"] for r in s["rows"]}, {"none"})
+        self.assertEqual(m["physical"], 0)
+        self.assertAlmostEqual(s["physical"], .628)
+        at20 = next(r for r in s["rows"] if r["now"]["physical cutting"] == .2)
+        self.assertAlmostEqual(at20["change"], .628 * (.49 / .8 - 1) + .052 * .1)
+        self.assertFalse(s["measured"])
+        html = report.armour_section({"armour": armour})
+        for phrase in ("Magi", "Serpent", "cloth", "scale mail", "INFERRED", "NOT CAPTURED"):
+            self.assertIn(phrase, html)
+        exported = report.hits_export({"armour": armour})["armour"]
+        self.assertEqual(exported["Serpent"][0]["n"], 17)
+        self.assertAlmostEqual(exported["Serpent"][0]["rows"][2]["change"], at20["change"])
+        with mock.patch.dict(stats.ARMOUR_NOW, {"Serpent": {"physical cutting": .2, "physical blunt": .2}}):
+            captured = stats.armour_swap(data)
+        self.assertTrue(captured["Serpent"][0]["measured"])
+        self.assertFalse(captured["Magi"][0]["measured"])
 
     def test_the_afflictions_that_a_boon_stops(self):
         for text, want in (
@@ -1736,6 +1766,62 @@ class OurHits(unittest.TestCase):
         self.assertAlmostEqual(x["share"]["Cold"], 19559 / 69000)
         self.assertEqual(x["share"]["Fire"], 0.0)
         self.assertEqual([r["from"] for r in stats.offence(self.data)["Magi"]], [1], "no ripple from 11 on: no row")
+
+    def test_attack_switch_mix_keeps_passives_and_separates_maw(self):
+        rows = [{"t": 1, "e": "start"}]
+        # Two GARROTE ripples, then two BITE ripples. The second bite has twice the damage:
+        # use damage-weighted shares, including passive poison, not the mean of the percentages.
+        for n, poison, other in ((1, 5, 95), (2, 5, 95), (3, 89, 11), (4, 192, 8), (5, 3, 97)):
+            if n in (3, 5):
+                rows.append({"t": n * 100 - 2, "e": "claim", "at": n - 1,
+                             "b": "Toxicologist" if n == 3 else "Serpent's Maw", "ok": True})
+            out = dict(OUT_A, atk=1, eq=0, bal=1, crit=0, cdmg=0, pdmg=other,
+                       dmg={"asphyxiation" if n < 5 else "unblockable": other}, pas={"poison": poison})
+            rows += [status(n * 100, n, who=dict(WHO, **{"class": "Serpent"})), rip(n * 100 + 50, n, out=out)]
+        rows.append({"t": 600, "e": "end", "n": 5})
+        with tempfile.TemporaryDirectory() as d:
+            a = stats.analyse(make_db(d, rows))
+        mix = a["offence"]["Serpent"][0]["mix"]
+        self.assertEqual(set(mix), {"base", "bite/Poison", "bite/Unblockable"})
+        self.assertEqual((mix["base"]["n"], mix["bite/Poison"]["n"], mix["bite/Unblockable"]["n"]), (2, 2, 1))
+        self.assertAlmostEqual(mix["base"]["share"]["Poison"], .05)
+        self.assertAlmostEqual(mix["bite/Poison"]["share"]["Poison"], 281 / 300)
+        self.assertAlmostEqual(mix["bite/Unblockable"]["share"]["Poison"], .03)
+        exported = report.insights(a, [], [], 1)["off"]["Serpent"][0]["mix"]
+        self.assertEqual(exported["bite/Poison"]["n"], 2, "a switch needs no ten-ripple wait")
+        self.assertEqual(exported["bite/Poison"]["share"]["Poison"], .937)
+        # A class cannot inherit the Serpent's switches merely by holding the same name.
+        a["data"]["wades"][0]["class"] = "Magi"
+        self.assertEqual(set(stats.offence(a["data"])["Magi"][0]["mix"]), {"base"})
+
+    def test_attack_mix_excludes_partial_and_uncounted_ripples(self):
+        data = {"wades": [{"id": 1, "class": "Serpent", "last_ripple": 4}], "kills": [],
+                "boons": [{"wade": 1, "ripple": 1, "boon": "Toxicologist"}],
+                "ripples": [{"wade": 1, "ripple": n, "sec": 100, "partial": int(n == 2)} for n in range(1, 5)],
+                "offence": [dict(self.data["offence"][0], wade=1, ripple=n, atk=1 if n < 3 else 0,
+                                 cdmg=0, pdmg=100 if n < 3 else 0, passive=100 if n == 3 else 0,
+                                 types=json.dumps({"poison": 100}) if n < 3 else "{}",
+                                 ptypes=json.dumps({"poison": 100}) if n == 3 else "{}") for n in range(1, 5)]}
+        mix = stats.offence(data)["Serpent"][0]["mix"]["bite/Poison"]
+        self.assertEqual(mix["n"], 1, "partial, passive-only without a cost line, and zero damage give no mix")
+        self.assertEqual(mix["share"]["Poison"], 1)
+
+    def test_lua_and_python_use_the_same_attack_switch_registry(self):
+        path = os.path.join(os.path.dirname(__file__), "../src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/014_Boon_Advisor.lua")
+        with open(path, encoding="utf-8") as f:
+            source = f.read().split("local ATTACK_SWITCHES = {", 1)[1].split("\n}", 1)[0]
+        parsed = {}
+        for name, row in re.findall(r'\["([^"]+)"\]\s*=\s*\{([^}]+)\}', source):
+            parsed[name] = dict(re.findall(r'(\w+)\s*=\s*"([^"]+)"', row))
+        self.assertEqual(parsed, stats.ATTACK_SWITCHES, "a registry edit must reach the live and historical readers together")
+
+    def test_warmarch_uses_the_proved_bard_refrain_switch(self):
+        # basher/002 changes FLICK NOMOS to FLICK PAEAN with Warmarch and names its psychic damage.
+        data = dict(self.data, wades=[dict(w, **{"class": "Bard"}) for w in self.data["wades"]],
+                    boons=[{"wade": 2, "ripple": 1, "boon": "Warmarch"}])
+        mix = stats.offence(data)["Bard"][0]["mix"]
+        self.assertEqual(set(mix), {"base", "flick paean/Psychic"})
+        self.assertEqual(mix["flick paean/Psychic"]["n"], 1)
 
     def test_the_boon_of_a_pick_comes_from_the_rounds_own_skip_reason(self):
         amap = stats.ability_map(self.data)["Magi"]

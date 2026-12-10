@@ -442,22 +442,42 @@ def damage_types(data):
 
 # Forgeweaver (rare Defence boon): "You may wear any armour regardless of class, but you lose 10% magic resistance." With it we can
 # wear full plate. FULLPLATE is the maintainer's WP ARMOUR of 2026-12-07 (kb/raw/live/2026-12-07_forgeweaver_fullplate.txt): an
-# empowered suit with 3 paragons, so another suit can differ. ARMOUR_NOW is the armour that we wear without the boon (Magi: cloth):
-# NOT CAPTURED. While it is None, the result has a row for each value in NOW_RANGE (UNVERIFIED); put the captured numbers here.
+# empowered suit with 3 paragons, so another suit can differ. ARMOUR_NOW is per class, without the boon:
+# NOT CAPTURED. While a class's value is None, each NOW_RANGE value is a scenario (UNVERIFIED), never a measured resistance.
 FULLPLATE = {"physical cutting": 0.51, "physical blunt": 0.51}
-ARMOUR_NOW = None
+ARMOUR_NOW = {"Magi": None, "Serpent": None}
+ARMOUR_NAMES = {"Magi": "cloth", "Serpent": "scale mail"}
 NOW_RANGE = (0.0, 0.1, 0.2, 0.3, 0.4, 0.51)
 FORGEWEAVER_MAGIC = 0.10
 # The Shield of Absorption (WP, the maintainer 2026-12-07, kb/raw/live/2026-12-07_shield_of_absorption.txt): 11% cutting and blunt.
 # Our Magi wields it in every attack (.claude/classes/magi.md, "Right hand: shield45368"), so the recorded damage already went
 # through it. A shield and an armour are ASSUMED to multiply as layers (UNVERIFIED: no log or document states the rule).
-# The cases: (name, shield in the recorded damage, shield after the swap). "kept": the shield on both sides, as our Magi;
-# "added": a class that wields no shield now and takes one up with full plate, on the same damage mix (our only one: Magi).
+# The cases: (name, shield in the recorded damage, shield after the swap). Full plate does not free a weapon hand.
+# Serpent: no shield on either side, INFERRED from the weapon forms (kb/mechanics/armour.md), not a captured equipment check.
 SHIELD = {"physical cutting": 0.11, "physical blunt": 0.11}
-SHIELD_CASES = (("kept", SHIELD, SHIELD), ("added", {}, SHIELD))
+SHIELD_CASES = {"Magi": (("kept", SHIELD, SHIELD),), "Serpent": (("none", {}, {}),)}
 
 
-def armour_swap(data, new=FULLPLATE, now=ARMOUR_NOW, magic_loss=FORGEWEAVER_MAGIC, shields=SHIELD_CASES):
+def armour_swap(data, new=FULLPLATE, now=None, magic_loss=FORGEWEAVER_MAGIC, shields=None):
+    """Class -> model rows, using only that class's recorded hits and equipment assumptions.
+    Explicit `now` and `shields` override the class settings for a model experiment, not a capture.
+    Unknown classes assume an unchanged shield, labelled UNVERIFIED; they never borrow Magi's hits or cloth."""
+    out = {}
+    for cls in sorted({w["class"] for w in data["wades"] if w.get("class")}):
+        wades = [w for w in data["wades"] if w["class"] == cls]
+        ids = {w["id"] for w in wades}
+        subset = {"wades": wades, "hits": [h for h in data["hits"] if h["wade"] in ids],
+                  "deaths": [d for d in data["deaths"] if d["wade"] in ids]}
+        groups = _armour_swap(subset, new, ARMOUR_NOW.get(cls) if now is None else now, magic_loss,
+                              SHIELD_CASES.get(cls, (("unchanged (UNVERIFIED)", {}, {}),)) if shields is None else shields)
+        for g in groups:
+            g["armour"] = ARMOUR_NAMES.get(cls, "armour")
+        if groups:
+            out[cls] = groups
+    return out
+
+
+def _armour_swap(data, new, now, magic_loss, shields):
     """How much less damage we would take in armour `new` than in the armour that we wear (`now`, per type), with Forgeweaver's
     loss of magic resistance, for each start ripple in DMG_FROM and for the ripples that we died in.
     The model (each part an assumption, kb/mechanics/armour.md): a resistance r of a type lets (1 - r) of that type through, so a
@@ -470,7 +490,7 @@ def armour_swap(data, new=FULLPLATE, now=ARMOUR_NOW, magic_loss=FORGEWEAVER_MAGI
     per = collections.defaultdict(collections.Counter)
     for h in data["hits"]:
         per[(h["wade"], h["ripple"])][h["kind"]] += h["total"] / (bar.get(h["wade"]) or 1)
-    nows = [now] if now else [{k: r for k in new} for r in NOW_RANGE]
+    nows = [now] if now is not None else [{k: r for k in new} for r in NOW_RANGE]
     died = {(d["wade"], d["ripple"]) for d in data["deaths"]}
     groups = [(start, [k for k in per if k[1] >= start]) for start in DMG_FROM] + [("died", [k for k in per if k in died])]
     out = []
@@ -487,7 +507,7 @@ def armour_swap(data, new=FULLPLATE, now=ARMOUR_NOW, magic_loss=FORGEWEAVER_MAGI
                              for t in new) + share["magical"] * magic_loss
                 rows.append({"now": n, "shield": case, "change": change, "bars": change * total / len(keys)})
         out.append({"from": start, "n": len(keys), "w": len({k[0] for k in keys}), "bars": total / len(keys),
-                    "physical": sum(share[t] for t in new), "magical": share["magical"], "measured": bool(now), "rows": rows})
+                    "physical": sum(share[t] for t in new), "magical": share["magical"], "measured": now is not None, "rows": rows})
     return out
 
 
@@ -611,6 +631,35 @@ DEALT_KIND = dict(RESIST_KIND, cutting="Physical", blunt="Physical")
 OFF_LEAST = 10         # recorded ripples before the client shows numbers (014, OFFENCE_LEAST)
 CRIT_CHECK_LEAST = 30  # ripples on each side before the crit-chance comparison is shown
 
+# Primary attack switches proved by basher/002: Serpent (v4.7.381), Bard's Warmarch refrain. Same table in 014.
+# Maw converts the venom to unblockable; its ripples must not supply Toxicologist's poison mix.
+# Other classes can add rows when both their switch and damage type are evidenced.
+ATTACK_SWITCHES = {
+    "Toxicologist": {"class": "Serpent", "attack": "bite", "damage": "Poison", "without": "Serpent's Maw"},
+    "Serpent's Maw": {"class": "Serpent", "attack": "bite", "damage": "Unblockable"},
+    "Warmarch": {"class": "Bard", "attack": "flick paean", "damage": "Psychic"},
+}
+
+
+def attack_profile(cls, held):
+    for boon, spec in ATTACK_SWITCHES.items():
+        if cls.lower() == spec["class"].lower() and boon in held and spec.get("without") not in held:
+            return spec["attack"] + "/" + spec["damage"]
+    return "base"
+
+
+def damage_mix(rows):
+    """Damage-weighted shares, including passive damage and untyped damage in the denominator.
+    A row with no dealt damage supplies no evidence of a damage mix."""
+    rows = [r for r in rows if r["cdmg"] + r["pdmg"] + r["passive"] > 0]
+    dealt = sum(r["cdmg"] + r["pdmg"] + r["passive"] for r in rows)
+    types = collections.Counter()
+    for row in rows:
+        for field in ("types", "ptypes"):
+            for kind, amount in json.loads(row[field] or "{}").items():
+                types[DEALT_KIND.get(kind, "")] += amount
+    return {"n": len(rows), "share": {t: types[t] / dealt if dealt else 0.0 for t in sorted(set(DEALT_KIND.values()))}}
+
 
 def recorded(data):
     """The ripples with our hits that count: a ripple of a client that records them, not cut by a reimport, with seconds. Not a
@@ -628,6 +677,11 @@ def offence(data):
     per type, eq (the share of attacks that equilibrium ended) and f (fight seconds / ripple seconds)."""
     outs, rip = recorded(data)
     cls = {w["id"]: w["class"] for w in data["wades"]}
+    held = collections.defaultdict(set)
+    for boon, cells in boon_cells(data).items():
+        if boon in ATTACK_SWITCHES:
+            for key in cells:
+                held[key].add(boon)
     kills = collections.Counter()
     for k in data["kills"]:
         kills[(k["wade"], k["ripple"])] += k["n"]
@@ -651,6 +705,10 @@ def offence(data):
             k = sum(kills[key] for key in keys)
             eq, bal = sum(x["eq"] for x in o), sum(x["bal"] for x in o)
             sec = sum(rip[key]["sec"] for key in keys)
+            profiles = collections.defaultdict(list)
+            for key in keys:
+                profiles[attack_profile(c, held[key])].append(outs[key])
+            mix = {profile: damage_mix(rows) for profile, rows in profiles.items()}
             out[c].append({
                 "from": start, "n": n, "w": len({key[0] for key in keys}), "atk": atk / n, "kills": k / n, "apk": atk / k if k else None,
                 "p": crit / atk if atk else 0.0, "tiers": tiers, "m": sum(TIER_MULT[t] * v for t, v in tiers.items()) / ncrit if ncrit else None,
@@ -658,7 +716,8 @@ def offence(data):
                 "a": (cdmg + pdmg) / dealt if dealt else 1.0, "dealt": dealt, "passive": passive,
                 "pcrit": sum(x["pcrit"] for x in o), "eq": eq / (eq + bal) if eq + bal else 1.0,
                 "f": sum(x["fight"] or 0 for x in o) / sec if sec else 0.0,
-                "share": {t: types[t] / dealt if dealt else 0.0 for t in sorted(set(DEALT_KIND.values()))}})
+                "share": {t: types[t] / dealt if dealt else 0.0 for t in sorted(set(DEALT_KIND.values()))},
+                "mix": {profile: row for profile, row in mix.items() if row["n"]}})
     return dict(out)
 
 
