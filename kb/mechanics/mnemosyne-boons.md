@@ -8,6 +8,7 @@ sources:
   - kb/raw/live/survey_silence_death_2026-12-03.txt
   - kb/raw/live/2026-12-04_boon-library_arcane-mastery.txt
   - kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt
+  - kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt
   - the user's Mnemosyne history file (27,286 offers and 6,466 claims, read live through Mudlet MCP, 2026-12-03)
   - the maintainer, 2026-12-03 (the Season 3 date)
 code:
@@ -99,6 +100,25 @@ From `kb/raw/live/boon_claim_refused_2026-12-03.txt` and the wade log of that da
 Magi, 2026-12-03 (`vampire_death_2026-12-03.txt:52-103`, `survey_silence_death_2026-12-03.txt:71`). It also comes when a shield took the damage: the affliction was
 tried. One line has no name in it: `Your immunity shields you from that which would bring you harm.` What it stops is **UNKNOWN**. The wade log counts
 both (trigger `mnemosyne/124`), so we know how often each affliction comes in the tower: `.claude/projects/mnemosyne/10-wade-log.md`.
+
+## Revel in Slaughter: the cure line
+
+**CAPTURED:** `Slaughter drives impurity from your body.` The line appears at
+`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:91` and `:103`, stamped `09:40:37.802` and `09:40:37.803`.
+It appears again at `:842`. It names no affliction. The adjacent text at `:86-106` and `:836-848` contains no named cure.
+This supports counting each line separately, including closely spaced kills.
+
+**UNVERIFIED:** whether this line appears with no affliction to cure. These text excerpts contain no GMCP remove payloads
+or affliction snapshots that settle it. The general GMCP ordering note (`.claude/AGENTS.md:1337-1339`) says GMCP came first
+in one log and warns against depending on that order. It is not a capture of Revel's own remove and line together.
+
+The recorder in `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/020_Wade_Log.lua` pairs each exact line with the oldest
+unused `Char.Afflictions.Remove` in its preceding 0.25 s (`REVEL_WINDOW`, an implementation choice, UNVERIFIED live).
+Both orders pair: a line with no preceding remove waits for a later remove within the same window.
+It writes `revel.lines`, `cured`, `none` and `affs` per ripple. `none` means no paired remove. Other cures or stack changes
+within that window can be wrongly attributed, and late removes can miss the match. The report and offer row use these
+paired counts; `.claude/projects/mnemosyne/10-wade-log.md`, "Revel in Slaughter", defines their denominator and limits.
+The live check remains open in `docs/live-checks.md`.
 
 ## The masteries
 

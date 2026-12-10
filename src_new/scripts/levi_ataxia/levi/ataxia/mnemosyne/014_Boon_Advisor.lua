@@ -1180,9 +1180,16 @@ end
 -- The rows for one scored option (r from M.scoreBoon): what we measured, and what the boon does to it. ONE SHORT LINE A FACT
 -- (the maintainer, 2026-12-04: "We can be short and concise"): the name, the one number, its base in brackets. The details (attacks a
 -- ripple, the mean multiplier, the stated chance) are in the wade report, "Our hits".
--- Nothing when the analysis has no offence table yet (no file, or one older than this): then the screen is as before.
+-- Revel's cure row is independent of offence data. Other boons need the offence table (no file or an older file gives no rows).
 function M.offenceRows(r, ctx, class)
   local R = ataxiaWades
+  -- Revel counts cures, so it needs neither attack-cost lines nor an `off` table. Use the existing per-class proc insight.
+  if r.name == "Revel in Slaughter" then
+    local text = (R and R.procLine and R.procLine(class, r.name)) or (r.name .. ": no data yet")
+    local rows = {}
+    for line in text:gmatch("[^\r\n]+") do rows[#rows + 1] = line end
+    return rows
+  end
   if not (R and R.offence and R.insights) or r.restore then return {} end
   if type(R.insights().off) ~= "table" then return {} end
   local desc = r.desc

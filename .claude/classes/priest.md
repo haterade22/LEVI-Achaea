@@ -249,6 +249,27 @@ recommended_strategy: |
   Pressure them before they can set up.
 ```
 
+## Defending against a Priest
+
+**CONFIRMED by the game records:** REBUKE HERESY (record #2777) needs a prayer of at least four verses and both guilt and spiritburn on its target: "Gives the inquisition affliction to a target suffering from both the guilt and spiritburn afflictions" (`kb/raw/abadmin/zeal_rebuke_2777.txt:18-20`). This is HERESY as a rebuke, not the HUNT HERESY defence. Inquisition cures only after both guilt and spiritburn are gone and the victim is no longer prone (`kb/raw/live/affliction_show/inquisition.txt:6`: "It cures once the victim has rid themselves of both guilt and spiritburn afflictions, and is no longer prone").
+
+**CONFIRMED by the game records:** ANGEL PUSH (record #1020) throws its target down. It "Requires they have inquisition if combined with smite and no requirement if performed standalone" (`kb/raw/abadmin/spirituality_push_1020.txt:7-10`). A plain PUSH remains possible without inquisition. **PLAYER**, a clanmate: "can't do it off balance, so it isn't enough to finish" (clan chat of 2026-12-10, kept outside git (`.chat/raw/2026-12-10_clan-chat_priest-lobelia.txt` beside the worktrees, line 51)). The record gives equilibrium as its cooldown resource (`kb/raw/abadmin/spirituality_push_1020.txt:19`); the off-balance restriction and whether it can finish the route need a fight capture.
+
+**CONFIRMED by the game records:** RECITE ASH (record #2765) "Delivers spiritburn" (`kb/raw/abadmin/zeal_ash_2765.txt:5-10`). RECITE GUILT (record #2776) makes focus replace its cured affliction with a new mental affliction: "Focus still cures an affliction, but it also gives a new mental affliction in the cured one's place" (`kb/raw/abadmin/zeal_guilt_2776.txt:5-12`).
+
+**PLAYER**, a clanmate advises waiting until prepped to prioritize guilt or spiritburn. The clanmate links denying inquisition to denying the prone on the leg break (clan chat of 2026-12-10, kept outside git (`.chat/raw/2026-12-10_clan-chat_priest-lobelia.txt` beside the worktrees, line 31)). The same clanmate's "second aff" advice puts guilt/spiritburn ahead of asthma or clumsiness, with a follow-up about two-handed fighters (clan chat of 2026-12-10, kept outside git (`.chat/raw/2026-12-10_clan-chat_priest-lobelia.txt` beside the worktrees, line 41-45)). The suggestion to track prayer length is "not as a default" (clan chat of 2026-12-10, kept outside git (`.chat/raw/2026-12-10_clan-chat_priest-lobelia.txt` beside the worktrees, line 37-39)). These are player recommendations, not measured fight results.
+
+**PLAYER**, another clanmate proposes prioritizing the corresponding affliction after these recite lines. Both are quoted from clan chat, not captured in a fight (clan chat of 2026-12-10, kept outside git (`.chat/raw/2026-12-10_clan-chat_priest-lobelia.txt` beside the worktrees, line 33)):
+
+- Spiritburn: `"Return to ash," decrees <priest>, hands outstretched in your direction.`
+- Guilt: `"Know the pain which you have caused," <priest> proselytises, finger pointed directly at you.`
+
+**Our code:** `Algedonic.priestCanUseInquisition()` returns a boolean and a reason. It opens the defence gate for inquisition, prone, or either leg damaged, broken or mangled (`src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1485-1491`). Missing `selfLimbDamage` or `selfLimbDamage.config.enabled == false` returns `true, "limb tracking off"`, keeping the old cure order (`001_Anti_Priorities.lua:1482-1483`). With tracking on, either leg opens the gate when `lastHit > 0` and `(damage or 0) + lastHit * 1.3 >= 100` (`001_Anti_Priorities.lua:1493-1497`). This allows for FRAGILITY's about 30% boost to the next mace hit's limb damage (`kb/raw/abadmin/zeal_fragility_2761.txt:11-12`). The helper reads limb damage directly without the pre-restore setting or freshness gate. Its name describes our defence timing; it does not establish the attacker's current prayer length.
+
+`Algedonic.AntiPriest` skips the guilt and spiritburn priority branches while that gate is closed. With it open, their existing order remains guilt then spiritburn. Hellsight plus asthma still comes first under its existing condition, and tenderskin remains eligible with the gate closed (`src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1535-1547`). The shield at two or more of the counted afflictions and the `lockGrows` return remain (`001_Anti_Priorities.lua:1516-1537`). The gate echoes its reason on first observation and when open/closed changes; its last state lives on `ataxiaTemp.priestInquisitionGate` (`001_Anti_Priorities.lua:1500-1507`).
+
+**UNVERIFIED:** live defence timing awaits the next Priest fight with `fightlog` (`docs/live-checks.md`, Priest defence timing row). Prayer-length tracking is not built. It is stage 2 and needs a captured fight before implementation; the current helper reads only our afflictions and limb damage (`src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1481-1496`).
+
 ## Implementation Notes
 ```
 Fixed 2026-11-08, not yet run in Mudlet: the target's dazzle is tracked as 'dazzled', the game's name, so a tree or a

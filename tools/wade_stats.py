@@ -49,7 +49,7 @@ def load(path):
     db.row_factory = sqlite3.Row
     out = {t: [dict(r) for r in db.execute("select * from " + t)] for t in (
         "wades", "ripples", "offers", "boons", "affixes", "kills", "hits", "tactics", "deaths", "limbs", "affs", "library", "visits")}
-    for t in ("decisions", "skips", "echoes", "offence", "picks", "band_screens"):       # a database from before the decision log / our hits has no such table
+    for t in ("decisions", "skips", "echoes", "offence", "picks", "band_screens", "revel"):  # older databases can lack these tables
         try:
             out[t] = [dict(r) for r in db.execute("select * from " + t)]
         except sqlite3.OperationalError:
@@ -912,6 +912,50 @@ def dodges(data):
     return dict(out)
 
 
+REVEL_BOON = "Revel in Slaughter"
+
+
+def revel_rates(data):
+    """Paired cures per class and wade, over fully counted ripples held. The landed total uses exactly the same ripples.
+
+    A zero counter is data; a missing counter, partial ripple or mixed-version ripple is not. The time match is an estimate of
+    attribution (020 REVEL_WINDOW), so `none` means an unpaired line and can include a missed cure. Affliction shares count
+    distinct ripples with a paired cure, not removes divided by ripples. Immunities' stopped afflictions are not landed.
+    """
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    held = boon_cells(data).get(REVEL_BOON, set())
+    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"]
+           if r["sec"] and not r["partial"] and (r["wade"], r["ripple"]) in held
+           and all(r.get("revel_" + k) is not None for k in ("lines", "cured", "none"))}
+    landed = collections.Counter()
+    for a in data["affs"]:
+        landed[(a["wade"], a["ripple"])] += a["landed"] or 0
+    affs = collections.defaultdict(collections.Counter)
+    for a in data.get("revel") or []:
+        affs[(a["wade"], a["ripple"])][a["aff"]] += a["n"]
+
+    def total(keys):
+        row = {k: sum(rip[cell]["revel_" + k] for cell in keys) for k in ("lines", "cured", "none")}
+        row.update(ripples=len(keys), wades=len({k[0] for k in keys}), landed=sum(landed[k] for k in keys))
+        row["rate"] = row["cured"] / len(keys)
+        row["share"] = row["cured"] / row["landed"] if row["landed"] else None
+        n, seen = collections.Counter(), collections.Counter()
+        for k in keys:
+            n.update(affs[k])
+            seen.update(a for a, count in affs[k].items() if count > 0)
+        row["affs"] = [{"aff": a, "n": count, "ripples": seen[a], "share": seen[a] / len(keys)}
+                       for a, count in sorted(n.items(), key=lambda item: (-item[1], item[0])) if count > 0]
+        return row
+
+    out = {}
+    for c in sorted({cls[k[0]] for k in rip if cls.get(k[0])}):
+        keys = [k for k in rip if cls.get(k[0]) == c]
+        row = total(keys)
+        row["by_wade"] = [dict(total([k for k in keys if k[0] == w]), wade=w) for w in sorted({k[0] for k in keys})]
+        out[c] = row
+    return out
+
+
 def focus_rates(data):
     """Per class: how often we FOCUS (`focus` of the ripple, 020 balances/009) and, in the ripples in which we held a FOCUS_COUNTED
     boon, how many extra cures it gave (`focusx`, highlighting/080). Over the ripples that a client with the counter recorded: an
@@ -1119,4 +1163,5 @@ def analyse(path):
             "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "armour": armour_swap(data), "speed": speed(data),
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
             "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data),
+            "revel": revel_rates(sd),
             "band_trial": band_trial(data)}

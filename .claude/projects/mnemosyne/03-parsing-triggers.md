@@ -273,8 +273,12 @@ round. Current consumers: `mnemFontOfLife` (phial disengage +1 burst), `mnemVita
 (the escape-ladder heal), `mnemShadowTempo` (Bard back-position priority), `mnemConvocation`
 (the brazier summon, `M._brazierPick` through `M.tryBrazier`: the explorer's tick and the basher's
 room-clear point; triggers 111, 112 and 113, where 112 (taxed) and 113 (ready) only set and clear
-stamps). Flags latched with
-consumers still to come: Revel in Slaughter, Morudai, Stormcleaver, Mutated Jaws,
+stamps). Revel in Slaughter now has a telemetry consumer: `020_Wade_Log.lua` pairs its exact
+`Slaughter drives impurity from your body.` line (package trigger `132_Revel_In_Slaughter.lua`) with GMCP affliction removes
+in either order within `REVEL_WINDOW`, then writes `rip.revel`.
+The analysis uses the recorded held boons for its denominator; this reader needs the ripple gate, not the saved boon flag.
+The offer row reads its cure numbers through `insights.json`'s existing `procs` path (`014` and `020`).
+Flags latched with consumers still to come: Morudai, Stormcleaver, Mutated Jaws,
 Wrath and Righteousness, Pyrrhic Victory, Razor Leaf.
 
 Adding a boon consumer is now a table row, not a trigger.

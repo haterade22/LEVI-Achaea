@@ -966,7 +966,19 @@ Earrings take you to a partner in one word. The package reads them and makes an 
 | `levi setup earrings` | the list, with the alias of each |
 | `sd` | your wings |
 
-### 7. Updates and your settings
+### 7. Chat records
+
+Clan, party, city, guild and house chat are recorded to the chatlog folder in your Mudlet profile. Tells start OFF and says are never recorded. The files hold other players' words: keep them on this machine.
+
+`levi chatlog` shows the folder and today's line count in UTC. These records are leads for review; player advice stays advice until a game record supports it.
+
+| Command | What it does |
+|---|---|
+| `levi chatlog` | show the recording settings, folder and line count |
+| `levi chatlog [on\|off]` | start or stop chat recording |
+| `levi chatlog tells [on\|off]` | include or exclude private tells; says stay off |
+
+### 8. Updates and your settings
 
 The package looks for a new version five seconds after it loads, and tells you. An update replaces the code and nothing else: your settings, lists, profiles and the name book lie in your Mudlet profile, outside of the package.
 
@@ -980,7 +992,7 @@ New things come several times a week. The tutorial tells you when a page has new
 2. `levi setup save` - write your settings now, before you close Mudlet by force
 3. `atut remind [days]` - 20 to 30 days between two reminders
 
-### 8. When something is wrong
+### 9. When something is wrong
 
 1. `why`. Most of "it does nothing" is a hold with a reason.
 

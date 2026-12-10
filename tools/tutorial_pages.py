@@ -47,6 +47,7 @@ LEVI = "src_new/scripts/levi_ataxia/levi/"
 ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/"
 DISPATCHERS = {
     "levi setup": LEVI + "ataxia/misc_scripts/020_Setup_Wizard.lua",
+    "levi chatlog": LEVI + "ataxia/misc_scripts/048_Chat_Log.lua",
     "mnem": LEVI + "ataxia/mnemosyne/003_Commands.lua",
     "why": LEVI + "ataxia/misc_scripts/034_Decision_Log.lua",
     "wadelog": LEVI + "ataxia/mnemosyne/020_Wade_Log.lua",

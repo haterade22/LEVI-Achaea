@@ -63,6 +63,8 @@ packageName: ''
     The rip row itself also has `dodge`: the attacks against us that Oracle stopped (R.DODGE_LINES; 0 when none), `focus`: the
     FOCUS cures we made (balances/009 calls R.onFocus) and `focusx`: the extra cures of Sohtanate's Suffering (trigger
     highlighting/080 calls R.onFocusExtra), both 0 when none.
+    `revel` = { lines, cured, none, affs = { name = cures } }: Revel in Slaughter's lines paired with GMCP removes in either order.
+    `none` means no paired remove, not proof that nothing was cured. Absent on ripples begun before this counter.
     No row of a ripple that an older version began, after a reload: its counts would start in the middle.
 
     Telemetry-independent: it needs no tracker token (`mnem token`), unlike 007_History.lua.
@@ -129,19 +131,22 @@ local function rearm(s)
 end
 
 -- Wrap an entry: off = nothing, a fault = said, and the last one that we allow = off for the session.
-local function entry(name, fn)
-  R[name] = function(...)
+local function guarded(name, fn)
+  return function(...)
     local s = st()
-    if s.dead or cfg().on == false then return nil end
-    local ok, r = pcall(fn, s, ...)
-    if ok then return r end
+    if s.dead then return nil, "recorder stopped after faults" end
+    if cfg().on == false then return nil, "recorder off" end
+    local ok, r, reason = pcall(fn, s, ...)
+    if ok then return r, reason end
     local what = name .. ": " .. tostring(r)
     s.faults = (s.faults or 0) + 1
     if s.faults >= R.MAX_FAULTS then s.dead = what end
     say((s.dead and "stopped for this session after a fault in " or "it goes on after a fault in ") .. what)
-    return nil
+    return nil, what
   end
 end
+
+local function entry(name, fn) R[name] = guarded(name, fn) end
 
 -- ---------------------------------------------------------------------------
 -- JSON (own encoder: sorted keys and ASCII only, so a row is stable and always parses)
@@ -288,7 +293,9 @@ local function newRip(s, partial)
     out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
     out = newOut(),
+    revel = { lines = 0, cured = 0, none = 0, affs = {} },
   }
+  s.revelRemoves, s.revelOpen = nil, nil -- a remove or a waiting line belongs only to the ripple in which it arrived
   s.blk, s.lastAtk = nil, nil      -- a block that was open at the screen belongs to no ripple
   s.pick, s.pickAt, s.rounds = nil, nil, nil
   return s.rip
@@ -319,6 +326,7 @@ end
 local function finish(s, done, at)
   local r = s.rip
   s.rip = nil
+  s.revelRemoves, s.revelOpen = nil, nil
   if not r then return end
   for name, since in pairs(s.aff) do affHeld(r, name, since, at or now()) end
   local hit = {}
@@ -341,7 +349,7 @@ local function finish(s, done, at)
     dout = grown(bashStats and bashStats.totalDamage, r.out0),
     cbt = cbt,
     tac = next(r.tac) and r.tac or nil, refused = next(r.refused) and r.refused or nil,
-    limb = next(r.limb) and r.limb or nil, aff = next(r.aff) and r.aff or nil, hid = r.hid, out = out,
+    limb = next(r.limb) and r.limb or nil, aff = next(r.aff) and r.aff or nil, hid = r.hid, out = out, revel = r.revel,
   })
 end
 
@@ -841,6 +849,68 @@ end)
 -- hidden venom gets its name. The table is kept outside the tower too: one that ends there must not run on in the next wade.
 local NO_AFF = { [""] = true, blindness = true, deafness = true, insomnia = true, deathsickness = true } -- defences, and the price of a death
 
+-- Revel's text names no affliction (kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:91,103,842).
+-- ONE owner of ordered removes: this module's existing exact gmcp.Char.Afflictions.Remove handler below. 004 lostAff's
+-- ataxiaTemp.lostAt is only the latest stamp per name: it loses repeats and cannot supply arrival order.
+-- 0.25 s is a pairing allowance, not a game cooldown, and it works in both orders: .claude/AGENTS.md ("Do not depend on the
+-- order of GMCP and text") saw GMCP first in one log but does not guarantee it. A line waits for a later remove (revelOpen).
+-- UNVERIFIED until a live check. Other cures or stack changes
+-- within the window can be misattributed. `none` includes missing/late GMCP; it does not prove a kill with no affliction.
+local REVEL_WINDOW, REVEL_KEEP = 0.25, 32 -- bounded session buffer; this cap is an implementation limit, not a game fact
+
+local function revelRemove(s, raw)
+  if type(raw) ~= "string" or raw == "" then return nil, "remove has no name" end
+  local r = s.rip
+  if s.between or not inTower() or not (r and r.revel) then
+    s.revelRemoves, s.revelOpen = nil, nil
+    return nil, "no counted ripple"
+  end
+  -- The same normalisation as 004 lostAff: the shared stack name, otherwise the lower-case raw name.
+  local name = (ataxia_stackAff and ataxia_stackAff(raw)) or raw:lower()
+  if NO_AFF[name] then return nil, "not an affliction" end
+  local t = now()
+  -- The other order: a line that found no remove waits REVEL_WINDOW for one that comes after it.
+  local open = s.revelOpen
+  while open and open[1] and t - open[1] > REVEL_WINDOW do table.remove(open, 1) end
+  if open and open[1] and t - open[1] >= 0 and t - open[1] <= REVEL_WINDOW then
+    table.remove(open, 1)
+    local v = r.revel
+    v.none, v.cured = v.none - 1, v.cured + 1
+    v.affs[name] = (v.affs[name] or 0) + 1
+    return true
+  end
+  s.revelRemoves = s.revelRemoves or {}
+  local list = s.revelRemoves
+  while list[1] and (t - list[1].t > REVEL_WINDOW or #list >= REVEL_KEEP) do table.remove(list, 1) end
+  list[#list + 1] = { t = t, aff = name }
+end
+
+entry("onRevel", function(s)
+  local r = s.rip
+  if s.between or not inTower() or not (r and r.revel) then
+    s.revelRemoves, s.revelOpen = nil, nil
+    return nil, "no counted ripple"
+  end
+  local v, list, t = r.revel, s.revelRemoves or {}, now()
+  v.lines = v.lines + 1
+  while list[1] and t - list[1].t > REVEL_WINDOW do table.remove(list, 1) end
+  for i, removed in ipairs(list) do
+    local age = t - removed.t
+    if age >= 0 and age <= REVEL_WINDOW then
+      table.remove(list, i) -- exactly one unused remove, oldest first; two kill lines in a packet stay separate
+      v.cured = v.cured + 1
+      v.affs[removed.aff] = (v.affs[removed.aff] or 0) + 1
+      return true
+    end
+  end
+  v.none = v.none + 1
+  s.revelOpen = s.revelOpen or {}
+  local open = s.revelOpen
+  while open[1] and (t - open[1] > REVEL_WINDOW or #open >= REVEL_KEEP) do table.remove(open, 1) end
+  open[#open + 1] = t -- a remove that comes after it can still pair
+  return nil, "no remove within the pairing window yet"
+end)
+
 local function affOn(s, name)
   if NO_AFF[name] or s.aff[name] then return end
   s.aff[name] = now()
@@ -865,6 +935,7 @@ entry("onAffs", function(s, what)
   if what == "Add" then return affOn(s, (affName(g.name))) end
   if what == "Remove" then
     for _, raw in ipairs(g) do
+      revelRemove(s, raw)
       local name, stack = affName(raw)
       affOff(s, name)
       s.restack[name] = stack and now() or nil
@@ -1265,6 +1336,7 @@ R.command = command
 do
   local s = st()
   rearm(s)
+  s.revelRemoves, s.revelOpen = nil, nil -- do not pair across a reload; an old ripple without `revel` stays uncounted
   if s.rip and not s.rip.aff then s.rip.aff, s.rip.hid = {}, 0 end   -- a ripple that an older version began
   s.blk, s.lastAtk = nil, nil                                         -- (its `out` stays nil: its counts would start in the middle)
   for _, id in ipairs(s.handlers or {}) do if killAnonymousEventHandler then pcall(killAnonymousEventHandler, id) end end

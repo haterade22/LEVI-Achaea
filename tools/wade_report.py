@@ -290,6 +290,20 @@ def focus_line(boon, c):
     return head + "; it cured %d more in %d FOCUS while held" % (b["extra"], b["focus"])
 
 
+def revel_lines(row):
+    """Short facts shared by the report and the existing insights.procs -> R.procLine offer-screen path."""
+    n = row["ripples"]
+    out = ["Revel in Slaughter: %.2f cures per ripple held (%d)" % (row["rate"], n)]
+    if row["landed"]:
+        out.append("cured %d of %d afflictions landed (%s) in %d ripples" % (row["cured"], row["landed"], pct(row["share"]), n))
+    else:
+        out.append("cured %d; no afflictions landed in %d ripples" % (row["cured"], n))
+    out.append("Revel lines with no paired cure: %d of %d" % (row["none"], row["lines"]))
+    for a in row["affs"][:5]:
+        out.append("%s: %s of ripples (%d); %d cures" % (a["aff"], pct(a["share"]), n, a["n"]))
+    return out
+
+
 def hits_export(a):
     """OUR HITS for the boon screen (014 through 020 R.offence, R.ability, R.procLine). `off` has every row, also below the
     minimum: the screen says "N of 10 ripples recorded with our hits" from the n of the first row."""
@@ -307,6 +321,8 @@ def hits_export(a):
     for c, v in foc.items():                              # a FOCUS boon rides the same path (R.procLine)
         for b in v["boons"]:
             procs.setdefault(c, {})[b] = plain(focus_line(b, v))
+    for c, v in (a.get("revel") or {}).items():
+        procs.setdefault(c, {})[wade_stats.REVEL_BOON] = "\n".join(plain(line) for line in revel_lines(v))
     # `off` is always there, also empty: the screen tells "no ripple recorded" (and why: CONFIG SEEBALANCES) from "an analysis
     # older than our hits" (no key: the screen is as before).
     out = {"off": off}
@@ -539,6 +555,21 @@ def decision_section(a):
                 d["rows"], d["wades"], d["echo_rows"], d["echo_wades"], held, cost, key, silent, echoes))
 
 
+def revel_section(a):
+    rows = a.get("revel") or {}
+    if not rows:
+        return '<section><h2>Revel in Slaughter</h2><p>Revel in Slaughter: no data yet</p></section>'
+    blocks = []
+    for c, row in sorted(rows.items()):
+        blocks.append("<h3>%s</h3>%s" % (esc(c), "".join("<p>%s</p>" % esc(line) for line in revel_lines(row))))
+        blocks.append(table(["wade", "ripples held", "paired cures", "cures/ripple", "afflictions landed", "Revel lines with no paired cure", "lines"],
+                            [(r["wade"], r["ripples"], r["cured"], "%.2f" % r["rate"], r["landed"], r["none"], r["lines"])
+                             for r in row["by_wade"]]))
+    return ('<section><h2>Revel in Slaughter</h2><p class="sub">Current season. Only complete counted ripples while held. '
+            'Cures are GMCP removes paired by time, not proven causes. Revel lines with no paired cure are unpaired boon lines. '
+            'UNVERIFIED: the pairing window and GMCP order need a live check.</p>%s</section>' % "".join(blocks))
+
+
 def hits_section(a):
     """"Our hits": attacks, crits, tiers, our skills and the boons that fire, from the wade log's `out` (020) and the decision log."""
     off, ab, pr = a.get("offence") or {}, a.get("abilities") or {}, a.get("procs") or {}
@@ -693,6 +724,7 @@ def page(a, adv, review, made, explained=None):
     out.append("<section><h2>Afflictions: which immunity is worth a pick</h2>%s</section>" % aff_table(a["affs"]))
     out.append(decision_section(a))
     out.append(hits_section(a))
+    out.append(revel_section(a))
     out.append(armour_section(a))
     f = a["fights"]
     cls = {w["id"]: w["class"] for w in wades}

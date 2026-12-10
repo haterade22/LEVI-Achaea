@@ -1475,12 +1475,45 @@ local function priestLegs()
   end
 end
 
+-- Defence timing, not proof of the attacker's prayer length. PLAYER advice:
+-- clan chat 2026-12-10 (outside git; .claude/classes/priest.md). HERESY needs both
+-- guilt and spiritburn (kb/raw/abadmin/zeal_rebuke_2777.txt:18-20).
+function Algedonic.priestCanUseInquisition()
+  if not selfLimbDamage or (selfLimbDamage.config and selfLimbDamage.config.enabled == false) then
+    return true, "limb tracking off"
+  end
+  local a = ataxia and ataxia.afflictions or {}
+  if a.inquisition then return true, "inquisition" end
+  if a.prone then return true, "prone" end
+  for _, side in ipairs({ "left", "right" }) do
+    for _, level in ipairs({ "damaged", "broken", "mangled" }) do
+      if a[level .. side .. "leg"] then return true, side .. " leg " .. level end
+    end
+  end
+  -- kb/raw/abadmin/zeal_fragility_2761.txt:11-12: FRAGILITY boosts the next mace hit's limb damage by about 30%.
+  for _, leg in ipairs({ "left leg", "right leg" }) do
+    local d = selfLimbDamage[leg]
+    local last = d and d.lastHit or 0
+    if last > 0 and (d.damage or 0) + last * 1.3 >= 100 then return true, leg .. " prepped" end
+  end
+  return false, "no leg prepped, not prone, no inquisition"
+end
+
 function Algedonic.AntiPriest()
+    ataxiaTemp = ataxiaTemp or {}
     Algedonic.priestMana()
     priestLegs()
-    -- Anti-Priest Defense: Counter guilt/spiritburn/tenderskin kill setup
-    -- Kill condition: 2+ of these afflictions = approaching Inquisition
-    -- Strategy: Shield defensively and prioritize curing lobelia afflictions
+    local canInquisition, reason = Algedonic.priestCanUseInquisition()
+    if ataxiaTemp.priestInquisitionGate ~= canInquisition then
+        if ataxiaTemp.priestInquisitionGate == true and not canInquisition then
+            ataxia_prioRelease("guilt")
+            ataxia_prioRelease("spiritburn")
+        end
+        ataxiaTemp.priestInquisitionGate = canInquisition
+        Algedonic.Echo("PRIEST: " .. reason .. (canInquisition
+            and " - guilt and spiritburn cured first" or " - guilt and spiritburn wait"))
+    end
+    -- Keep the existing shield rule; guilt and spiritburn priority waits for leg danger.
 
     -- Track the three dangerous afflictions
     local hasGuilt = ataxia.afflictions.guilt
@@ -1506,21 +1539,37 @@ function Algedonic.AntiPriest()
 
     end
 
-    -- Prioritize curing, shielded or not. Guilt (blocks focus) > spiritburn (spirit damage) > tenderskin (damage amp).
+    -- Prioritize curing, shielded or not. With the gate open: guilt > spiritburn > tenderskin.
     -- With two lock afflictions up the prompt heartbeat owns the slot.
     if Algedonic.lockGrows() then return end
     -- HELLSIGHT is the gate to slickness: ANGEL PANIC gives slickness while we have it (change post 2026-10-23, #53), and RECITE
     -- REVELATIONS gives it (record 2778). Valerian cures it, so behind asthma it stays: the kelp goes first.
     if ataxia.afflictions.hellsight and ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
         Algedonic.prioWhile("asthma", true, true)
-    elseif hasGuilt then
+    elseif canInquisition and hasGuilt then
         ataxia_prioAff("guilt")
-    elseif hasSpiritburn then
+    elseif canInquisition and hasSpiritburn then
         ataxia_prioAff("spiritburn")
     elseif hasTenderskin then
         ataxia_prioAff("tenderskin")
     end
 end
+
+
+local function priestLimbDamaged()
+  if not ataxia_facingClass or ataxia_facingClass() ~= "Priest" then
+    return false, "not facing Priest"
+  end
+  local a = ataxia and ataxia.afflictions or {}
+  if not (a.guilt or a.spiritburn) then return false, "no guilt or spiritburn" end
+  -- Use the GMCP entry point so loyalFirst and skullGuard keep the same slot checks.
+  Algedonic.Prioritize()
+  return true
+end
+
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.priestLimbHandler then killAnonymousEventHandler(ataxiaTemp.priestLimbHandler) end
+ataxiaTemp.priestLimbHandler = registerAnonymousEventHandler("self limb damaged", priestLimbDamaged)
 
 
 -- ENLIGHTEN (record 980) needs six of these 14, and five with whispering madness; then UNRAVEL kills. So whispering

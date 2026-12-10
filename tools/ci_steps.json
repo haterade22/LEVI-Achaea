@@ -36,6 +36,7 @@
     {"id": "wades-test", "what": "the wade database, its statistics, the report, the timer's decision, and the gates between a death and a fix", "argv": ["tools/test_wade_analysis.py"]},
     {"id": "denizens-test", "what": "the denizen death records: log parser, attack blocks, the database and the report", "argv": ["tools/test_denizen_deaths.py"]},
     {"id": "boonfacts-test", "what": "tools/boon_facts.py: where the code names a boon (code and trigger lines, not comments, tests or the seed), and its --changed view", "argv": ["tools/test_boon_facts.py"]},
+    {"id": "chatlessons-test", "what": "tools/chat_import.py and tools/chat_lessons.py: import without duplicates, candidate lines, and the PROVEN, PLAYER and BROKEN proof check", "argv": ["tools/test_chat_lessons.py"]},
     {"id": "processes-test", "what": "tools/check_processes.py: each judge of the process register gives the status a person expects", "argv": ["tools/test_check_processes.py"]},
     {"id": "synergy", "what": "the boon-by-class table in 014_Boon_Advisor.lua and 11-class-synergy.md match class-synergy.json, and each row names a real boon", "argv": ["tools/boon_synergy.py", "--check"], "quick": true},
     {"id": "synergy-test", "what": "tools/boon_synergy.py: row checks, only verified rows reach the score", "argv": ["tools/test_boon_synergy.py"]},

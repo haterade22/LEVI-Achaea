@@ -144,6 +144,21 @@ ataxiaTutorial.addChapter({
       },
     },
     {
+      id = "tools.chatlog",
+      title = "Chat records",
+      text = {
+        "Clan, party, city, guild and house chat are recorded to the chatlog folder in your Mudlet profile. "
+          .. "Tells start OFF and says are never recorded. The files hold other players' words: keep them on this machine.",
+        "{levi chatlog} shows the folder and today's line count in UTC. These records are leads for review; "
+          .. "player advice stays advice until a game record supports it.",
+      },
+      cmds = {
+        { "levi chatlog", "show the recording settings, folder and line count" },
+        { "levi chatlog <on|off>", "start or stop chat recording" },
+        { "levi chatlog tells <on|off>", "include or exclude private tells; says stay off" },
+      },
+    },
+    {
       id = "tools.update",
       title = "Updates and your settings",
       text = {

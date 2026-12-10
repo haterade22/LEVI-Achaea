@@ -2,11 +2,22 @@
 
 ---
 
+## 2026-12-10 - v4.7.650: Priest cure timing, chat lessons, Revel in Slaughter cure count
+
+**What.**
+- **Priest.** `Algedonic.AntiPriest` cures guilt and spiritburn first only when the Priest can use inquisition: a leg prepped (the next hit breaks it, with a 30% FRAGILITY margin), damaged, broken or mangled, prone, or under inquisition. Otherwise they wait. Limb tracking off keeps the old order. A leg hit re-checks the gate (`self limb damaged`), a closed gate gives our prioaff slot back, and one echo shows each change (`PRIEST: left leg prepped - guilt and spiritburn cured first`).
+- **Chat lessons, stage 1.** `levi chatlog` records clan, party, city, guild and house chat to `<profile>/chatlog/YYYY-MM-DD.log` (tells off by default, says never). `tools/chat_import.py` builds a local database in `.chat/` beside the worktrees, outside git; `tools/chat_lessons.py candidates` picks the lines that name an affliction, ability or class, and `check` passes a proposed lesson only when its proof quotes a `kb/raw/` record word for word.
+- **Revel in Slaughter.** Trigger 132 reads "Slaughter drives impurity from your body." and pairs it with one GMCP affliction remove within 0.25 s, in either order. Each ripple records the lines, the cures, the lines with no paired cure and the cured afflictions. `wade_db.py` stores them (`migrate` for an old database); the wade report and the offer screen show cures per ripple held and cures against afflictions landed.
+
+**Why.** The maintainer's clan chat (2026-12-10): a Priest cannot inquisition without both guilt and spiritburn (REBUKE HERESY, record 2777), so cannot prone on the leg break; cure them first only once prepped. The maintainer asked for a script that exports our chat and a review that keeps only the lessons a record proves. Revel in Slaughter's line names no affliction, so the boon could not be weighed by how often it cured.
+
+**How.** Codex wrote the three changes, Gemini reviewed each; every HIGH and MEDIUM finding was checked at its line and fixed with a test (Priest: no re-check on a leg hit, FRAGILITY, released slot; chat: CI parity, chat data in git; Revel: an unnumbered row stopped the database build, a remove at the boon screen made a ripple). The chat paste is kept outside git (`.chat/raw/`), and the Priest page cites it without names. Not seen live: `docs/live-checks.md` rows 84 to 86.
+
 ## 2026-12-10 - v4.7.649: remweap empowers our armour and reads the end of an empowerment
 
 **What.** `remweap` discovers the worn armour ID with `ii armour`, probes it, and sketches GEBO/GEBU then EMPOWERs and verifies bare armour. Already empowered armour skips that work. The list and end reports include armour. No worn armour, multiple worn rows or an incomplete listing skips it with a reason. The shield keeps GEBU then GEBO. The plan repeats the game's restriction that empowered armour is usable only by its empowerer (`kb/raw/abadmin/runelore_runicarmour_1165.txt:9`).
 
-**Why.** The maintainer's live screen completed flail408566 with "As the flames fade, you slowly rise to your feet", but the job missed it. His follow-up probe confirmed its empowerment. Flail343168 had runes but no empowerment. INFERRED: verifying on the old concentration phrase may have interrupted that channel. The supplied screen and probes are recorded as CONFIRMED live 2026-12-10 in `.claude/classes/runewarden.md` (`kb/classes/runewarden.md` is generated from the wiki and is not edited by hand).
+**Why.** The maintainer's live screen completed flail408566 with "As the flames fade, you slowly rise to your feet", but the job missed it. The maintainer's follow-up probe confirmed its empowerment. Flail343168 had runes but no empowerment. INFERRED: verifying on the old concentration phrase may have interrupted that channel. The supplied screen and probes are recorded as CONFIRMED live 2026-12-10 in `.claude/classes/runewarden.md` (`kb/classes/runewarden.md` is generated from the wiki and is not edited by hand).
 
 **How.** The early flames phrase ends EMPOWER; the concentration phrase only records a note. No job command is sent during the channel before its end line or timeout. An EMPOWER timeout verifies and continues, adding `no end line seen` when the probe confirms empowerment. The months trigger accepts an item word before the number. Armour's probe ends on the prompt after its captured reset line, without relying on weapon WP output. Runtime state lives on `ataxiaTemp.runeblade`, readiness uses `getEpoch()`, and all job output goes through `R.echo` and `leviEcho`.
 

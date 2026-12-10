@@ -2027,5 +2027,123 @@ class CritAndProcs(unittest.TestCase):
         self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.PROC_COUNTED))
 
 
+class Revel(unittest.TestCase):
+    BOON = "Revel in Slaughter"
+
+    def journal(self):
+        def counted(lines=0, cured=0, none=0, **affs):
+            return {"lines": lines, "cured": cured, "none": none, "affs": affs}
+        # Ripple 1 predates the claim. Ripple 4 is old, 5 partial, and 6 has mixed coverage.
+        return [{"t": TA, "e": "start"}, status(TA + 1, 1),
+                rip(TA + 100, 1, revel=counted(8, 8, lethargy=8), aff={"lethargy": [100, 0, 2]}),
+                {"t": TA + 101, "e": "claim", "n": 2, "at": 1, "b": self.BOON, "ok": True},
+                status(TA + 102, 2), rip(TA + 150, 2, sec=48, revel=counted(2, 2, lethargy=2), aff={"lethargy": [6, 4, 2]}),
+                rip(TA + 200, 2, sec=50, revel=counted(2, 1, 1, asthma=1), aff={"asthma": [6, 0, 2]}),
+                status(TA + 201, 3), rip(TA + 300, 3, revel=counted()),
+                status(TA + 301, 4), rip(TA + 400, 4, aff={"asthma": [90, 0, 2]}),
+                status(TA + 401, 5), rip(TA + 500, 5, partial=True, revel=counted(1, 1, asthma=1)),
+                status(TA + 501, 6), rip(TA + 550, 6, sec=49, aff={"asthma": [80, 0, 2]}),
+                rip(TA + 600, 6, sec=50, revel=counted(1, 1, asthma=1)),
+                {"t": TA + 601, "e": "end", "n": 6}]
+
+    def build(self, folder):
+        # Read real JSONL before joining and writing, including an old row with no revel key.
+        path = os.path.join(folder, "revel.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            for row in self.journal():
+                f.write(json.dumps(row) + "\n")
+        rows, bad = db.read_journal(folder)
+        self.assertEqual(bad, 0)
+        return make_db(folder, rows)
+
+    def test_import_new_old_and_mixed_ripple_records(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.build(folder)
+            with contextlib.closing(sqlite3.connect(path)) as con, con:
+                self.assertEqual(con.execute("select ripple, revel_lines, revel_cured, revel_none from ripples order by ripple").fetchall(),
+                                 [(1, 8, 8, 0), (2, 4, 3, 1), (3, 0, 0, 0), (4, None, None, None), (5, 1, 1, 0), (6, None, None, None)])
+                self.assertEqual(con.execute("select aff, n from revel where ripple=2 order by aff").fetchall(), [("asthma", 1), ("lethargy", 2)])
+                self.assertEqual(con.execute("select count(*) from revel where ripple in (4, 6)").fetchone()[0], 0)
+
+    def test_migration_preserves_an_old_database_and_is_repeatable(self):
+        with contextlib.closing(sqlite3.connect(":memory:")) as con, con:
+            con.execute("create table ripples(wade int, ripple int, sec real, primary key(wade, ripple))")
+            con.execute("insert into ripples values(7, 4, 100)")
+            db.migrate_revel(con)
+            db.migrate_revel(con)
+            self.assertEqual(con.execute("select wade, ripple, sec, revel_lines, revel_cured, revel_none from ripples").fetchall(),
+                             [(7, 4, 100, None, None, None)])
+            self.assertEqual(con.execute("select * from revel").fetchall(), [])
+
+    def test_unnumbered_revel_row_after_a_boon_screen_does_not_abort_build(self):
+        unnumbered = rip(TA + 103, None, revel={"lines": 1, "cured": 1, "none": 0, "affs": {"asthma": 1}})
+        del unnumbered["n"]
+        rows = [{"t": TA, "e": "start"}, status(TA + 1, 4), rip(TA + 100, 4),
+                status(TA + 101, 5, go=False), unnumbered]
+        with tempfile.TemporaryDirectory() as folder:
+            path = make_db(folder, rows)
+            with contextlib.closing(sqlite3.connect(path)) as con:
+                self.assertEqual(con.execute("select last_ripple from wades").fetchall(), [(4,)])
+                self.assertEqual(con.execute("select ripple from ripples").fetchall(), [(4,)])
+                self.assertEqual(con.execute("select * from revel").fetchall(), [])
+
+    def test_migrate_cli_out_preserves_old_rows_and_is_repeatable(self):
+        with tempfile.TemporaryDirectory(prefix="revel migrate ") as folder:
+            path = os.path.join(folder, "wades.db")
+            with contextlib.closing(sqlite3.connect(path)) as con, con:
+                con.execute("create table ripples(wade int, ripple int, sec real, primary key(wade, ripple))")
+                con.execute("insert into ripples values(7, 4, 100)")
+            for _ in range(2):
+                done = subprocess.run([sys.executable, "-B", db.__file__, "migrate", "--out", folder],
+                                      capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertIn("Revel schema ready; old counters remain unknown.", done.stdout)
+            with contextlib.closing(sqlite3.connect(path)) as con:
+                self.assertEqual(con.execute("select wade, ripple, sec, revel_lines, revel_cured, revel_none from ripples").fetchall(),
+                                 [(7, 4, 100, None, None, None)])
+                self.assertEqual(con.execute("select * from revel").fetchall(), [])
+
+    def test_report_and_insights_use_the_same_held_ripples_for_cures_and_landed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a = stats.analyse(self.build(folder))
+        r = a["revel"]["Magi"]
+        self.assertEqual((r["ripples"], r["wades"], r["cured"], r["landed"], r["none"], r["lines"]), (2, 1, 3, 12, 1, 4))
+        self.assertEqual((r["rate"], r["share"]), (1.5, 0.25))
+        self.assertEqual([(x["aff"], x["n"], x["ripples"], x["share"]) for x in r["affs"]],
+                         [("lethargy", 2, 1, 0.5), ("asthma", 1, 1, 0.5)])
+        self.assertEqual(r["by_wade"][0]["cured"], 3)
+        summary = "cured 3 of 12 afflictions landed (25%) in 2 ripples"
+        screen = report.insights(a, [], [], TA)["procs"]["Magi"][self.BOON]
+        for text in ("1.50 cures per ripple held (2)", summary, "lethargy: 50% of ripples (2); 2 cures", "Revel lines with no paired cure: 1 of 4"):
+            self.assertIn(text, screen)
+            self.assertIn(text, report.page(a, [], "", TA))
+        self.assertNotIn("kills with no paired cure", screen.lower())
+        self.assertNotIn("kills with no paired cure", report.page(a, [], "", TA).lower())
+
+    def test_zero_landed_has_no_invented_percentage_and_old_database_reads_without_migration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.build(folder)
+            with contextlib.closing(sqlite3.connect(path)) as con, con:
+                con.execute("delete from affs")
+            a = stats.analyse(path)
+            self.assertIsNone(a["revel"]["Magi"]["share"])
+            self.assertIn("cured 3; no afflictions landed in 2 ripples", report.hits_export(a)["procs"]["Magi"][self.BOON])
+            with contextlib.closing(sqlite3.connect(path)) as con, con:
+                con.execute("drop table revel")
+                for col in ("revel_lines", "revel_cured", "revel_none"):
+                    con.execute("alter table ripples drop column " + col)
+            a = stats.analyse(path)
+            self.assertEqual(a["revel"], {})
+            self.assertIn("Revel in Slaughter: no data yet", report.page(a, [], "", TA))
+
+    def test_revel_statistics_are_for_the_current_season(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.build(folder)
+            with contextlib.closing(sqlite3.connect(path)) as con, con:
+                con.execute("insert into wades(id, class, first_ripple, last_ripple, end_reason, season) values(2, 'Magi', 1, 1, 'open', 3)")
+            a = stats.analyse(path)
+        self.assertEqual(a["revel"], {})
+
+
 if __name__ == "__main__":
     unittest.main()

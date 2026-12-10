@@ -219,6 +219,52 @@ The list of rows and fields is in the header of `020`. The points that are not v
   Session state is `ataxiaTemp.wadeLog`; saved is only `ataxia.settings.wadelog = { on, seen, news }`.
 - **A partial ripple** (a reimport in the middle) keeps its hits and kills, and is in no rate. One with no fight at all is a boon screen: only "beaten" counts.
 
+## Revel in Slaughter
+
+The captured line is `Slaughter drives impurity from your body.` (`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:91,103,842`).
+It names no affliction. The adjacent text at `:86-106` and `:836-848` gives no named cure to pair with it.
+`020_Wade_Log.lua` registers an exact whole-line trigger at load. Its existing exact `gmcp.Char.Afflictions.Remove` handler
+is the sole owner of the ordered remove buffer, `ataxiaTemp.wadeLog.revelRemoves`. The trigger and event IDs are on the same
+session state and are killed before replacement on reload. `004_Aff_gains_losses.lua:490-492` has only the latest stamp per
+name, so it cannot preserve repeated removes or their order. Names use its `ataxia_stackAff(raw) or raw:lower()` rule.
+
+Each new ripple has `revel = {lines = 0, cured = 0, none = 0, affs = {}}`. The `rip` JSONL row writes that field beside `aff`
+and `out`. Each exact line adds to `lines`. It consumes the oldest unused remove in the preceding `REVEL_WINDOW` (0.25 s,
+`020`, next to `revelRemove`), adding to `cured` and `affs[name]`. With no match it adds to `none` and waits in
+`revelOpen`: a remove within the next 0.25 s pairs with it and moves the count from `none` to `cured`. So both orders pair. Separate lines stay separate
+even in one packet. The buffer holds at most `REVEL_KEEP` (32) entries, an implementation limit. The recorder uses the normal
+ripple gate, so nothing counts outside a run or between the boon screen and `GO!`. Pending pairs clear at ripple boundaries
+and reload. An active ripple begun before this counter stays without `revel`.
+
+**UNVERIFIED:** the window is a pairing allowance, not a game cooldown. `.claude/AGENTS.md` ("Do not depend on the order of
+GMCP and text") saw GMCP first in one log and warns against depending on the order, so the code pairs both orders. A normal cure or a stack change in the window can be attributed to Revel. A late or missing remove
+can leave a real cure unpaired. Whether the line comes when no affliction is present is also UNVERIFIED. `none` therefore
+means **no paired cure**, not proof that no cure happened. Cures of afflictions already present at `GO!` need not have a landed
+event in that ripple (`aff`, above), so the cure/landed ratio is a comparison of totals, not proof of which gains were cured.
+
+`tools/wade_db.py` stores `ripples.revel_lines`, `revel_cured`, `revel_none` and `revel(wade, ripple, aff, n)`. Pieces of one
+ripple add up. A ripple with any piece lacking the field stays unknown (nullable counters, no `revel` rows), so its full
+landed total is not compared with a partial cure count. Old JSONL still imports. The normal rebuild writes the new schema;
+`python -B tools/wade_db.py migrate --out <database-folder>` adds it to an existing DB without replacing rows. It can run again.
+The report can also read an old DB without migrating it.
+
+`wade_stats.revel_rates` uses the current season's complete, counted ripples in which the boon was held. Zero-count ripples
+are included; missing and partial records are excluded. The same ripples supply cures and afflictions landed, excluding
+immunity stops. `wade_report.revel_lines` shows cures per ripple held, cured versus landed, and kills with no paired cure.
+It lists the most-cured afflictions with the share of those ripples containing a cure and the number of cures. The report
+also gives totals per wade over the counted ripples. `insights.json` uses the existing `procs[class]["Revel in Slaughter"]`
+text path, read by `020`'s `procLine` and `014`'s `offenceRows`. The offer row says `Revel in Slaughter: no data yet` when that
+class has no number, even without an insights file or recorded attacks. These counts do not change the boon score.
+
+Tests: `src_new/tests/test_wade_log.lua`, "Revel in Slaughter cure records" and its offer-screen case;
+`C:/Python314/python.exe -B tools/run_lua_tests.py src_new/tests/test_wade_log.lua`.
+Python: `C:/Python314/python.exe -B tools/test_wade_analysis.py Revel` (import, migration, report, old DB, season).
+The live check is in `docs/live-checks.md`, "Revel in Slaughter", filed for vNEXT.
+
+A better way to validate the window is the existing Fight Log: it writes text (`misc_scripts/026_Fight_Log.lua:140-143`)
+and GMCP removes (`:215-221`) together. Cost: log space and a live capture to inspect. Undo: `fightlog off` (`:326-335`).
+This needs no extra recorder or schema. The requested vNEXT live check tracks that capture.
+
 ## The old wades (before 2026-12-03)
 
 The run history has each boon offered and claimed since July 2026. It is in two kinds of file.

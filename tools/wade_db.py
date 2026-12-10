@@ -26,6 +26,7 @@ THE SEASON of a wade is the season of its run (archive block, else runSeasons, e
 
     python tools/wade_db.py                    # copy the sources, rebuild, print the counts
     python tools/wade_db.py sql "select ..."   # ask the database
+    python tools/wade_db.py migrate            # add Revel fields to an old DB without rebuilding its rows
     python tools/wade_db.py --profile DIR --out DIR [--offline]
 
 ONE CLIMB CAN BE SEVERAL PIECES. A pause, a restart of the client and a missed start line each begin a
@@ -71,7 +72,8 @@ create table wades(id integer primary key, source text, class text, class_src te
 -- (a client before the trial, or no screen judged); band_how: trial (the wade's drawn arm) or setting (ataxia.settings.mnemBandRank).
 create table ripples(wade int, ripple int, started real, sec real, done int, partial int, waves int, spawn text,
   boss text, kills int, din int, dout int, combat real, minhp int, deaths int, lives int, dlevel int, dspeed int,
-  auto int, hidden int, dodge int, focus int, focusx int, primary key(wade, ripple));   -- hidden: venoms with no name; null = afflictions were not counted yet
+  auto int, hidden int, dodge int, focus int, focusx int, revel_lines int, revel_cured int, revel_none int,
+  primary key(wade, ripple));   -- hidden: venoms with no name; null = afflictions were not counted yet
 -- dodge: attacks against us that Oracle stopped (020 `dodge`); null = the client of that ripple did not count them
 -- focus, focusx: our FOCUS cures, and the extra cures of Sohtanate's Suffering (020 `focus`, `focusx`); null = not counted then
 -- offers.ripple: the ripple that was beaten before the screen (1 also for the screen at the start of a wade).
@@ -91,6 +93,9 @@ create table deaths(wade int, ripple int, t real, killer text, boss text, lives 
 create table limbs(wade int, ripple int, what text, limb text, n int);
 -- landed: we got it (sec: how long we had it). stopped: an immunity stopped it.
 create table affs(wade int, ripple int, aff text, landed int, stopped int, sec real);
+-- Revel in Slaughter: paired removes per affliction. ripples.revel_* are null for old or mixed-coverage ripples.
+-- revel_none means no paired remove, not proof that no affliction was cured.
+create table revel(wade int, ripple int, aff text, n int, primary key(wade, ripple, aff));
 create table library(boon text primary key, rarity text, category text, description text, changed_season int, new_season int);
 create table visits(t real, class text, str int, dex int, con int, int_ int, kills int, sec real, xp real, gold int);
 create table meta(key text primary key, value text);
@@ -121,6 +126,15 @@ DAY = 86400.0
 TAIL = 30                    # seconds after a wade's last journal row that still belong to it (the death's last rows)
 SENT_CUT = 200               # characters of a decision's `sent` kept in the database
 TIERS = (2, 4, 8, 16, 32, 64)
+
+
+def migrate_revel(db):
+    """Add nullable counters and the affliction table in place. Old records stay unknown; safe to call again."""
+    columns = {r[1] for r in db.execute("pragma table_info(ripples)")}
+    for name in ("revel_lines", "revel_cured", "revel_none"):
+        if name not in columns:
+            db.execute("alter table ripples add column " + name + " int")
+    db.execute("create table if not exists revel(wade int, ripple int, aff text, n int, primary key(wade, ripple, aff))")
 
 
 # --------------------------------------------------------------------------- the client's table.save file
@@ -316,7 +330,7 @@ def new_wade(source):
             "first": None, "last": None, "seen": 0, "beat_t": 0, "reason": None, "threads": None, "pieces": 1, "who": {}, "who0": {},
             "stat": {}, "coin": None, "version": None, "runs": [], "ripples": {}, "offers": [], "boons": [],
             "affixes": set(), "kills": collections.Counter(), "hits": {}, "tactics": collections.Counter(), "limbs": collections.Counter(),
-            "affs": {}, "out": {}, "picks": {},
+            "affs": {}, "out": {}, "picks": {}, "revel": collections.Counter(),
             "deaths": [], "held": None, "screen": 0, "closed": False, "season": DEFAULT_SEASON,
             "band": None, "band_how": None, "bands": {}, "claimed": 0}
 
@@ -489,6 +503,16 @@ def apply_row(w, r):
                 rip[k] = rip.get(k, 0) + r[k]
         for aff, three in (r.get("aff") or {}).items():
             w["affs"][(n, aff)] = [x + y for x, y in zip(w["affs"].get((n, aff), (0, 0, 0)), three)]
+        revel = r.get("revel")
+        if isinstance(revel, dict):
+            for key in ("lines", "cured", "none"):
+                col = "revel_" + key
+                rip[col] = rip.get(col, 0) + revel.get(key, 0)
+            for aff, count in (revel.get("affs") or {}).items():
+                w["revel"][(n, aff)] += count
+        else:
+            # A resumed ripple can span versions. Its full landed-affliction total must not be compared with part of its cures.
+            rip["revel_missing"] = True
         if isinstance(r.get("out"), dict):
             add_out(w, n, r["out"])
         rip["partial"] = int(bool(r.get("partial") or rip.get("partial")))
@@ -754,10 +778,11 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
             ",".join(str(int(x)) for x in w["runs"]), last_end(w), w.get("season", DEFAULT_SEASON), w.get("band"), w.get("band_how")))
         db.executemany("insert into band_screens values(?,?,?,?,?,?,?)", [(i,) + x for _, x in sorted(w.get("bands", {}).items())])
         for n, r in sorted(w["ripples"].items()):
-            db.execute("insert into ripples values(%s)" % ",".join("?" * 23), (
+            db.execute("insert into ripples values(%s)" % ",".join("?" * 26), (
                 i, n, r.get("started"), r.get("sec"), r.get("done", 0), r.get("partial"), r.get("waves"), r.get("spawn"),
                 r.get("boss"), r.get("kills"), r.get("din"), r.get("dout"), r.get("combat"), r.get("minhp"),
-                r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto"), r.get("hidden"), r.get("dodge"), r.get("focus"), r.get("focusx")))
+                r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto"), r.get("hidden"), r.get("dodge"), r.get("focus"), r.get("focusx"))
+                + tuple(None if r.get("revel_missing") else r.get("revel_" + k) for k in ("lines", "cured", "none")))
         db.executemany("insert into offers values(?,?,?,?,?)", [(i,) + o for o in w["offers"]])
         db.executemany("insert into boons values(?,?,?,?)", [(i,) + x for x in w["boons"]])
         db.executemany("insert into affixes values(?,?,?)", [(i,) + x for x in sorted(w["affixes"])])
@@ -771,6 +796,8 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
                 json.dumps({k: d.get(k) for k in ("hits", "hp", "tac", "shield", "nk", "log", "defs", "mp")})))
         db.executemany("insert into limbs values(?,?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["limbs"].items())])
         db.executemany("insert into affs values(?,?,?,?,?,?)", [(i,) + k + tuple(v) for k, v in sorted(w["affs"].items())])
+        db.executemany("insert into revel values(?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w.get("revel", {}).items())
+                                                            if k[0] in w["ripples"] and not w["ripples"][k[0]].get("revel_missing")])
         for n, o in sorted(w.get("out", {}).items()):
             db.execute("insert into offence values(%s)" % ",".join("?" * 23), (
                 i, n, o["atk"], o["eq"], o["bal"], o["cdmg"] + o["pdmg"], o["crit"], o["cdmg"], o["pdmg"])
@@ -827,12 +854,21 @@ def build(profile, out=OUT, offline=False):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", nargs="?", choices=["build", "sql"], default="build")
+    ap.add_argument("command", nargs="?", choices=["build", "sql", "migrate"], default="build")
     ap.add_argument("query", nargs="?")
     ap.add_argument("--profile")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--offline", action="store_true", help="do not fetch the tracker's boon list")
     a = ap.parse_args(argv)
+    if a.command == "migrate":
+        db = sqlite3.connect("file:%s?mode=rw" % os.path.join(a.out, "wades.db").replace("\\", "/"), uri=True)
+        try:
+            with db:
+                migrate_revel(db)
+        finally:
+            db.close()
+        print("Revel schema ready; old counters remain unknown.")
+        return 0
     if a.command == "sql":
         db = sqlite3.connect("file:%s?mode=ro" % os.path.join(a.out, "wades.db").replace("\\", "/"), uri=True)
         cur = db.execute(a.query or "select name from sqlite_master where type='table'")

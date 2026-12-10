@@ -31,6 +31,7 @@ getEpoch = function() return clock end
 tempTimer = function(d, fn) timers[#timers + 1] = { at = clock + d, fn = fn }; return #timers end
 killTimer = function(id) if timers[id] then timers[id].fn = nil end end
 tempRegexTrigger = function(pat, fn) temps[#temps + 1] = { pat = pat, fn = fn }; return #temps end
+tempExactMatchTrigger = function(pat, fn) temps[#temps + 1] = { exact = pat, fn = fn }; return #temps end
 killTrigger = function(id) if temps[id] then temps[id].fn = nil end end
 registerAnonymousEventHandler = function(ev, fn) handlers[#handlers + 1] = { ev = ev, fn = fn }; return #handlers end
 killAnonymousEventHandler = function(id) handlers[id] = { ev = "", fn = function() end } end
@@ -105,7 +106,8 @@ dofile(SCR .. "basher/001_Bashing_Functions.lua")
 local FILES = { "340_Slain", "351_Health_Lost_By_Type", "mnemosyne/001_Run_Start", "mnemosyne/002_Ripple_Level", "mnemosyne/003_Effects",
   "mnemosyne/004_Boons_Offered", "mnemosyne/006_Go", "mnemosyne/007_Death", "mnemosyne/008_Objective", "mnemosyne/009_Run_End",
   "mnemosyne/013_Boons_List_Row", "mnemosyne/016_Run_Pause", "mnemosyne/076_Remaining_Lives", "mnemosyne/077_Boon_Claim_Confirmed", "mnemosyne/126_Boon_Claim_Refused", "mnemosyne/095_Boon_Combo_Granted",
-  "mnemosyne/123_Wade_Difficulty", "mnemosyne/124_Immunity_Stopped_It", "715_Got_Unknown_Aff", "038_Limb_Broken_L1", "highlighting/027_Parry_Success" }
+  "mnemosyne/123_Wade_Difficulty", "mnemosyne/124_Immunity_Stopped_It", "mnemosyne/132_Revel_In_Slaughter",
+  "715_Got_Unknown_Aff", "038_Limb_Broken_L1", "highlighting/027_Parry_Success" }
 local TRIGGERS = {}
 for _, f in ipairs(FILES) do TRIGGERS[#TRIGGERS + 1] = { path = TRG .. f .. ".lua", pats = TL.patterns(TRG .. f .. ".lua") } end
 
@@ -154,7 +156,7 @@ local function feed(text)
     line = ln
     for i = 1, #temps do
       local t = temps[i]
-      if t.fn and (t.pat == "^.*$" or (t.pat:find("received message", 1, true) and ln:find("^You just received message #%d+ from Achaea%.$"))) then t.fn() end
+      if t.fn and (t.exact == ln or t.pat == "^.*$" or (t.pat and t.pat:find("received message", 1, true) and ln:find("^You just received message #%d+ from Achaea%.$"))) then t.fn() end
     end
     for _, tr in ipairs(TRIGGERS) do
       local m = captures(tr.pats, ln)
@@ -1974,6 +1976,22 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     end
   end)
 
+  it("Revel uses the existing proc insight even without offence data, and says no data yet otherwise", function()
+    local boon = "Revel in Slaughter"
+    local desc = { [boon] = "When you slay a denizen, a random affliction will be cured." }
+    local line = "cured 3 of 12 afflictions landed (25%) in 2 ripples"
+    local ins = { procs = { Magi = { [boon] = "Revel in Slaughter: 1.50 cures per ripple held (2)\n" .. line
+      .. "\nlethargy: 50% of ripples (2); 2 cures\nRevel lines with no paired cure: 1 of 4" } } }
+    local shown = offer(ins, desc)
+    expect(find(shown, line)).toBeTrue()
+    expect(find(shown, "lethargy: 50% of ripples (2); 2 cures")).toBeTrue()
+    expect(find(shown, "Revel lines with no paired cure: 1 of 4")).toBeTrue()
+    for _, data in ipairs({ {}, { off = {} }, { procs = { Bard = ins.procs.Magi } } }) do
+      expect(find(offer(data, desc), boon .. ": no data yet")).toBeTrue()
+    end
+    expect(find(offer(nil, desc), boon .. ": no data yet")).toBeTrue()
+  end)
+
   it("the readers take the deepest row with enough ripples, any case of the class, and refuse a bad file", function()
     world()
     files["/home/levi/wades/insights.json"] = "{}"
@@ -1991,6 +2009,224 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(ataxiaWades.ability("Magi", "X")).toBeNil()          -- a text that is no string
     expect(ataxiaWades.procLine("magi", "Legacy")).toBe("fired")
     expect(ataxiaWades.procLine("magi", "Sharp Mind")).toBeNil()
+  end)
+end)
+
+describe("Revel in Slaughter cure records", function()
+  local LINE = "Slaughter drives impurity from your body."
+  local function start()
+    world()
+    ataxiaWades.onRipple(1)
+    ataxiaWades.onGo()
+  end
+  local function remove(names)
+    gmcp.Char.Afflictions = { Remove = names }
+    raiseEvent("gmcp.Char.Afflictions.Remove")
+  end
+  local function counts(lines, cured, none)
+    local r = assert(ataxiaTemp.wadeLog.rip.revel, "no Revel record")
+    expect(r.lines).toBe(lines); expect(r.cured).toBe(cured); expect(r.none).toBe(none)
+    return r
+  end
+
+  it("pairs a preceding GMCP remove and writes its affliction in the rip JSON", function()
+    start(); remove({ "Lethargy" }); wait(0.1); feed(LINE)
+    expect(counts(1, 1, 0).affs.lethargy).toBe(1)
+    ataxiaWades.onScreen()
+    expect(rows("rip")[1]:find('"revel":{"affs":{"lethargy":1},"cured":1,"lines":1,"none":0}', 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("a line with no remove records none, and the trigger matches only the whole line", function()
+    start(); feed("prefix " .. LINE); feed(LINE .. " extra"); feed(LINE:sub(1, -2))
+    counts(0, 0, 0)
+    feed(LINE); counts(1, 0, 1)
+  end)
+
+  it("two removes before two lines in one packet pair oldest first, once each", function()
+    start(); remove({ "lethargy", "asthma" }); feed(LINE)
+    local r = counts(1, 1, 0)
+    expect(r.affs.lethargy).toBe(1); expect(r.affs.asthma).toBeNil()
+    feed(LINE); expect(counts(2, 2, 0).affs.asthma).toBe(1)
+    feed(LINE); counts(3, 2, 1)
+  end)
+
+  it("repeated removes of the same name are separate events", function()
+    start(); remove({ "lethargy" }); remove({ "lethargy" }); feed(LINE .. "\n" .. LINE)
+    expect(counts(2, 2, 0).affs.lethargy).toBe(2)
+  end)
+
+  it("uses lostAff's real shared normaliser for a stacked affliction", function()
+    start()
+    local register = registerAnonymousEventHandler
+    registerAnonymousEventHandler = function() return 0 end -- load 004's helper without attaching its combat handlers
+    local loaded, why = pcall(dofile, SCR .. "004_Aff_gains_losses.lua")
+    registerAnonymousEventHandler = register
+    assert(loaded, why)
+    remove({ "Burning (3)" }); feed(LINE)
+    local r = counts(1, 1, 0)
+    expect(r.affs.burning).toBe(1); expect(r.affs["burning (3)"]).toBeNil()
+  end)
+
+  it("a remove a second before the line is too old, and the 0.25 second boundary is inclusive", function()
+    start(); remove({ "asthma" }); wait(1); feed(LINE); counts(1, 0, 1)
+    wait(1) -- past the window in which that line waits for a later remove
+    remove({ "lethargy" }); wait(0.25); feed(LINE)
+    expect(counts(2, 1, 1).affs.lethargy).toBe(1)
+    remove({ "asthma" }); wait(0.251); feed(LINE); counts(3, 1, 2)
+  end)
+
+  it("pairs a remove that comes after the text within 0.25 s, and not one 0.3 s later", function()
+    start(); feed(LINE); remove({ "asthma" })
+    expect(counts(1, 1, 0).affs.asthma).toBe(1)
+    feed(LINE); wait(0.3); remove({ "lethargy" })
+    local r = counts(2, 1, 1)
+    expect(r.affs.lethargy).toBeNil()
+  end)
+
+  it("nothing outside a run or at the boon screen leaks into the next ripple", function()
+    world(); ataxiaBasher.inMnemosyne = false
+    remove({ "asthma" }); feed(LINE)
+    expect(ataxiaTemp.wadeLog.rip).toBeNil()
+    ataxiaBasher.inMnemosyne = true; ataxiaWades.onGo(); feed(LINE); counts(1, 0, 1)
+    remove({ "asthma" }); ataxiaWades.onScreen(); remove({ "lethargy" }); feed(LINE)
+    expect(ataxiaTemp.wadeLog.rip).toBeNil()
+    ataxiaWades.onGo(); feed(LINE); counts(1, 0, 1)
+  end)
+
+  it("reload replaces the remove handler and leaves the package trigger counting once", function()
+    start(); remove({ "asthma" })
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    feed(LINE); counts(1, 0, 1) -- a reload clears pending pairs
+    remove({ "lethargy" }); feed(LINE .. "\n" .. LINE)
+    expect(counts(3, 1, 2).affs.lethargy).toBe(1)
+    local n = 0
+    for _, h in ipairs(handlers) do if h.ev == "gmcp.Char.Afflictions.Remove" then n = n + 1 end end
+    expect(n).toBe(1)
+  end)
+
+  it("a remove or line on a fresh boon screen never creates a ripple", function()
+    world()
+    expect(ataxiaTemp.wadeLog.between).toBeNil()
+    remove({ "asthma" })
+    expect(ataxiaTemp.wadeLog.rip).toBeNil()
+    world(); feed(LINE)
+    expect(ataxiaTemp.wadeLog.rip).toBeNil()
+  end)
+
+  it("neither order counts while between ripples or outside the tower", function()
+    for _, gate in ipairs({ "between", "outside" }) do
+      start()
+      if gate == "between" then ataxiaTemp.wadeLog.between = true else ataxiaBasher.inMnemosyne = false end
+      remove({ "asthma" }); feed(LINE); remove({ "lethargy" })
+      counts(0, 0, 0)
+      expect(ataxiaTemp.wadeLog.revelRemoves).toBeNil()
+      expect(ataxiaTemp.wadeLog.revelOpen).toBeNil()
+    end
+  end)
+
+  it("prunes stale open lines and pairs after the 34th line", function()
+    start()
+    for _ = 1, 33 do feed(LINE); wait(1) end
+    feed(LINE); wait(0.01); remove({ "asthma" })
+    expect(counts(34, 1, 33).affs.asthma).toBe(1)
+    expect(#ataxiaTemp.wadeLog.revelOpen).toBe(0)
+  end)
+
+  it("drops the oldest open line at capacity while keeping fresh lines", function()
+    start()
+    for _ = 1, 33 do feed(LINE); wait(0.001) end
+    local open = ataxiaTemp.wadeLog.revelOpen
+    expect(#open).toBe(32) -- REVEL_KEEP in 020
+    expect(open[1] > 1000).toBeTrue()
+    expect(open[#open] > 1000.03).toBeTrue()
+    feed(LINE); remove({ "asthma" })
+    expect(counts(34, 1, 33).affs.asthma).toBe(1)
+  end)
+
+  it("excluded defence names never pair in either order", function()
+    for _, name in ipairs({ "Blindness", "deafness", "insomnia", "deathsickness" }) do
+      start(); remove({ name }); feed(LINE); counts(1, 0, 1)
+      start(); feed(LINE); remove({ name }); counts(1, 0, 1)
+    end
+  end)
+
+  it("a backward clock step does not pair a future line", function()
+    start(); feed(LINE); clock = clock - 1; remove({ "asthma" })
+    counts(1, 0, 1)
+    expect(#ataxiaTemp.wadeLog.revelOpen).toBe(1)
+  end)
+
+  it("reverse pairing includes the window boundary but excludes older lines", function()
+    start(); feed(LINE); wait(0.25); remove({ "asthma" })
+    expect(counts(1, 1, 0).affs.asthma).toBe(1)
+    feed(LINE); wait(0.251); remove({ "lethargy" }); counts(2, 1, 1)
+  end)
+
+  it("the now fallback still pairs and marks every removed affliction off", function()
+    start()
+    local s = ataxiaTemp.wadeLog
+    s.aff.asthma, s.aff.lethargy = clock, clock
+    local epoch, wall = getEpoch, os.time
+    getEpoch, os.time = nil, function() return clock end
+    local ran, why = pcall(function() feed(LINE); remove({ "asthma", "lethargy" }); feed(LINE) end)
+    getEpoch, os.time = epoch, wall
+    assert(ran, why)
+    expect(s.faults).toBeNil()
+    counts(2, 2, 0)
+    expect(s.aff.asthma).toBeNil(); expect(s.aff.lethargy).toBeNil()
+  end)
+
+  it("multi-name removes mark each affliction off and pair once in both orders", function()
+    for _, reverse in ipairs({ false, true }) do
+      start()
+      for _, name in ipairs({ "asthma", "lethargy", "burning (2)" }) do
+        gmcp.Char.Afflictions = { Add = { name = name } }
+        raiseEvent("gmcp.Char.Afflictions.Add")
+      end
+      wait(0.1)
+      if reverse then feed(LINE) end
+      remove({ "asthma", "lethargy", "burning (2)" })
+      local s = ataxiaTemp.wadeLog
+      for _, name in ipairs({ "asthma", "lethargy", "burning" }) do
+        expect(s.aff[name]).toBeNil()
+        expect(s.rip.aff[name][3] > 0).toBeTrue()
+      end
+      expect(s.restack.burning).toBe(clock)
+      if not reverse then feed(LINE) end
+      expect(counts(1, 1, 0).affs.asthma).toBe(1)
+      feed(LINE .. "\n" .. LINE)
+      local r = counts(3, 3, 0)
+      expect(r.affs.lethargy).toBe(1); expect(r.affs.burning).toBe(1)
+      feed(LINE); counts(4, 3, 1)
+    end
+  end)
+
+  it("reload clears open lines before later removes", function()
+    start(); feed(LINE)
+    expect(#ataxiaTemp.wadeLog.revelOpen).toBe(1)
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    expect(ataxiaTemp.wadeLog.revelOpen).toBeNil()
+    remove({ "asthma" }); counts(1, 0, 1)
+    feed(LINE); expect(counts(2, 1, 1).affs.asthma).toBe(1)
+  end)
+
+  it("uses the guarded package entry without a temporary Revel trigger", function()
+    start()
+    expect(type(ataxiaWades.onRevel)).toBe("function")
+    for _, trigger in ipairs(temps) do expect(trigger.exact == LINE and trigger.fn ~= nil).toBeFalse() end
+    ataxia.settings.wadelog.on = false
+    local result, why = ataxiaWades.onRevel()
+    expect(result).toBeNil(); expect(why).toBe("recorder off")
+    feed(LINE); counts(0, 0, 0)
+  end)
+
+  it("does not backfill a ripple that began before this counter or count with the recorder off", function()
+    start(); ataxiaTemp.wadeLog.rip.revel = nil
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    remove({ "asthma" }); feed(LINE); ataxiaWades.onScreen()
+    expect(rows("rip")[1]:find('"revel"', 1, true)).toBeNil()
+    start(); ataxia.settings.wadelog.on = false; remove({ "asthma" }); feed(LINE)
+    counts(0, 0, 0)
   end)
 end)
 
