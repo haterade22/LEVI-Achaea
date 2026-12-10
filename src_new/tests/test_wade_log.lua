@@ -2435,6 +2435,128 @@ describe("Revel in Slaughter cure records", function()
   end)
 end)
 
+describe("tagged boon lines", function()
+  local cases = {
+    { "Master of Harmony", "133_Master_Of_Harmony", "Your victory conjures a shell of absolute serenity about your body." },
+    { "Tireless", "134_Tireless", "Your kill infuses your bones with vigour and vitality, your mind and body refreshed for the next hunt." },
+    { "Expansive Mind", "135_Expansive_Mind", "Your triumph instills you with greater reserves of mana." },
+    { "Bodybuilder", "136_Bodybuilder", "Your triumph instills you with greater reserves of health." },
+    { "Rage-Fuelled", "137_Rage_Fuelled", "Triumph suffuses you with incredible rage." },
+    { "Shattered Glass", "138_Shattered_Glass", "A magical shield springs up around you in the wake of your triumph." },
+    { "Dulled Senses", "139_Dulled_Senses", "You simply ignore the blow, dulled to the pain as you are." },
+    { "Miracle", "140_Miracle", "As if by miracle, you lift another affliction from yourself." },
+    { "Ankh's Blessing", "141_Ankhs_Blessing", "A pleasant warmth fills your belly as your vitality increases significantly." },
+  }
+  local function start(boon)
+    world()
+    ataxia.mnemosyne._heldBoons = function() return { [boon] = true } end
+    ataxiaWades.onStart(false); ataxiaWades.onRipple(1); ataxiaWades.onGo("Rats!")
+    return ataxiaTemp.wadeLog.rip
+  end
+  local function fire(row, suffix)
+    local path = TRG .. "mnemosyne/" .. row[2] .. ".lua"
+    local pats = TL.patterns(path)
+    expect(#pats).toBe(1); expect(pats[1].type).toBe(3)
+    local ln = row[3] .. (suffix or "")
+    local m = TL.captures(pats, ln)
+    if m then line, matches = ln, m; dofile(path) end
+    return m
+  end
+
+  it("every new exact trigger counts each line without an attack or a cost line, in every class", function()
+    for _, class in ipairs({ "Magi", "Runewarden" }) do
+      for _, row in ipairs(cases) do
+        local r = start(row[1]); gmcp.Char.Status.class = class
+        expect(ataxiaWades.BOON_LINES[row[1]] ~= nil).toBeTrue()
+        expect(fire(row) ~= nil).toBeTrue(); fire(row)
+        expect(r.out.procs[row[1]]).toBe(2)
+        expect(fire(row, " extra")).toBeNil()
+        expect(r.out.procs[row[1]]).toBe(2)
+        wait(1); ataxiaWades.onScreen()
+        expect(has(rows("rip")[1], '"' .. row[1] .. '":2')).toBeTrue()
+      end
+    end
+  end)
+
+  it("new lines need the boon held, an active counted ripple and an enabled recorder", function()
+    for _, row in ipairs(cases) do
+      local r = start("another boon"); fire(row)
+      expect(r.out.procs[row[1]]).toBeNil()
+      r = start(row[1]); ataxia.settings.wadelog.on = false; fire(row)
+      expect(r.out.procs[row[1]]).toBe(0)
+      ataxia.settings.wadelog.on = true; ataxiaWades.onScreen(); fire(row)
+      expect(r.out.procs[row[1]]).toBe(0)
+      r = start(row[1]); ataxiaBasher.inMnemosyne = false; fire(row)
+      expect(r.out.procs[row[1]]).toBe(0)
+      r = start(row[1]); r.out.procs[row[1]] = nil; fire(row)
+      expect(r.out.procs[row[1]]).toBeNil()
+    end
+    local _, reason = ataxiaWades.onProc("not in the table")
+    expect(reason).toBe("unknown boon line")
+  end)
+
+  it("Ankh is probable only from GO through five seconds, never from an inferred ripple start", function()
+    local row = cases[9]
+    local r = start(row[1]); fire(row)
+    wait(5); fire(row); expect(r.out.procs[row[1]]).toBe(2)
+    wait(0.001); fire(row); expect(r.out.procs[row[1]]).toBe(2)
+    ataxiaWades.onGo("More rats!"); fire(row); expect(r.out.procs[row[1]]).toBe(3)
+    r.goAt = nil; fire(row); expect(r.out.procs[row[1]]).toBe(3)
+    r.goAt = clock + 1; fire(row); expect(r.out.procs[row[1]]).toBe(3)
+  end)
+
+  it("retains tagged counts when damage has no cost line", function()
+    local row = cases[1]
+    start(row[1]); fire(row)
+    ataxiaWades.onDealt(100, "cold"); ataxiaWades.closePrompt()
+    wait(1); ataxiaWades.onScreen()
+    expect(has(rows("rip")[1], '"Master of Harmony":1')).toBeTrue()
+    expect(#(ataxiaTemp.wadeLog.mixRows or {})).toBe(0)
+  end)
+
+  it("Rage-Fuelled banks its charge from its own line even with recording off", function()
+    local row = cases[5]
+    start(row[1]); mnemRageFuelled = true
+    ataxia.settings.wadelog.on = false
+    fire(row); expect(ataxiaTemp.brFreeCharge).toBeTrue()
+    ataxiaTemp.brFreeCharge = nil
+    mnemRageFuelled = false; fire(row); expect(ataxiaTemp.brFreeCharge).toBeNil()
+    mnemRageFuelled = true; ataxiaBasher.inMnemosyne = false
+    fire(row); expect(ataxiaTemp.brFreeCharge).toBeNil()
+    mnemRageFuelled = nil
+  end)
+
+  it("a slain line cannot rearm a Rage-Fuelled charge that has been spent", function()
+    local row = cases[5]
+    start(row[1]); mnemRageFuelled = true
+    fire(row); expect(ataxiaTemp.brFreeCharge).toBeTrue()
+    ataxiaTemp.brFreeCharge = nil -- the existing battlerage consumer spent it
+    target = 123; ataxiaBasher.enabled = true; ataxiaBasher.manual = true; bashStats.slain = 0
+    local oldEcho, oldContains, oldAdd = bashConsoleEcho, table.contains, ataxiaBasher_addmob
+    bashConsoleEcho = function() end
+    ataxiaBasher_addmob = function() end
+    table.contains = function(items, value)
+      for _, item in pairs(items) do if item == value then return true end end
+      return false
+    end
+    local ran, why = pcall(feed, "You have slain a rat, retrieving the corpse.")
+    bashConsoleEcho, table.contains, ataxiaBasher_addmob = oldEcho, oldContains, oldAdd
+    assert(ran, why)
+    expect(ataxiaTemp.brFreeCharge).toBeNil()
+    mnemRageFuelled = nil
+  end)
+
+  it("uncaptured legacy lines are tagged but refused with a reason", function()
+    start("Timequake")
+    for _, boon in ipairs({ "Timequake", "Necrotic Aura", "Full Mettle Alchemist" }) do
+      expect(ataxiaWades.BOON_LINES[boon] ~= nil).toBeTrue()
+      local result, reason = ataxiaWades.onProc(boon)
+      expect(result).toBeNil(); expect(reason).toBe("boon line is uncaptured")
+      expect(ataxiaWades.procCounted(boon)).toBeFalse()
+    end
+  end)
+end)
+
 describe("wade resource pools and confirmed claim measurements", function()
   local function start(mp, wp, ep)
     world()

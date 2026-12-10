@@ -1,0 +1,42 @@
+Source: our own Mudlet client, Leviticus.
+Profile: Leviticus Dom Profile
+Source directory: C:/Users/mikew/.config/mudlet/profiles/Leviticus Dom Profile/wades/deaths/
+Filed: 2026-12-10. Each excerpt is one unchanged physical log row.
+Boon attribution: TASK L, .tmp/am/fix_lines.md; lead mapping ../boon-review/boon-lines.html.
+Ankh's Blessing is PROBABLE. Other vitality sources print the same line.
+
+Boon: Master of Harmony
+File: 2026-12-03_194152.txt:108
+19:40:18.399 Your victory conjures a shell of absolute serenity about your body.
+
+Boon: Tireless
+File: 2026-12-03_194152.txt:106
+19:40:18.399 Your kill infuses your bones with vigour and vitality, your mind and body refreshed for the next hunt.
+
+Boon: Expansive Mind
+File: 2026-12-03_194152.txt:105
+19:40:18.399 Your triumph instills you with greater reserves of mana.
+
+Boon: Bodybuilder
+File: 2026-12-03_194152.txt:107
+19:40:18.399 Your triumph instills you with greater reserves of health.
+
+Boon: Rage-Fuelled
+File: 2026-12-03_102442.txt:882
+10:24:04.409 Triumph suffuses you with incredible rage.
+
+Boon: Shattered Glass
+File: 2026-12-03_141240.txt:1502
+14:09:58.789 A magical shield springs up around you in the wake of your triumph.
+
+Boon: Dulled Senses
+File: 2026-12-03_102117.txt:56
+10:21:11.319 You simply ignore the blow, dulled to the pain as you are.
+
+Boon: Miracle
+File: 2026-12-07_095040.txt:918
+09:48:59.119 As if by miracle, you lift another affliction from yourself.
+
+Boon: Ankh's Blessing (PROBABLE)
+File: 2026-12-07_090217.txt:46
+08:59:54.400 A pleasant warmth fills your belly as your vitality increases significantly.

@@ -504,11 +504,11 @@ the ripple):
   the rows of the attack that is landing, and `queue addclearfull` runs it only at the next equilibrium: the first draft of v4.7.610 (never released) gave that attack the
   new round's pick. A label older than `R.PICK_TTL` (5 s) is dropped, and `newRip` clears it. With the decision log off (`why off`) no
   round comes: every attack is `other`.
-- **A proc** is one call of `R.onProc("<boon>")` from the boon's own trigger (`R.PROC_LINES`, 13 boons), and **counts once an attack**
+- **A proc** is one call of `R.onProc("<boon>")` from the boon's own trigger (`R.BOON_LINES`, kind `proc`; `R.PROC_LINES` is its derived view), and **counts once an attack**
   (review of v4.7.610; its first draft counted each line: Sharp Mind printed 3 in one stormhammer, the cleave line came 43 times in 42 attacks). The line is
   held in the open block and counts when a cost line closes the block as an attack, or at once when it comes after that cost line and
-  before the prompt. A proc in a passive block (the culling blade, a battlerage strike) is not counted. So `procs` is the number of attacks
-  in which the boon fired, at most `atk`. Baron's Bro's line wraps into two rows, a pattern each: one block, one proc.
+  before the prompt. A proc in a passive block (the culling blade, a battlerage strike) is not counted. For kind `proc`, the counter is the number of attacks
+  in which the boon fired, at most `atk`. The kill/cure/ripple kinds below count individual lines. Baron's Bro's line wraps into two rows, a pattern each: one block, one proc.
 - **Fae-Lapse** (`highlighting/078`): "<denizen> blinks his|her|its eyes as he|she|it forgets what he|she|it was doing." (9 rows
   in `kb/raw/live/2026-12-07_fae_lapse_oracle_lines.txt`; "5% to give the denizen we attack amnesia, once in 5 s"). An on-attack proc, so it
   counts in `out.procs` over our attacks like the others. UNVERIFIED: that no other denizen line prints "forgets what he was doing".
@@ -543,7 +543,7 @@ the ripple):
   basher off counts in `nb`, and `wade_stats.procs` takes their base as `atk - nb` (`FOLDER_GATED`).
 - **Evocation of Water and Air count nothing** (`R.PROC_UNCAPTURED`, v4.7.610): their triggers (`magi_offense_tracking/029`, `035`) match a
   wording INFERRED from Fire and Earth, and still paint it and stamp the basher's 30 s clock. A count from a guessed line is no data; the
-  screen and the report say `no count (its proc line is not captured)`. A captured line moves the boon to `R.PROC_LINES`.
+  screen and the report say `no count (its proc line is not captured)`. A filed capture removes the boon from `R.PROC_UNCAPTURED` and enables its `R.BOON_LINES` row.
 - **`lines`**: the first crit line of each tier in a client session, as the game wrote it. Our logs have none: 334 deletes the line while
   the basher runs. Read the `lines` column to capture "shattering" and "plane".
 - **Cost**: each damage row and each prompt does a few table reads; the prompt does one read when no block is open. Every entry runs in
@@ -726,3 +726,85 @@ because it took the boon for a defence boon. Read the cited line before you act 
 Tests: `src_new/tests/test_wade_log.lua` (real triggers, real lines), `tools/test_wade_analysis.py` (in CI).
 
 See also: [06-history.md](06-history.md) (the older history), [the decision log](../decision-log/README.md) (every round of the same minutes).
+
+## Tagged boon lines (TASK L, 2026-12-10)
+
+A boon line is tagged to its boon, or it is lost data. `020_Wade_Log.lua` owns
+`R.BOON_LINES`; `tools/wade_stats.py` has the same names, trigger paths and kinds.
+`tools/test_wade_analysis.py` compares them. The old `PROC_LINES`, `DODGE_LINES`
+and `FOCUS_BOONS` are derived views, so their callers still work.
+
+| Boon tag | Trigger | Kind | Capture state |
+|---|---|---|---|
+| Legacy | `denizen_attacks_misc_lines/021` | `proc` | Filed in kb/raw |
+| Necrotic Aura | `denizen_attacks_misc_lines/024` | `proc` | UNCAPTURED |
+| Cleave/Hammer and Nail | `denizen_attacks_misc_lines/026` | `proc` | Filed in kb/raw |
+| Sharp Mind | `highlighting/040` | `proc` | Filed in kb/raw |
+| Full Mettle Alchemist | `highlighting/047` | `proc` | UNCAPTURED |
+| Timequake | `highlighting/048` | `proc` | UNCAPTURED |
+| Baron's Bro | `highlighting/057` | `proc` | Filed in kb/raw |
+| The Human Spirit | `highlighting/058` | `proc` | Filed in kb/raw |
+| Evocation of Fire | `magi_offense_tracking/020` | `proc` | Filed in kb/raw |
+| Evocation of Earth | `magi_offense_tracking/027` | `proc` | Filed in kb/raw |
+| Master of Four | `magi_offense_tracking/032` | `proc` | Filed in kb/raw |
+| Searing Light | `mnemosyne/088` | `proc` | Filed in kb/raw |
+| Fae-Lapse | `highlighting/078` | `proc` | Filed in kb/raw |
+| Oracle | `highlighting/079` | `dodge` | Filed in kb/raw |
+| Sohtanate's Suffering | `highlighting/080` | `focus` | Filed in kb/raw |
+| Revel in Slaughter | `mnemosyne/132` | `kill` | Filed in kb/raw |
+| Master of Harmony | `mnemosyne/133` | `kill` | Filed in kb/raw |
+| Tireless | `mnemosyne/134` | `kill` | Filed in kb/raw |
+| Expansive Mind | `mnemosyne/135` | `kill` | Filed in kb/raw |
+| Bodybuilder | `mnemosyne/136` | `kill` | Filed in kb/raw |
+| Rage-Fuelled | `mnemosyne/137` | `kill` | Filed in kb/raw |
+| Shattered Glass | `mnemosyne/138` | `kill` | Filed in kb/raw |
+| Dulled Senses | `mnemosyne/139` | `ripple` | Filed in kb/raw |
+| Miracle | `mnemosyne/140` | `cure` | Filed in kb/raw |
+| Ankh's Blessing | `mnemosyne/141` | `ripple` | PROBABLE attribution |
+
+`tools/check_boon_lines.py` checks every trigger call to `onProc`, `onRevel`,
+`onForesight`, `onFocus` and `onFocusExtra`. A general call must name its boon.
+The old no-argument entries are tagged by their registry trigger; `balances/009`
+counts the FOCUS denominator for the `focus` kind. Each registry row must have a
+trigger and a caller. Exact patterns must occur verbatim in a raw physical line;
+legacy regex patterns must match a raw physical line. Clocks and ANSI colours are
+removed for matching. The gate runs in local CI and the build workflow.
+
+The uncaptured allowance is explicit. Evocation of Air and Water still have no
+filed lines. The gate also found no raw capture for Necrotic Aura, Full Mettle
+Alchemist or Timequake. Their older trigger comments cite captures, but searches
+of `kb/raw/` and the profile's death logs found none. Their registry entries stay
+for callers, and `onProc` refuses them with `boon line is uncaptured`. The report
+and offer screen say no count. File evidence before removing the exception.
+
+The new lines and their source clocks are in
+`kb/raw/live/2026-12-10_boon_lines.txt:1`. The common Mnemosyne triggers count
+Miracle for every class; `magi_offense_tracking/034` remains a highlight only.
+Kill, cure and ripple kinds count each matching line. They do not use the attack
+block or deduplicate simultaneous kills. Their zero counters are seeded only for
+boons held when the ripple starts, in `out.procs`. Missing keys remain unknown;
+a reload does not backfill an old ripple. A partial ripple is excluded. If cost
+lines are off, these counters survive in `out`; the existing attack analysis
+still excludes a damage-only row with no attacks. `boon_lines()` reads the tagged
+counters independently, over the complete recorded ripples held.
+
+Kill rows on the offer screen and report read
+`<boon>: N a ripple held (M kills a ripple)`. Both numbers use the same ripples.
+Revel keeps its separate GMCP cure pairing and adds this line-rate row beside its
+cure details. No new database column is needed: the existing importer preserves
+`out.procs`. The client reads the report through the existing `insights.procs`
+and `R.procLine` path. The legacy-view readers checked were `014_Boon_Advisor.lua`,
+`020_Wade_Log.lua`, `tools/wade_stats.py`, and `tools/test_wade_analysis.py`.
+
+Ankh's Blessing remains PROBABLE. The shared vitality line counts only while the
+boon is held and `0 <= getEpoch() - goAt <= R.ANKH_WINDOW`. The window is an
+attribution rule, not a measured cooldown (`020` sets `R.ANKH_WINDOW = 5`). A
+later GO opens a new window. A vitality from another source inside it is still
+indistinguishable; the report labels this limit.
+
+Rage-Fuelled now arms `ataxiaTemp.brFreeCharge` from trigger `mnemosyne/137`,
+independent of the recorder setting. `340_Slain.lua` no longer guesses the
+charge from a kill. The existing battlerage consumer still spends it.
+
+Live verification is tracked in `docs/live-checks.md`, TASK L. Offline pattern
+replay does not prove live Mudlet delivery or the vitality source.

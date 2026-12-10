@@ -38,7 +38,7 @@ patterns:
 --
 -- A kill banks ONE free battlerage. That is a STATE, not a timer -- the charge sits until
 -- a battlerage actually goes out -- so it is mirrored as `ataxiaTemp.brFreeCharge`, armed
--- by the kill trigger (340_Slain, already denizen-gated on a numeric target) and spent by
+-- by the game's own line "Triumph suffuses you with incredible rage." (mnemosyne/137) and spent by
 -- `ataxiaBasher_brSent()` at the moment a rotation commits to sending one.
 --
 -- The payoff is entirely in `ataxiaBasher_rageAfford`, the single gate all 37 rotation

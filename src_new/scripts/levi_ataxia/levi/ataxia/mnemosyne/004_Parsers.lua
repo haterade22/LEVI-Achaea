@@ -482,7 +482,7 @@ end
 -- TANTRUM boon: "Your first battlerage ability per ripple costs no rage."
 --
 -- Mechanically this is Rage-Fuelled with a different trigger. That one banks a free
--- battlerage per KILL (trigger 340_Slain); this one banks it per RIPPLE. Both are the same
+-- battlerage per KILL (its line, trigger mnemosyne/137); this one banks it per RIPPLE. Both are the same
 -- STATE -- "one battlerage is free right now" -- so both arm the same
 -- `ataxiaTemp.brFreeCharge`, and the entire payoff comes for nothing: `ataxiaBasher_brFree()`
 -- already short-circuits all 37 `rageAfford` call sites AND the eight culling-reap gates, and

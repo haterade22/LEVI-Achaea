@@ -2,6 +2,7 @@
 topic: mnemosyne-boons
 confidence: mixed (tagged per claim)
 sources:
+  - kb/raw/live/2026-12-10_boon_lines.txt
   - kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt
   - kb/raw/live/boon_claim_refused_2026-12-03.txt
   - kb/raw/live/vampire_death_2026-12-03.txt
@@ -207,3 +208,36 @@ exact refill or isolated health gain.
 - What changes, and whether a season keeps any boon, a recipe or a conflict as it was: **UNKNOWN** until the day. How our code finds a change,
   and the checklist for the day: `.claude/projects/mnemosyne/06-history.md` ("Seasons and the change detector") and
   `docs/plans/mnemosyne-season-3.md`. File the game's own text about the season in `kb/raw/` and replace this list with it.
+
+## Tagged boon lines (2026-12-10)
+
+Source: our own client, Leviticus. The raw file preserves one clocked occurrence
+from each profile death log. These are the TASK L mappings supplied by the lead,
+checked against the death logs and boon holdings in `../boon-review/boon-lines.html`.
+The recorded words are evidence of the line; the attribution is the lead's mapping.
+Ankh's Blessing is PROBABLE because another vitality source prints the same words.
+
+| Boon | Verbatim game line | Filed source |
+|---|---|---|
+| Master of Harmony | Your victory conjures a shell of absolute serenity about your body. | `kb/raw/live/2026-12-10_boon_lines.txt:10` (2026-12-03_194152.txt:108) |
+| Tireless | Your kill infuses your bones with vigour and vitality, your mind and body refreshed for the next hunt. | `kb/raw/live/2026-12-10_boon_lines.txt:14` (2026-12-03_194152.txt:106) |
+| Expansive Mind | Your triumph instills you with greater reserves of mana. | `kb/raw/live/2026-12-10_boon_lines.txt:18` (2026-12-03_194152.txt:105) |
+| Bodybuilder | Your triumph instills you with greater reserves of health. | `kb/raw/live/2026-12-10_boon_lines.txt:22` (2026-12-03_194152.txt:107) |
+| Rage-Fuelled | Triumph suffuses you with incredible rage. | `kb/raw/live/2026-12-10_boon_lines.txt:26` (2026-12-03_102442.txt:882) |
+| Shattered Glass | A magical shield springs up around you in the wake of your triumph. | `kb/raw/live/2026-12-10_boon_lines.txt:30` (2026-12-03_141240.txt:1502) |
+| Dulled Senses | You simply ignore the blow, dulled to the pain as you are. | `kb/raw/live/2026-12-10_boon_lines.txt:34` (2026-12-03_102117.txt:56) |
+| Miracle | As if by miracle, you lift another affliction from yourself. | `kb/raw/live/2026-12-10_boon_lines.txt:38` (2026-12-07_095040.txt:918) |
+| Ankh's Blessing (PROBABLE) | A pleasant warmth fills your belly as your vitality increases significantly. | `kb/raw/live/2026-12-10_boon_lines.txt:42` (2026-12-07_090217.txt:46) |
+
+The exact whole-line triggers are `mnemosyne/133` through `141`, in the same
+order as this table. `020_Wade_Log.lua` tags them in `R.BOON_LINES` and records
+individual lines per ripple held. Ankh counts only from GO through the
+`R.ANKH_WINDOW = 5` seconds in that file; this is an attribution rule, not a
+measured game cooldown. It can still include vitality from another source inside
+that window. Miracle uses the common Mnemosyne folder for all classes.
+
+`tools/check_boon_lines.py` checks the registry, trigger calls and raw patterns.
+Necrotic Aura, Full Mettle Alchemist and Timequake have old trigger comments
+claiming captures but no matching line found in `kb/raw/` or the profile's death
+logs. They are UNVERIFIED here and listed in `R.PROC_UNCAPTURED`, alongside the
+inferred Evocation of Water and Air lines. They are not counted until filed.

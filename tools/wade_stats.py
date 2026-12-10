@@ -878,17 +878,41 @@ def abilities(data):
 # A boon that fires by chance on an attack, a crit or a kill. The ones whose line has a trigger are counted by the client (020
 # R.PROC_LINES, `out.procs`); a key with "/" is a line that two boons print. PROC_COUNTED is the same list (test_wade_analysis checks
 # it against 020): a counted boon with no proc in a ripple fired 0 times; any other proc boon has no count at all.
-PROC_COUNTED = ("Legacy", "Necrotic Aura", "Cleave/Hammer and Nail", "Sharp Mind", "Full Mettle Alchemist", "Timequake", "Baron's Bro",
-                "The Human Spirit", "Evocation of Fire", "Evocation of Earth", "Master of Four", "Searing Light", "Fae-Lapse")
-# A boon that stops an attack AGAINST us (020 R.DODGE_LINES, `dodge` on the ripple): not an on-attack proc (NOT_PROC keeps "to fully
-# miss" out of procs()); see dodges(). test_wade_analysis checks this list against 020.
-DODGE_COUNTED = ("Oracle",)
-# A boon that changes what a FOCUS cures (020 R.FOCUS_BOONS, `focus` and `focusx` on the ripple); see focus_rates().
-# test_wade_analysis checks this list against 020.
-FOCUS_COUNTED = ("Sohtanate's Suffering",)
-# Proc boons whose trigger matches an INFERRED line (020 R.PROC_UNCAPTURED): never counted, also not from an older record that has
-# their name, until the line is captured. Their text names no chance, so they are listed here to be shown as "no count".
-PROC_UNCAPTURED = ("Evocation of Water", "Evocation of Air")
+BOON_LINES = {
+    'Legacy': {"trigger": 'denizen_attacks_misc_lines/021', "kind": 'proc'},
+    'Necrotic Aura': {"trigger": 'denizen_attacks_misc_lines/024', "kind": 'proc'},
+    'Cleave/Hammer and Nail': {"trigger": 'denizen_attacks_misc_lines/026', "kind": 'proc'},
+    'Sharp Mind': {"trigger": 'highlighting/040', "kind": 'proc'},
+    'Full Mettle Alchemist': {"trigger": 'highlighting/047', "kind": 'proc'},
+    'Timequake': {"trigger": 'highlighting/048', "kind": 'proc'},
+    "Baron's Bro": {"trigger": 'highlighting/057', "kind": 'proc'},
+    'The Human Spirit': {"trigger": 'highlighting/058', "kind": 'proc'},
+    'Evocation of Fire': {"trigger": 'magi_offense_tracking/020', "kind": 'proc'},
+    'Evocation of Earth': {"trigger": 'magi_offense_tracking/027', "kind": 'proc'},
+    'Master of Four': {"trigger": 'magi_offense_tracking/032', "kind": 'proc'},
+    'Searing Light': {"trigger": 'mnemosyne/088', "kind": 'proc'},
+    'Fae-Lapse': {"trigger": 'highlighting/078', "kind": 'proc'},
+    'Oracle': {"trigger": 'highlighting/079', "kind": 'dodge'},
+    "Sohtanate's Suffering": {"trigger": 'highlighting/080', "kind": 'focus'},
+    'Revel in Slaughter': {"trigger": 'mnemosyne/132', "kind": 'kill'},
+    'Master of Harmony': {"trigger": 'mnemosyne/133', "kind": 'kill'},
+    'Tireless': {"trigger": 'mnemosyne/134', "kind": 'kill'},
+    'Expansive Mind': {"trigger": 'mnemosyne/135', "kind": 'kill'},
+    'Bodybuilder': {"trigger": 'mnemosyne/136', "kind": 'kill'},
+    'Rage-Fuelled': {"trigger": 'mnemosyne/137', "kind": 'kill'},
+    'Shattered Glass': {"trigger": 'mnemosyne/138', "kind": 'kill'},
+    'Dulled Senses': {"trigger": 'mnemosyne/139', "kind": 'ripple'},
+    'Miracle': {"trigger": 'mnemosyne/140', "kind": 'cure'},
+    "Ankh's Blessing": {"trigger": 'mnemosyne/141', "kind": 'ripple'},
+}
+PROC_COUNTED = tuple(b for b, row in BOON_LINES.items() if row["kind"] == "proc")
+DODGE_COUNTED = tuple(b for b, row in BOON_LINES.items() if row["kind"] == "dodge")
+FOCUS_COUNTED = tuple(b for b, row in BOON_LINES.items() if row["kind"] == "focus")
+LINE_COUNTED = tuple(b for b, row in BOON_LINES.items()
+                     if row["kind"] in ("kill", "cure", "ripple") and b != "Revel in Slaughter")
+# Proc boons with no filed raw line (020 R.PROC_UNCAPTURED): never counted, even from
+# an older record that names them. Listed explicitly so the report can say "no count".
+PROC_UNCAPTURED = ("Evocation of Water", "Evocation of Air", "Necrotic Aura", "Full Mettle Alchemist", "Timequake")
 COUNTED = {b for key in PROC_COUNTED for b in key.split("/")}
 # The lines of these boons come from the trigger folder "Denizen Attacks / Misc Lines", which is on only while the basher is (020
 # R.PROC_LINES): their base is the attacks made with the basher on, `atk - nb`.
@@ -924,6 +948,8 @@ def procs(data):
     named = set()
     for k, o in outs.items():
         for key, n in json.loads(o.get("procs") or "{}").items():
+            if key in BOON_LINES and BOON_LINES[key]["kind"] != "proc":
+                continue
             names = key.split("/")
             named.update(names)
             who = [b for b in names if b in held[k]] or names
@@ -931,8 +957,9 @@ def procs(data):
     out = collections.defaultdict(dict)
     for c in sorted({cls[k[0]] for k in outs if cls.get(k[0])}):
         boons = {b for k in outs if cls.get(k[0]) == c for b in held[k]
-                 if b in named or b in COUNTED or b in PROC_UNCAPTURED
-                 or (PROC_TEXT.search(text.get(b, "").lower()) and not NOT_PROC.search(text.get(b, "").lower()))}
+                 if (b not in BOON_LINES or BOON_LINES[b]["kind"] == "proc")
+                 and (b in named or b in COUNTED or b in PROC_UNCAPTURED
+                      or (PROC_TEXT.search(text.get(b, "").lower()) and not NOT_PROC.search(text.get(b, "").lower())))}
         for b in sorted(boons):
             keys = [k for k in outs if cls.get(k[0]) == c and b in held[k]]
             n, crit = sum(fired[k][b] for k in keys), sum(outs[k]["crit"] for k in keys)
@@ -943,6 +970,29 @@ def procs(data):
             out[c][b] = {"ripples": len(keys), "procs": n, "atk": atk, "crit": crit, "gated": gated, "rate": n / per if per else None,
                          "per_min": n / mins if mins else None, "chance": chance, "cooldown": cooldown,
                          "counted": (b in COUNTED or b in named) and b not in PROC_UNCAPTURED}
+    return dict(out)
+
+
+def boon_lines(data):
+    """Individual kill/cure/ripple lines, over complete counted ripples held.
+
+    Counters are seeded at GO only for held boons. An absent key means unrecorded,
+    never zero. These lines need no attack cost line. Partial ripples are excluded.
+    """
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"] if r["sec"] and not r["partial"]}
+    counted = {(o["wade"], o["ripple"]): json.loads(o.get("procs") or "{}") for o in data.get("offence") or []}
+    held = boon_cells(data)
+    out = collections.defaultdict(dict)
+    for boon in LINE_COUNTED:
+        cells = [k for k in held.get(boon, ()) if k in rip and boon in counted.get(k, {})]
+        for c in sorted({cls[k[0]] for k in cells if cls.get(k[0])}):
+            keys = [k for k in cells if cls.get(k[0]) == c]
+            n = sum(counted[k][boon] for k in keys)
+            kills = sum(rip[k].get("kills") or 0 for k in keys)
+            out[c][boon] = {"kind": BOON_LINES[boon]["kind"], "lines": n, "ripples": len(keys),
+                            "kills": kills, "rate": n / len(keys), "kills_per_ripple": kills / len(keys),
+                            "probable": boon == "Ankh's Blessing"}
     return dict(out)
 
 
@@ -998,6 +1048,7 @@ def revel_rates(data):
     def total(keys):
         row = {k: sum(rip[cell]["revel_" + k] for cell in keys) for k in ("lines", "cured", "none")}
         row.update(ripples=len(keys), wades=len({k[0] for k in keys}), landed=sum(landed[k] for k in keys))
+        row["kills"] = sum(rip[k].get("kills") or 0 for k in keys)
         row["rate"] = row["cured"] / len(keys)
         row["share"] = row["cured"] / row["landed"] if row["landed"] else None
         n, seen = collections.Counter(), collections.Counter()
@@ -1332,7 +1383,7 @@ def analyse(path):
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "armour": armour_swap(data), "speed": speed(data),
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
-            "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data),
+            "procs": procs(data), "boon_lines": boon_lines(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data),
             "revel": revel_rates(sd),
             "resources": resource_pools(sd), "stat_pools": stat_pool_claims(sd),
             "band_trial": band_trial(data)}

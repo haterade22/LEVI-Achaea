@@ -34,6 +34,7 @@
     {"id": "fightlog-test", "what": "the fight-log importer", "argv": ["tools/test_fightlog_import.py"]},
     {"id": "decision-import-test", "what": "the decision-log importer (tools/decision_import.py)", "argv": ["tools/test_decision_import.py"]},
     {"id": "wades-test", "what": "the wade database, its statistics, the report, the timer's decision, and the gates between a death and a fix", "argv": ["tools/test_wade_analysis.py"]},
+    {"id": "boon-lines", "what": "each counted boon line has a registered trigger and raw evidence; uncaptured lines are listed", "argv": ["tools/check_boon_lines.py"], "quick": true},
     {"id": "denizens-test", "what": "the denizen death records: log parser, attack blocks, the database and the report", "argv": ["tools/test_denizen_deaths.py"]},
     {"id": "boonfacts-test", "what": "tools/boon_facts.py: where the code names a boon (code and trigger lines, not comments, tests or the seed), and its --changed view", "argv": ["tools/test_boon_facts.py"]},
     {"id": "chatlessons-test", "what": "tools/chat_import.py and tools/chat_lessons.py: import without duplicates, candidate lines, and the PROVEN, PLAYER and BROKEN proof check", "argv": ["tools/test_chat_lessons.py"]},

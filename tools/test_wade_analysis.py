@@ -7,6 +7,7 @@ import contextlib
 import io
 import json
 import os
+from pathlib import Path
 import random
 import re
 import sqlite3
@@ -2099,23 +2100,109 @@ class CritAndProcs(unittest.TestCase):
             c.close()
         self.assertEqual(got, [(1, 3, 1), (2, None, None)], "two rows of one ripple add up; a row of an older client has none")
 
-    def test_the_focus_boons_are_the_list_of_the_client(self):
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
-                               "020_Wade_Log.lua"), encoding="utf-8") as f:
-            block = re.search(r"R\.FOCUS_BOONS = \{(.*?)\}", f.read(), re.S).group(1)
-        self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.FOCUS_COUNTED))
+    def test_the_legacy_views_are_derived_from_the_client_registry(self):
+        from check_boon_lines import read_registry, ROOT
+        table, _ = read_registry(ROOT)
+        for kind, view in (("proc", stats.PROC_COUNTED), ("focus", stats.FOCUS_COUNTED), ("dodge", stats.DODGE_COUNTED)):
+            self.assertEqual(sorted(b for b, row in table.items() if row["kind"] == kind), sorted(view))
 
-    def test_the_dodge_boons_are_the_list_of_the_client(self):
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
-                               "020_Wade_Log.lua"), encoding="utf-8") as f:
-            block = re.search(r"R\.DODGE_LINES = \{(.*?)\}", f.read(), re.S).group(1)
-        self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.DODGE_COUNTED))
 
-    def test_the_counted_proc_boons_are_the_list_of_the_client(self):
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
-                               "020_Wade_Log.lua"), encoding="utf-8") as f:
-            block = re.search(r"R\.PROC_LINES = \{(.*?)\n\}", f.read(), re.S).group(1)
-        self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.PROC_COUNTED))
+class BoonLines(unittest.TestCase):
+    def test_gate_checks_files_evidence_and_both_call_forms(self):
+        from check_boon_lines import check, RECORDER
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / RECORDER).parent.mkdir(parents=True)
+            registry = 'R.BOON_LINES = {\n  ["Boon"] = { trigger = "mnemosyne/001", kind = "kill" },\n}\nR.PROC_UNCAPTURED = {}\n'
+            (root / RECORDER).write_text(registry, encoding="utf-8")
+            trigger = root / "src_new/triggers/mnemosyne/001_Boon.lua"
+            trigger.parent.mkdir(parents=True)
+            body = '--[[mudlet\npatterns:\n- pattern: Captured game line.\n  type: 3\n]]--\nataxiaWades.onProc("Boon")\n'
+            trigger.write_text(body, encoding="utf-8")
+            raw = root / "kb/raw/capture.txt"
+            raw.parent.mkdir(parents=True)
+            raw.write_text("12:00:00.000 Captured game line.\n", encoding="utf-8")
+            self.assertEqual(check(root)[0], [])
+            trigger.write_text(body.replace('ataxiaWades.onProc("Boon")', 'pcall(ataxiaWades.onProc, "Unknown")'), encoding="utf-8")
+            self.assertTrue(any("Unknown is not in BOON_LINES" in e for e in check(root)[0]))
+            trigger.write_text(body + '-- ataxiaWades.onProc("Unknown")\n', encoding="utf-8")
+            self.assertEqual(check(root)[0], [], "comments are not callers")
+            raw.write_text("A different line.\n", encoding="utf-8")
+            self.assertTrue(any("no kb/raw capture" in e for e in check(root)[0]))
+            (root / RECORDER).write_text(registry.replace('R.PROC_UNCAPTURED = {}', 'R.PROC_UNCAPTURED = { ["Boon"] = "mnemosyne/001" }'), encoding="utf-8")
+            errors, uncaptured, evidence = check(root)
+            self.assertEqual(errors, []); self.assertEqual(uncaptured, {"Boon": "mnemosyne/001"})
+            self.assertEqual(evidence, {})
+            trigger.unlink()
+            self.assertTrue(any("expected one trigger file" in e for e in check(root)[0]))
+
+    def test_registry_matches_the_client_including_paths_and_kinds(self):
+        from check_boon_lines import read_registry, ROOT
+        table, uncaptured = read_registry(ROOT)
+        self.assertEqual(table, stats.BOON_LINES)
+        self.assertEqual(set(uncaptured), set(stats.PROC_UNCAPTURED))
+
+    def test_gate_rejects_an_unregistered_boon_in_a_real_trigger(self):
+        from check_boon_lines import check, ROOT
+        import shutil
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(ROOT / "src_new/triggers", root / "src_new/triggers")
+            source = Path("src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/020_Wade_Log.lua")
+            (root / source).parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / source, root / source)
+            # A compact raw corpus with every line the real gate found.
+            errors, uncaptured, evidence = check(ROOT)
+            self.assertEqual(errors, [])
+            (root / "kb/raw").mkdir(parents=True)
+            (root / "kb/raw/fixture.txt").write_text("\n".join(evidence.values()), encoding="utf-8")
+            path = root / "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/133_Master_Of_Harmony.lua"
+            path.write_text(path.read_text(encoding="utf-8").replace('onProc("Master of Harmony")', 'onProc("Unknown Boon")'), encoding="utf-8")
+            errors, _, _ = check(root)
+            self.assertTrue(any("Unknown Boon" in error and "not in BOON_LINES" in error for error in errors), errors)
+
+    def test_lines_are_per_held_ripple_and_keep_the_kill_denominator(self):
+        data = {"wades": [{"id": 1, "class": "Magi", "last_ripple": 5}],
+                "ripples": [{"wade": 1, "ripple": n, "sec": 20, "kills": k, "partial": int(n == 5)}
+                            for n, k in ((1, 100), (2, 6), (3, 4), (4, 90), (5, 80))],
+                "boons": [{"wade": 1, "ripple": 2, "boon": "Tireless"}], "library": [],
+                "offence": [{"wade": 1, "ripple": n, "atk": 0, "passive": 100, "crit": 0,
+                             "procs": json.dumps({"Tireless": count} if count is not None else {})}
+                            for n, count in ((1, 99), (2, 3), (3, 0), (4, None), (5, 80))]}
+        got = stats.boon_lines(data)["Magi"]["Tireless"]
+        self.assertEqual((got["lines"], got["ripples"], got["kills"], got["rate"], got["kills_per_ripple"]), (3, 2, 10, 1.5, 5))
+        expected = "Tireless: 1.50 a ripple held (5.00 kills a ripple)"
+        self.assertEqual(report.boon_line("Tireless", got), expected)
+        self.assertEqual(report.hits_export({"boon_lines": {"Magi": {"Tireless": got}}})["procs"]["Magi"]["Tireless"], expected)
+        self.assertIn(expected, report.hits_section({"boon_lines": {"Magi": {"Tireless": got}}}))
+        self.assertNotIn("Tireless", stats.procs(data).get("Magi", {}))
+
+    def test_revel_keeps_its_cure_details_and_adds_lines_per_ripple_with_kills(self):
+        data = {"wades": [{"id": 1, "class": "Magi", "last_ripple": 1}],
+                "ripples": [{"wade": 1, "ripple": 1, "sec": 20, "partial": 0, "kills": 3,
+                             "revel_lines": 2, "revel_cured": 1, "revel_none": 1}],
+                "boons": [{"wade": 1, "ripple": 1, "boon": "Revel in Slaughter"}], "affs": []}
+        row = stats.revel_rates(data)["Magi"]
+        expected = "Revel in Slaughter: 2.00 a ripple held (3.00 kills a ripple)"
+        self.assertIn(expected, report.revel_lines(row))
+        self.assertIn("Revel lines with no paired cure: 1 of 2", report.revel_lines(row))
+
+    def test_new_line_counters_survive_the_real_importer_without_attack_costs(self):
+        zero = dict(OUT_A, atk=0, eq=0, pdmg=0, dmg={}, pas={"cold": 200}, pk={}, procs={"Tireless": 0})
+        fired = dict(zero, procs={"Tireless": 2})
+        rows = [{"t": TA, "e": "start"}, {"t": TA + 0.5, "e": "claim", "at": 0, "b": "Tireless", "ok": True},
+                status(TA + 1, 1), rip(TA + 100, 1, sec=99, nk=3, out=fired),
+                status(TA + 101, 2), rip(TA + 200, 2, sec=99, nk=1, out=zero),
+                status(TA + 201, 3), rip(TA + 300, 3, sec=99, nk=9, out=OUT_A),
+                {"t": TA + 301, "e": "end", "n": 3}]
+        with tempfile.TemporaryDirectory() as folder:
+            path = make_db(folder, rows)
+            data = stats.load(path)
+            self.assertNotIn((1, 1), stats.recorded(data)[0])
+            got = stats.boon_lines(data)["Magi"]["Tireless"]
+            self.assertEqual((got["ripples"], got["lines"], got["kills"]), (2, 2, 4))
+            self.assertEqual(report.hits_export(stats.analyse(path))["procs"]["Magi"]["Tireless"],
+                             "Tireless: 1.00 a ripple held (2.00 kills a ripple)")
 
 
 class Revel(unittest.TestCase):

@@ -124,6 +124,9 @@ jobs:
       - name: Test the wade analysis
         run: python3 -B tools/test_wade_analysis.py
 
+      - name: Check boon line tags and captured evidence
+        run: python3 -B tools/check_boon_lines.py
+
       - name: Test the denizen death records
         run: python3 -B tools/test_denizen_deaths.py
 

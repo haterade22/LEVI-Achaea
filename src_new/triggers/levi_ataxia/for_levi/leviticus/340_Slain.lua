@@ -53,17 +53,7 @@ if type(target) == "number" and ataxiaBasher.enabled then
 	
 	ataxiaTemp.mobhealth = 0
 
-	-- RAGE-FUELLED (Mnemosyne boon): "When slaying a denizen, your next battlerage attack
-	-- will cost no resource." Bank the free charge here -- this trigger is already
-	-- denizen-gated (numeric target), so it cannot arm off a player kill. Spent by
-	-- ataxiaBasher_brSent the moment a rotation commits to a battlerage; until then it
-	-- simply sits, exactly as the game's does.
-	if mnemRageFuelled then
-		ataxiaTemp.brFreeCharge = true
-		if ataxiaBasher_dsAlert then
-			ataxiaBasher_dsAlert("Rage-Fuelled: next battlerage is FREE", "chartreuse")
-		end
-	end
+	-- Rage-Fuelled is armed by its own captured line (mnemosyne/137), not inferred from a kill.
 
 	-- OBLIGATE CARNIVORE + FAMINE: eat the corpse we have just been handed. A kill is the right
 	-- moment twice over -- a corpse exists, and the fight is ending rather than peaking.
@@ -93,4 +83,3 @@ if ataxiaBasher.enabled and matches[2] then
 		ataxiaBasher_addmob(matches[2])
 	end
 end
-

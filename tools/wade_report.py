@@ -291,10 +291,21 @@ def focus_line(boon, c):
     return head + "; it cured %d more in %d FOCUS while held" % (b["extra"], b["focus"])
 
 
+def boon_line(boon, row):
+    text = "%s: %.2f a ripple held" % (boon, row["rate"])
+    if row["kind"] == "kill":
+        text += " (%.2f kills a ripple)" % row["kills_per_ripple"]
+    if row.get("probable"):
+        text += " [PROBABLE, vitality within 5 s after GO]"
+    return text
+
+
 def revel_lines(row):
     """Short facts shared by the report and the existing insights.procs -> R.procLine offer-screen path."""
     n = row["ripples"]
     out = ["Revel in Slaughter: %.2f cures per ripple held (%d)" % (row["rate"], n)]
+    out.append(boon_line("Revel in Slaughter", {"kind": "kill", "rate": row["lines"] / n,
+                                              "kills_per_ripple": row["kills"] / n}))
     if row["landed"]:
         out.append("cured %d of %d afflictions landed (%s) in %d ripples" % (row["cured"], row["landed"], pct(row["share"]), n))
     else:
@@ -318,6 +329,8 @@ def hits_export(a):
     abil = {c: {b: {"text": plain(ability_line(x)), "share": r(x["share"]), "picks": x["picks"], "boost": x["boost"]}
                 for b, x in v["boons"].items()} for c, v in (a.get("abilities") or {}).items() if v["boons"]}
     procs = {c: {b: plain(proc_line(b, x)) for b, x in v.items() if x["counted"]} for c, v in (a.get("procs") or {}).items()}
+    for c, v in (a.get("boon_lines") or {}).items():
+        procs.setdefault(c, {}).update({b: plain(boon_line(b, x)) for b, x in v.items()})
     for c, v in (a.get("dodges") or {}).items():          # a dodge boon rides the same path: the client's R.procLine reads it
         procs.setdefault(c, {}).update({b: plain(dodge_line(b, x)) for b, x in v.items()})
     foc = a.get("focus") or {}
@@ -626,7 +639,7 @@ def resource_section(a):
 def hits_section(a):
     """"Our hits": attacks, crits, tiers, our skills and the boons that fire, from the wade log's `out` (020) and the decision log."""
     off, ab, pr = a.get("offence") or {}, a.get("abilities") or {}, a.get("procs") or {}
-    if not off and not ab:
+    if not off and not ab and not a.get("boon_lines"):
         return ('<section><h2>Our hits</h2><p class="sub">No ripple with our hits yet: the wade log records them from the release that '
                 "added them (020 <code>out</code>), and the skills need the decision log.</p></section>")
     f1 = lambda v, d=1: "" if v is None else "%.*f" % (d, v)
@@ -650,10 +663,12 @@ def hits_section(a):
         (c, b, ", ".join(x["picks"]), "+%d%%" % x["boost"] if x["boost"] else "proc", ability_text(x))
         for c, v in sorted(ab.items()) for b, x in sorted(v["boons"].items())], "No boon is tied to a pick yet.")
     procs = table(["class", "boon", "counted", "what our wades say"], [
-        (c, b, "yes" if x["counted"] else "no trigger", proc_text(x) if x["counted"] else "its proc line is not captured: no count")
+        (c, b, "yes" if x["counted"] else "no captured line", proc_text(x) if x["counted"] else "its proc line is not captured: no count")
         for c, v in sorted(pr.items()) for b, x in sorted(v.items())] + [
         (c, b, "yes", dodge_line(b, x)) for c, v in sorted((a.get("dodges") or {}).items()) for b, x in sorted(v.items())] + [
-        (c, b, "yes", focus_line(b, v)) for c, v in sorted((a.get("focus") or {}).items()) for b in sorted(v["boons"])],
+        (c, b, "yes", focus_line(b, v)) for c, v in sorted((a.get("focus") or {}).items()) for b in sorted(v["boons"])] + [
+        (c, b, "probable" if x.get("probable") else "yes", boon_line(b, x))
+        for c, v in sorted((a.get("boon_lines") or {}).items()) for b, x in sorted(v.items())],
         "No proc boon held in a recorded ripple yet.")
     return ('<section><h2>Our hits</h2><p class="sub">An attack is the damage rows up to a cost line (Equilibrium used / Balance used); '
             "damage with no cost line is passive. The crit tiers are HELP 13.8 (2x to 32x); plane-razing at 64x is UNCONFIRMED. The "

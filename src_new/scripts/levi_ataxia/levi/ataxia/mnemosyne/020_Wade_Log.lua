@@ -60,7 +60,7 @@ packageName: ''
       sec              fight seconds (bashStats.combatTime over the ripple, basher/003)
       pk               { pick = { attacks, damage, crit attacks } }: the pick of the last basher round that sent (034)
       lines            { tier = the crit line } the first one of each tier in a session, as the game wrote it
-      procs            { boon = its proc lines } (R.PROC_LINES: the boons whose line has a trigger)
+      procs            { boon = its count } (R.BOON_LINES: proc kinds count attacks; kill/cure/ripple kinds count lines)
     The rip row itself also has `dodge`: the attacks against us that Oracle stopped (R.DODGE_LINES; 0 when none), `focus`: the
     FOCUS cures we made (balances/009 calls R.onFocus) and `focusx`: the extra cures of Sohtanate's Suffering (trigger
     highlighting/080 calls R.onFocusExtra), both 0 when none.
@@ -241,9 +241,14 @@ end
 -- One ripple's totals
 -- ---------------------------------------------------------------------------
 -- Our hits in one ripple (the header: OUR HITS). `nb` (attacks made while the basher was off) is set only when one is.
-local function newOut()
+local function newOut(held)
+  local procs = {}
+  for boon, row in pairs(R.BOON_LINES) do
+    if held[boon] and boon ~= "Revel in Slaughter"
+      and (row.kind == "kill" or row.kind == "cure" or row.kind == "ripple") then procs[boon] = 0 end
+  end
   return { atk = 0, eq = 0, bal = 0, dmg = {}, crit = 0, tier = {}, cdmg = 0, pdmg = 0, pas = {}, pcrit = 0, pk = {}, npk = 0, lines = {},
-           procs = {} }
+           procs = procs }
 end
 
 -- THE PROC LINES THAT WE COUNT (2026-12-04; the maintainer: "How many times do we have for the data we got have these boons
@@ -252,43 +257,75 @@ end
 -- THE FIRST THREE SEE ONLY THE BASHER'S ATTACKS (review of v4.7.610): 021, 024 and 026 sit in the folder "Denizen Attacks / Misc
 -- Lines", which is on only while the basher is (genrunning/003 basher_engaged, ataxiaBasher_syncLineTriggers). An attack made with
 -- the basher off counts in `out.nb`, and wade_stats.procs takes the base of these boons as `atk - nb` (FOLDER_GATED).
-R.PROC_LINES = {
-  ["Legacy"] = "denizen_attacks_misc_lines/021",                ["Necrotic Aura"] = "denizen_attacks_misc_lines/024",
-  ["Cleave/Hammer and Nail"] = "denizen_attacks_misc_lines/026", ["Sharp Mind"] = "highlighting/040",
-  ["Full Mettle Alchemist"] = "highlighting/047",              ["Timequake"] = "highlighting/048",
-  ["Baron's Bro"] = "highlighting/057",                        ["The Human Spirit"] = "highlighting/058",
-  ["Evocation of Fire"] = "magi_offense_tracking/020",         ["Evocation of Earth"] = "magi_offense_tracking/027",
-  ["Master of Four"] = "magi_offense_tracking/032",            ["Searing Light"] = "mnemosyne/088",
-  ["Fae-Lapse"] = "highlighting/078",
+-- Every counted boon line has one owner and one counting kind. The legacy names below
+-- are derived views; add rows here only. tools/check_boon_lines.py checks callers and raw evidence.
+-- Kill, cure and ripple lines count individually, even in passive blocks. Proc rows keep
+-- their existing once-per-attack rule. Oracle and focus keep their incoming/cure denominators.
+R.BOON_LINES = {
+  ["Legacy"] = { trigger = "denizen_attacks_misc_lines/021", kind = "proc" },
+  ["Necrotic Aura"] = { trigger = "denizen_attacks_misc_lines/024", kind = "proc" },
+  ["Cleave/Hammer and Nail"] = { trigger = "denizen_attacks_misc_lines/026", kind = "proc" },
+  ["Sharp Mind"] = { trigger = "highlighting/040", kind = "proc" },
+  ["Full Mettle Alchemist"] = { trigger = "highlighting/047", kind = "proc" },
+  ["Timequake"] = { trigger = "highlighting/048", kind = "proc" },
+  ["Baron's Bro"] = { trigger = "highlighting/057", kind = "proc" },
+  ["The Human Spirit"] = { trigger = "highlighting/058", kind = "proc" },
+  ["Evocation of Fire"] = { trigger = "magi_offense_tracking/020", kind = "proc" },
+  ["Evocation of Earth"] = { trigger = "magi_offense_tracking/027", kind = "proc" },
+  ["Master of Four"] = { trigger = "magi_offense_tracking/032", kind = "proc" },
+  ["Searing Light"] = { trigger = "mnemosyne/088", kind = "proc" },
+  ["Fae-Lapse"] = { trigger = "highlighting/078", kind = "proc" },
+  ["Oracle"] = { trigger = "highlighting/079", kind = "dodge" },
+  ["Sohtanate's Suffering"] = { trigger = "highlighting/080", kind = "focus" },
+  ["Revel in Slaughter"] = { trigger = "mnemosyne/132", kind = "kill" },
+  ["Master of Harmony"] = { trigger = "mnemosyne/133", kind = "kill" },
+  ["Tireless"] = { trigger = "mnemosyne/134", kind = "kill" },
+  ["Expansive Mind"] = { trigger = "mnemosyne/135", kind = "kill" },
+  ["Bodybuilder"] = { trigger = "mnemosyne/136", kind = "kill" },
+  ["Rage-Fuelled"] = { trigger = "mnemosyne/137", kind = "kill" },
+  ["Shattered Glass"] = { trigger = "mnemosyne/138", kind = "kill" },
+  ["Dulled Senses"] = { trigger = "mnemosyne/139", kind = "ripple" },
+  ["Miracle"] = { trigger = "mnemosyne/140", kind = "cure" },
+  ["Ankh's Blessing"] = { trigger = "mnemosyne/141", kind = "ripple" },
 }
 
--- THE DODGE LINES (2026-12-07; the maintainer: "how many times we dodged a mobs attack"). A boon that stops an attack AGAINST us is
--- no on-attack proc: its base is the hits that came at us (the ripple's `hit` rows) plus the ones it stopped, not our attacks. Each
--- trigger calls R.onForesight; the ripple row carries `dodge` (always, 0 too: a ripple of an older client has none, and the analysis
--- leaves it out). wade_stats.dodges is the same list (test_wade_analysis checks it).
-R.DODGE_LINES = { ["Oracle"] = "highlighting/079" }
+local function boonView(kind)
+  local view = {}
+  for boon, row in pairs(R.BOON_LINES) do
+    if row.kind == kind then view[boon] = row.trigger end
+  end
+  return view
+end
+R.PROC_LINES = boonView("proc")
+R.DODGE_LINES = boonView("dodge")
+R.FOCUS_BOONS = boonView("focus")
 
--- THE FOCUS BOONS (2026-12-07; the maintainer, on Sohtanate's Suffering: "How many times have we focused overall and cured two
--- afflictions? Whats the usuage of this boon? Does that impact the weight, I think it should" and "How many times regardless of
--- the negatives did that boons conditional(s) trigger"). The boon's text: "Focusing your mind cures an additional mental
--- affliction". The ripple row carries `focus` (each "You focus your mind intently on curing your mental maladies.") and `focusx`
--- (each "Your intense focus lifts another malady from your mind."). wade_stats.FOCUS_COUNTED is the same list (test_wade_analysis).
-R.FOCUS_BOONS = { ["Sohtanate's Suffering"] = "highlighting/080" }
+-- These kinds use the shared per-line counter. Revel keeps its paired-cure counter.
+local function lineCounted(boon, row)
+  return boon ~= "Revel in Slaughter" and (row.kind == "kill" or row.kind == "cure" or row.kind == "ripple")
+end
+R.ANKH_WINDOW = 5 -- attribution window after GO, not a game cooldown; the vitality source is PROBABLE
 
--- PROC BOONS WHOSE LINE IS NOT CAPTURED (review of v4.7.610). Their triggers match a wording INFERRED from the captured Fire and
--- Earth lines and still paint it and stamp the basher's clock, but count nothing: a count from a guessed line is no data. The
--- screen says "no count" (014 procRow). wade_stats.PROC_UNCAPTURED is the same list (test_wade_analysis checks it). A captured
--- line moves its boon to R.PROC_LINES and its trigger calls R.onProc again.
-R.PROC_UNCAPTURED = { ["Evocation of Water"] = "magi_offense_tracking/029", ["Evocation of Air"] = "magi_offense_tracking/035" }
+-- PROC BOONS WITHOUT FILED CAPTURES. Air and Water were inferred from Fire and Earth
+-- (review of v4.7.610). The older entries below cite captures that are not in kb/raw.
+-- Their existing highlights and basher clocks stay; the recorder and report count nothing.
+-- File the line, register it in BOON_LINES if absent, then remove its uncaptured exception.
+-- wade_stats.PROC_UNCAPTURED is the same list (test_wade_analysis checks it).
+R.PROC_UNCAPTURED = {
+  ["Evocation of Water"] = "magi_offense_tracking/029", ["Evocation of Air"] = "magi_offense_tracking/035",
+  -- Older trigger comments cite captures, but neither kb/raw nor the profile death logs file them.
+  ["Necrotic Aura"] = "denizen_attacks_misc_lines/024",
+  ["Full Mettle Alchemist"] = "highlighting/047", ["Timequake"] = "highlighting/048",
+}
 
 -- Is a proc of this boon counted? (the "/" names count for each of their boons)
 function R.procCounted(boon)
-  if type(boon) ~= "string" then return false end
-  if R.DODGE_LINES[boon] or R.FOCUS_BOONS[boon] then return true end
-  for key in pairs(R.PROC_LINES) do
+  if type(boon) ~= "string" then return false, "boon has no name" end
+  if R.PROC_UNCAPTURED[boon] then return false, "boon line is uncaptured" end
+  for key in pairs(R.BOON_LINES) do
     if key == boon or ("/" .. key .. "/"):find("/" .. boon .. "/", 1, true) then return true end
   end
-  return false
+  return false, "boon has no counted line"
 end
 
 -- Sampled percentages, never an assumed full pool when GMCP omits a value.
@@ -438,7 +475,7 @@ local function newRip(s, partial)
     hit = {}, din = 0, dodge = 0, focus = 0, focusx = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
     out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
-    out = newOut(),
+    out = newOut(held),
     revel = { lines = 0, cured = 0, none = 0, affs = {} },
     pools = {}, poolClock = number(bashStats and bashStats.combatTime),
     tireless = { wp = 0, ep = 0, kills = 0, wpKills = 0, epKills = 0 },
@@ -492,13 +529,23 @@ local function finish(s, done, at)
   local out = r.out
   -- NO COST LINE, NO ATTACKS (review of v4.7.610): an attack closes on "Equilibrium used" / "Balance used", which the game prints
   -- only with CONFIG SEEBALANCES (`aconfig seebalances on`; the package default is off). Without it every damage row reads as
-  -- passive, and the ripple would say "0 attacks" for a fight: it writes no `out`.
-  if out and not out.cost and (next(out.pas) or next(out.dmg)) then out = nil end
+  -- passive. Keep `out` only when it must carry tagged line counts, and exclude it from attack analysis.
+  local noCosts = out and not out.cost and (next(out.pas) or next(out.dmg))
+  if noCosts then
+    local tagged = false
+    for boon in pairs(out.procs) do
+      local row = R.BOON_LINES[boon]
+      if row and lineCounted(boon, row) then tagged = true; break end
+    end
+    -- Preserve line counts without inventing attacks. recorded() already excludes damage-only
+    -- offence rows; boon_lines() reads these counters independently of attack coverage.
+    if not tagged then out = nil end
+  end
   if out then out.sec, out.npk, out.cost = cbt, nil, nil end
   -- 014 reads these completed rows immediately, before a report can update insights.json.
   -- Keep the boons from the START of the ripple: a claim on its closing screen changes the next attack.
   -- Session-only, and reset by a fresh start/end. A paused run keeps its rows; 014 counts a resumed ripple once.
-  if out and not r.partial and not r.noMix and (at or now()) > r.t0 then
+  if out and not noCosts and not r.partial and not r.noMix and (at or now()) > r.t0 then
     s.mixRows = s.mixRows or {}
     s.mixRows[#s.mixRows + 1] = { n = r.n or s.n, class = r.mixClass, held = r.mixHeld,
       out = { atk = out.atk, cdmg = out.cdmg, pdmg = out.pdmg, dmg = out.dmg, pas = out.pas } }
@@ -631,6 +678,7 @@ entry("onGo", function(s, spawn)
   local r = s.rip
   if not r or (r.partial and r.waves == 0 and r.nk == 0 and r.din == 0) then r = newRip(s) end -- that one was the boon screen
   r.guess = (guess and r.waves == 0) or nil
+  r.goAt = now() -- each GO is the only start of the Ankh attribution window
   r.waves = r.waves + 1
   if type(spawn) == "string" and spawn ~= "" then
     r.spawn[#r.spawn + 1] = spawn
@@ -993,22 +1041,40 @@ entry("closePrompt", function(s)
   if b.tier then o.pcrit = o.pcrit + 1 end
 end)
 
--- A boon's proc line (R.PROC_LINES). ONE PROC PER BOON PER ATTACK (review of v4.7.610: Sharp Mind printed 3 lines in one
+-- A boon's line (R.BOON_LINES). Kill/cure/ripple kinds count every held line directly.
+-- The proc kind keeps ONE PROC PER BOON PER ATTACK (review of v4.7.610: Sharp Mind printed 3 lines in one
 -- stormhammer, the Cleave line 43 in 42 attacks). The line is held in the open block and counts once when a cost line closes the
 -- block as an attack (onUsed), or at once when it comes after that cost line and before the prompt (the same attack). A proc in a
 -- passive block (the culling blade, a battlerage strike) is not counted. So `procs` is the number of our attacks in which the boon
 -- fired, at most `atk`. Baron's Bro's line wraps into two rows, a pattern each: one block, one proc.
 entry("onProc", function(s, boon)
+  local row = type(boon) == "string" and R.BOON_LINES[boon]
+  if not row then return nil, "unknown boon line" end
+  if R.PROC_UNCAPTURED[boon] then return nil, "boon line is uncaptured" end
   local r = rip(s)
-  if not (r and r.out) or type(boon) ~= "string" then return end
+  if not (r and r.out) then return nil, "no counted ripple" end
+  if lineCounted(boon, row) then
+    if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return nil, "outside tower" end
+    if not (r.mixHeld and r.mixHeld[boon]) then return nil, "boon not held at ripple start" end
+    if r.out.procs[boon] == nil then return nil, "ripple began before this counter" end
+    if boon == "Ankh's Blessing" then
+      local age = r.goAt and now() - r.goAt
+      if not age or age < 0 or age > R.ANKH_WINDOW then return nil, "outside Ankh GO window" end
+    end
+    r.out.procs[boon] = r.out.procs[boon] + 1
+    return true
+  end
+  if row.kind ~= "proc" then return nil, "boon uses its own counter entry" end
   local a = s.lastAtk
   if a and not s.blk then
-    if not a[boon] then a[boon] = true; r.out.procs[boon] = (r.out.procs[boon] or 0) + 1 end
-    return
+    if a[boon] then return nil, "already counted in this attack" end
+    a[boon] = true; r.out.procs[boon] = (r.out.procs[boon] or 0) + 1
+    return true
   end
   local b = block(s)
   b.procs = b.procs or {}
   b.procs[boon] = true
+  return true
 end)
 
 -- "Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is." (Oracle, highlighting/079): an

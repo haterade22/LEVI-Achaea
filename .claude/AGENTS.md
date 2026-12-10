@@ -1,5 +1,7 @@
 # Agent Instructions for LEVI-Achaea Combat System
 
+- **A boon line is tagged to its boon, or it is lost data**. `tools/check_boon_lines.py` checks the registry, trigger callers and filed raw lines.
+
 ## A review that nothing starts does not run (2026-12-03)
 
 The skill `deep-review` existed from 2026-04-10. In 59 sessions with a transcript it ran zero times, and it always asked the same four lists,
