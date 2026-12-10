@@ -1,0 +1,585 @@
+# Source: our own client, Leviticus, Serpent, v4.7.651
+# Captured game/client text from the saved death logs. Excerpts below are verbatim.
+# Original files: C:\Users\mikew\.config\mudlet\profiles\Leviticus Dom Profile\wades\deaths\2026-12-10_132307.txt
+#                 C:\Users\mikew\.config\mudlet\profiles\Leviticus Dom Profile\wades\deaths\2026-12-10_132522.txt
+# Source line numbers below refer to the original files, including their header.
+
+# 2026-12-10_132307.txt, source lines 1-21
+# ripple 38, slain by an errant magma elemental, Serpent, v4.7.651
+13:21:46.950 GO!
+13:21:46.950 (MNEM): [explore] resuming the sweep (GO).
+13:21:46.950 13:21:46:951 [17375] [99] |(631682)|[]  
+13:21:47.003 You wade 38 ripples deep into the tides of memory:
+13:21:47.004 --------------------------------------------------------------------------------
+13:21:47.004 Remaining lives:              3
+13:21:47.005 Rerolls:                      3
+13:21:47.005 Stilled time remaining:       48 hours
+13:21:47.005 Wave progress:                0%
+13:21:47.005 Objective:                    defeat 1 waves of enemies (0/1)
+13:21:47.005 Reward:                       a fulgent eddy
+13:21:47.005 Denizen levels increased by:  290
+13:21:47.005 Denizen speed increased by:   7
+13:21:47.006 Ongoing effects:
+13:21:47.006 --------------------------------------------------------------------------------
+13:21:47.006 Venomous:                Your poison resistance is reduced by 25%, and denizen attacks cause additional loki 
+------------ applications.
+13:21:47.006 Airborne:                All denizens gain the ability to fly.
+13:21:47.006 Blazing:                 All rooms are on fire.
+13:21:47.006 --------------------------------------------------------------------------------
+
+# 2026-12-10_132307.txt, source lines 800-825
+13:22:40.311 (LEVI): [V3] States reset
+13:22:40.311 (LEVI): [V3] States reset 
+13:22:40.421 Dragging itself forward, an errant magma elemental latches onto you, pressing its molten body against your skin as 
+------------ flames erupt around you.
+13:22:40.422 Health lost: 2269 (fire).
+13:22:40.423 Your blood seethes as deadly venom infects your system.
+13:22:40.424 You are confused as to the effects of the venom.
+13:22:40.424 Your insomnia has cleared up.
+13:22:40.424 With a sluggish lurch, an errant magma elemental tears into its molten flesh and throws a handful of searing liquid 
+------------ stone at you.
+13:22:40.425 Health lost: 2419 (fire).
+13:22:40.425 Your blood seethes as deadly venom infects your system.
+13:22:40.425 You are confused as to the effects of the venom.
+13:22:40.426 13:22:40:426 [12687] [100] |(384423)|[ [ burns(1) ]]  
+ 
+13:22:40.512 (MNEM): [explore] [swarm] HIT AND RUN -- one attack here took 4688 (bar 4000) (wade 38, 73%): hit once, wall the door 
+------------ and leap it, one heal next door, back in (1/3); followers: Maklak's Promise sheds them.
+13:22:40.524 Both of your legs must be free and unhindered to do that.
+13:22:40.524 13:22:40:524 [12687] [100] |(384423|100%)|[ [ ll1 burns(1) ]]  
+13:22:40.532 You feel the power of the venom camus flowing through your veins.
+13:22:40.534 13:22:40:534 [12687] [100] |(384423|100%)|[ [ ll1 burns(1) ]]  
+13:22:40.544 You sink your fangs into an errant magma elemental, injecting just the proper amount of camus.
+13:22:40.544 Damage dealt: 1892 (poison).
+13:22:40.550 Your vicious attack cleaves to a nearby enemy.
+13:22:40.550 Damage dealt: 508 (unblockable).
+13:22:40.557 Damage dealt: 19 (poison).
+
+# 2026-12-10_132307.txt, source lines 980-1132
+13:22:46.375 Now prioritising the damagedrightleg affliction.
+13:22:46.376 13:22:46:376 [12749] [100] |(384423|72%)|[ [ ?? Ll2 ]]  
+13:22:47.194 The roaring inferno engulfs you as you fight to find a way out.
+13:22:47.195 Health lost: 1064 (fire).
+13:22:47.195 13:22:47:196 [11685] [100] |(384423|72%)|[ [ ?? Ll2 ]]  
+13:22:47.283 Your limbs grow heavy, flesh straining once again as the lightning-charged speed of the Skylord departs you.
+13:22:47.283 13:22:47:284 [11685] [100] |(384423|72%)|[ [ ?? Ll2 ]]  
+13:22:47.386 You may eat another plant or mineral.
+13:22:47.387 13:22:47:387 [11685] [100] |(384423|72%)|[ [ ?? Ll2 ]]  
+13:22:47.387 (((((((((((((((((((( EQUILIBRIUM:2.692 ))))))))))))))))))))
+13:22:48.143 Both of your legs must be free and unhindered to do that.
+13:22:48.263 You swoon as you suffer a toxic relapse.
+13:22:48.264 Your eyelids are forced open by the powerful venom.
+13:22:48.264 13:22:48:265 [11685] [100] |(384423|72%)|[ [ ?? scy Ll2 ]]  
+13:22:48.264 [RIFT]: -1 Ferrum. Remaining: 7182.
+13:22:48.355 You eat a ferrum flake.
+13:22:48.355 You feel your blood thickening.
+13:22:48.355 13:22:48:355 [11685] [100] |(384423|72%)|[ [ ?? Ll2 ]]  
+13:22:48.443 An errant magma elemental rakes stony claws into your flesh, tearing open wounds that sizzle and burn.
+13:22:48.444 Health lost: 1606 (fire).
+13:22:48.446 Your blood seethes as deadly venom infects your system.
+13:22:48.446 You are confused as to the effects of the venom.
+13:22:48.447 You are confused as to the effects of the venom.
+13:22:48.447 Your shield completely absorbs the damage.
+13:22:48.447 With a sluggish lurch, an errant magma elemental tears into its molten flesh and throws a handful of searing liquid 
+------------ stone at you.
+13:22:48.448 Health lost: 3156 (fire).
+13:22:48.448 Your blood seethes as deadly venom infects your system.
+13:22:48.449 You are confused as to the effects of the venom.
+13:22:48.449 You are confused as to the effects of the venom.
+13:22:48.449 13:22:48:449 [6923] [100] |(384423|72%)|[ [ ????? Ll2 ]]  
+13:22:48.675 You may eat another bit of irid moss or potash.
+13:22:48.676 13:22:48:676 [6923] [100] |(384423|72%)|[ [ ?????? Ll2 ]]  
+13:22:48.755 You pull down your pants and moon the world.
+13:22:48.755 13:22:48:755 [6923] [100] |(384423|72%)|[ [ ?????? stu Ll2 ]]  
+ 
+13:22:48.793 (MNEM): [explore] [swarm] escape move lost -- refused: must regain equilibrium; re-sending 1/2 sw.
+13:22:48.942 13:22:48:943 [6923] [100] |(384423|72%)|[ [ ?????? stu Ll2 ]]  
+13:22:48.949 Both of your legs must be free and unhindered to do that.
+13:22:48.949 (MNEM): [explore] [swarm] move refused -- both legs broken; re-sending sw the moment we can move.
+13:22:48.949 (LEVI): Both legs broken -- movement/attack refused.
+13:22:48.950 You fondle yourself absently.
+13:22:48.950 13:22:48:950 [6923] [100] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ]]  
+ 
+13:22:48.954 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:48.954 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:49.034 (MNEM): [explore] [swarm] free again -- re-sending the move -> sw.
+13:22:49.036 You focus your mind intently on curing your mental maladies.
+13:22:49.036 Your shyness has been cured. You can now face the world boldly.
+13:22:49.037 You twitch spasmodically.
+13:22:49.037 13:22:49:038 [6923] [97] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ]]  
+13:22:49.173 13:22:49:173 [8905] [100] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ]]  
+13:22:49.180 You cannot move as both your legs are crippled.
+13:22:49.181 As horrible thoughts fill your mind, you begin to sob uncontrollably.
+13:22:49.181 13:22:49:182 [8905] [100] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ]]  
+13:22:49.187 The idea of putting something in your stomach sickens you.
+13:22:49.187 13:22:49:188 [8905] [100] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ANO ]]  
+ 
+13:22:49.192 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:49.192 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:49.744 Health lost: 13 (raw).
+13:22:49.744 [[ BLEED 13 ]]
+13:22:49.839 You may eat another plant or mineral.
+13:22:49.839 13:22:49:840 [8892] [99] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ANO ]]  
+ 
+13:22:50.285 (MNEM): [explore] [swarm] escape move lost -- not started 1.0s after we could move; re-sending 1/2 sw.
+13:22:50.426 13:22:50:426 [8892] [99] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ANO ]]  
+13:22:50.433 Both of your legs must be free and unhindered to do that.
+13:22:50.433 (MNEM): [explore] [swarm] move refused -- both legs broken; re-sending sw the moment we can move.
+13:22:50.433 (LEVI): Both legs broken -- movement/attack refused.
+13:22:50.433 "The voices! The voices! Get them out of my head!!" you moan, holding your head in pain.
+13:22:50.433 13:22:50:434 [8892] [99] |(384423|72%)|[ [ ?????? rl1 stu Ll2 ANO ]]  
+ 
+13:22:50.439 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:50.439 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:50.515 (MNEM): [explore] [swarm] free again -- re-sending the move -> sw.
+13:22:50.516 Your left leg feels stronger and healthier.
+13:22:50.566 With a bubbling groan, an errant magma elemental hammers its molten fist into your left leg with bone-cracking force.
+13:22:50.566 Health lost: 1076 (physical blunt).
+13:22:50.568 Your blood seethes as deadly venom infects your system.
+13:22:50.569 You are confused as to the effects of the venom.
+13:22:50.570 You parry the assault to your left leg with a deft manoeuvre.
+13:22:50.570 With a sluggish lurch, an errant magma elemental tears into its molten flesh and throws a handful of searing liquid 
+------------ stone at you.
+13:22:50.571 Health lost: 2482 (fire).
+13:22:50.571 Your blood seethes as deadly venom infects your system.
+13:22:50.571 You are confused as to the effects of the venom.
+13:22:50.572 13:22:50:572 [5334] [99] |(384423|72%)|[ [ ??????? rl1 ll1 stu ANO ]]  
+13:22:50.661 13:22:50:662 [5334] [99] |(384423|72%)|[ [ ???????? rl1 ll1 stu ANO ]]  
+13:22:50.667 Both of your legs must be free and unhindered to do that.
+13:22:50.667 (MNEM): [explore] [swarm] move refused -- both legs broken; re-sending sw the moment we can move.
+13:22:50.667 (LEVI): Both legs broken -- movement/attack refused.
+13:22:50.667 Both of your legs must be free and unhindered to do that.
+13:22:50.667 (LEVI): Both legs broken -- movement/attack refused.
+13:22:50.668 13:22:50:668 [5334] [99] |(384423|72%)|[ [ ???????? rl1 ll1 stu ANO ]]  
+ 
+13:22:50.673 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:50.673 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:50.749 (MNEM): [explore] [swarm] free again -- re-sending the move -> sw.
+13:22:50.750 Food is no longer repulsive to you.
+13:22:50.750 [RIFT]: -1 Plumbum. Remaining: 7452.
+13:22:50.751 You eat a plumbum flake.
+13:22:50.752 You aren't such a complete idiot anymore.
+13:22:50.752 You eat a potash crystal.
+13:22:50.753 You feel your health and mana replenished.
+13:22:50.753 13:22:50:753 [10375] [100] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+13:22:50.901 13:22:50:902 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+13:22:50.909 Both of your legs must be free and unhindered to do that.
+13:22:50.909 (MNEM): [explore] [swarm] move refused -- both legs broken; re-sending sw the moment we can move.
+13:22:50.909 (LEVI): Both legs broken -- movement/attack refused.
+13:22:50.909 Both of your legs must be free and unhindered to do that.
+13:22:50.909 (LEVI): Both legs broken -- movement/attack refused.
+13:22:50.910 13:22:50:910 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+ 
+13:22:50.915 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:50.915 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:51.167 (MNEM): [explore] [swarm] free again -- re-sending the move -> sw.
+13:22:51.168 You are dismayed as the corpse of a massive gohlbrorn turns to dust in your hands.
+13:22:51.169 13:22:51:169 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+13:22:51.317 13:22:51:318 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+13:22:51.323 Both of your legs must be free and unhindered to do that.
+13:22:51.323 (MNEM): [explore] [swarm] move refused -- both legs broken; re-sending sw the moment we can move.
+13:22:51.323 (LEVI): Both legs broken -- movement/attack refused.
+13:22:51.324 Both of your legs must be free and unhindered to do that.
+13:22:51.324 (LEVI): Both legs broken -- movement/attack refused.
+13:22:51.324 13:22:51:324 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+ 
+13:22:51.330 (MNEM): [explore] [swarm] free again -- re-sending the move -> sw.
+13:22:51.330 Your mind is able to focus once again.
+13:22:51.330 13:22:51:330 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+ 
+13:22:51.334 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:51.334 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:51.469 13:22:51:471 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+13:22:51.477 Both of your legs must be free and unhindered to do that.
+13:22:51.477 (MNEM): [explore] [swarm] move refused -- both legs broken; re-sending sw the moment we can move.
+13:22:51.477 (LEVI): Both legs broken -- movement/attack refused.
+13:22:51.477 Both of your legs must be free and unhindered to do that.
+13:22:51.477 (LEVI): Both legs broken -- movement/attack refused.
+13:22:51.477 13:22:51:477 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ll1 ]]  
+ 
+13:22:51.481 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:51.481 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:51.648 (MNEM): [explore] [swarm] free again -- re-sending the move -> sw.
+13:22:51.799 13:22:51:799 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ]]  
+13:22:51.805 Both of your legs must be free and unhindered to do that.
+13:22:51.805 Both of your legs must be free and unhindered to do that.
+13:22:51.805 13:22:51:805 [10375] [99] |(384423|72%)|[ [ ???????? rl1 ]]  
+ 
+13:22:51.809 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:51.809 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:22:52.198 The roaring inferno engulfs you as you fight to find a way out.
+13:22:52.199 Health lost: 1064 (fire).
+
+# 2026-12-10_132307.txt, source lines 1290-1308
+13:22:59.303 Damage dealt: 62 (poison).
+13:22:59.310 13:22:59:310 [4109] [100] |(384423|63%)|[ [ ???????????? ]]  
+13:22:59.364 13:22:59:364 [4109] [100] |(384423|63%)|[ [ ???????????? ]]  
+ 
+13:22:59.371 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:22:59.789 13:22:59:789 [10195] [100] |(384423|63%)|[ [ ???????????? ]]  
+13:23:00.265 Time wreaks ruin upon an errant magma elemental, deteriorating before your eyes.
+13:23:00.266 Damage dealt: 537 (psychic).
+13:23:00.275 Your mind is bolstered as your enemies break.
+13:23:00.275 Damage dealt: 88 (poison).
+13:23:00.275 13:23:00:275 [10195] [100] |(384423|63%)|[ [ ???????????? ]]  
+13:23:00.275 (((((((((((((((((((( BALANCE: 2.163 ))))))))))))))))))))
+13:23:00.362 Both of your legs must be free and unhindered to do that.
+13:23:00.363 Both of your legs must be free and unhindered to do that.
+13:23:00.363 13:23:00:363 [10195] [100] |(384423|63%)|[ [ ???????????? ll1 ]]  
+ 
+13:23:00.367 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:23:00.760 Health lost: 20 (raw).
+13:23:00.760 [[ BLEED 20 ]]
+
+# 2026-12-10_132307.txt, source lines 1410-1439
+13:23:06.982 Health lost: 1332 (fire).
+13:23:06.982 Your blood seethes as deadly venom infects your system.
+13:23:06.982 You are confused as to the effects of the venom.
+13:23:06.984 Health lost: 859 (physical cutting).
+13:23:06.984 (LEVI): HEALTH HIDDEN (recklessness): the prompt and GMCP read full. Using an estimate: 3665/17375 (21%; the last 
+------------ reading, 0 s old; sip line 80% (sent: curing siphealth 80)).
+13:23:06.984 Your blood seethes as deadly venom infects your system.
+13:23:06.984 You are confused as to the effects of the venom.
+13:23:06.985 An errant magma elemental rakes stony claws into your flesh, tearing open wounds that sizzle and burn.
+13:23:06.985 Health lost: 1474 (fire).
+13:23:06.985 You were afflicted with anorexia, deafness, selarnia, shyness, and stupidity when you died.
+13:23:06.985 You have been slain by an errant magma elemental.
+13:23:06.985 (mapper): Speedwalking paused.
+13:23:07.802 
+13:23:06.985 (LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+13:23:06.985 (LEVI): Bashing finished. Started at (133 (65.44%) / 3290762g) and bashed for 174.84 minutes. 
+13:23:06.985 [Armour]: Basher disabled -- swapping to 'pvp'
+13:23:06.985 [Armour]: Basher disabled -- swapping to 'pvp'
+13:23:06.985 [Armour]: Already swapping. Please wait.
+13:23:06.985 (MNEM): [explore] [swarm] reset (basher disabled).
+13:23:06.985 (LEVI): DEATH DETECTED! Basher disabled. Queues cleared. Auto-rotation OFF.
+13:23:06.985 (MNEM): [explore] slain by an errant magma elemental -- stopping the sweep.
+13:23:06.985 (LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+13:23:06.985 (LEVI): Bashing finished. Started at (133 (65.44%) / 3290762g) and bashed for 0.00 minutes. 
+13:23:06.985 [Armour]: Basher disabled -- swapping to 'pvp'
+13:23:06.985 [Armour]: Already swapping. Please wait.
+13:23:06.985 [Armour]: Basher disabled -- swapping to 'pvp'
+13:23:06.985 [Armour]: Already swapping. Please wait.
+13:23:06.985 (MNEM): [explore] off (slain).
+13:23:07.802 You have lost 1750 experience.
+
+# 2026-12-10_132522.txt, source lines 2108-2164
+13:24:47.762 You sink your fangs into an unbound magma elemental, injecting just the proper amount of camus.
+13:24:47.763 Damage dealt: 1272 (poison).
+13:24:47.770 Your vicious attack cleaves to a nearby enemy.
+13:24:47.771 Damage dealt: 53 (poison).
+13:24:47.779 Balance used: 2.5s.
+ 
+13:24:48.751 (MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (DISENGAGE (incoming damage) -- breaking off).
+13:24:48.751 (MNEM): [explore] [swarm] DISENGAGE (incoming damage) -- breaking off -> n.
+13:24:48.751 (MNEM): [explore] [swarm] DISENGAGE (incoming damage) -- breaking off rather than trading.
+13:24:48.753 (MNEM): [explore] [swarm] DYING FAST -- 77% and ~5.8s to live at this rate -- the escape already under way has it 
+------------ (waiting: off balance).
+13:24:48.753 An unbound magma elemental flattens itself against the ground before erupting upward, shattering stone and kicking 
+------------ molten debris into the air.
+13:24:48.754 Health lost: 2529 (fire).
+13:24:48.755 Your blood seethes as deadly venom infects your system.
+13:24:48.755 You are confused as to the effects of the venom.
+13:24:48.757 You are confused as to the effects of the venom.
+13:24:48.757 13:24:48:758 [13379] [99] |(63197|99%)|[ [ ??? ]]  
+13:24:48.811 You may eat another plant or mineral.
+13:24:48.812 13:24:48:812 [13379] [99] |(63197|99%)|[ [ ???? ]]  
+13:24:48.915 13:24:48:916 [13379] [99] |(63197|99%)|[ [ ???? ]]  
+ 
+13:24:48.925 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:24:49.032 An unbound magma elemental screams out in agony, struck by the effects of a vicious venom.
+13:24:49.033 Your mind is bolstered as your enemies break.
+13:24:49.034 An unbound magma elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only memory.
+13:24:49.034 Damage dealt: 10680 (poison).
+13:24:49.034 Your vicious attack cleaves to a nearby enemy.
+13:24:49.035 Damage dealt: 53 (poison).
+13:24:49.042 13:24:49:043 [13379] [100] |(63197|93%)|[ [ ???? ]]  
+13:24:49.211 You are no longer stunned.
+13:24:49.211 13:24:49:213 [13379] [100] |(63197|93%)|[ [ ???? ]]  
+13:24:49.401 Truthseeker Ronoa has battered Murray to death in the Oniar Estate.
+13:24:49.401 Kill breakdown for Murray (1): Ronoa.
+13:24:49.403 13:24:49:403 [13379] [100] |(63197|93%)|[ [ ???? ]]  
+13:24:49.960 Time wreaks ruin upon an unbound magma elemental, deteriorating before your eyes.
+13:24:49.960 Damage dealt: 645 (psychic).
+13:24:49.968 Damage dealt: 29 (poison).
+13:24:49.974 13:24:49:974 [13379] [100] |(63197|92%)|[ [ ???? ]]  
+13:24:49.974 (((((((((((((((((((( BALANCE: 2.34 ))))))))))))))))))))
+13:24:50.110 You bunch your powerful muscles and launch yourself in a majestic leap northwards.
+13:24:50.110 Atop a jagged ridge.
+13:24:50.110 The stars twinkle in the clear night sky. The area is ablaze!
+13:24:50.111 You see exits leading east and south.
+13:24:50.111 Balance used: 1.0s.
+13:24:50.111 13:24:50:111 [13379] [100] |(63197|92%)|[ [ ???? ]]  
+ 
+13:24:50.619 (MNEM): [explore] [swarm] no DIAGNOSE yet: DYING FAST 0.7s ago: the escape goes first.
+13:24:50.619 (MNEM): [explore] [swarm] in the funnel room -- fighting what follows (window 2s).
+13:24:50.667 Like a molten tide, an unbound magma elemental flows in from the south.
+13:24:50.668 13:24:50:668 [13379] [100] |(63197|92%)|[ [ ???? ]] 
+13:24:50.668 (LEVI): DANGER: cannot leave this room -- a disengage started 1.9s ago. 
+13:24:50.725 Atop a jagged ridge.
+13:24:50.725 The stars twinkle in the clear night sky. The area is ablaze! Heat distorts the air around an unbound magma elemental as
+------------ it undulates across the ground.
+13:24:50.725 You see exits leading east and south.
+13:24:50.725 13:24:50:725 [13379] [100] |(63197|92%)|[ [ ???? ]]  
+
+# 2026-12-10_132522.txt, source lines 2318-2326
+13:24:56.817 Your blood seethes as deadly venom infects your system.
+13:24:56.817 You are confused as to the effects of the venom.
+13:24:56.818 13:24:56:819 [11745] [99] |(63197|92%)|[ [ ?????????? ]]  
+ 
+13:24:56.958 (MNEM): [explore] [swarm] DYING FAST -- 67% and ~5.3s to live at this rate -- NOT leaving: we already left one room -- 
+------------ what is in this one we kill.
+13:24:56.962 You feel the power of the venom camus flowing through your veins.
+13:24:56.963 13:24:56:963 [11745] [99] |(63197|92%)|[ [ ??????????? ]]  
+13:24:56.970 Time wreaks ruin upon an unbound magma elemental, deteriorating before your eyes.
+
+# 2026-12-10_132522.txt, source lines 2608-2625
+13:25:08.500 You twist and turn as you attempt to escape from your entanglement.
+13:25:08.501 13:25:08:501 [5454] [100] |(63197|92%)|[ [ ?????????????? web ]]  
+13:25:09.242 You may eat another bit of irid moss or potash.
+13:25:09.242 13:25:09:243 [5454] [99] |(63197|92%)|[ [ ?????????????? web ]]  
+13:25:09.370 Sticky strands of webbing cling to you, making that impossible.
+13:25:09.370 You cannot do that because both of your arms must be whole and unbound.
+13:25:09.370 (LEVI): Arms bound (web/entangled/bound) -- weapon attack refused; battlerage and pet still ride.
+13:25:09.370 You eat a potash crystal.
+13:25:09.371 You feel your health and mana replenished.
+13:25:09.371 13:25:09:371 [6844] [100] |(63197|92%)|[ [ ?????????????? web ]]  
+ 
+13:25:09.507 (MNEM): [explore] [swarm] DYING FAST -- 39% and ~4.9s to live at this rate -- NOT leaving: we already left one room -- 
+------------ what is in this one we kill.
+13:25:09.657 You feel the power of the venom camus flowing through your veins.
+13:25:09.658 13:25:09:658 [6844] [100] |(63197|92%)|[ [ ?????????????? ]]  
+13:25:09.662 You sink your fangs into an unbound magma elemental, injecting just the proper amount of camus.
+13:25:09.663 Your mind is bolstered as your enemies break.
+13:25:09.663 An unbound magma elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only memory.
+
+# 2026-12-10_132522.txt, source lines 2702-2838
+13:25:12.237 Bursts of heat ripple across a bubbling magma slime as it crashes into you.
+13:25:12.239 Health lost: 295 (fire).
+13:25:12.239 Your blood seethes as deadly venom infects your system.
+13:25:12.240 Your coarse skin prevents slickness.
+13:25:12.240 You are confused as to the effects of the venom.
+13:25:12.241 You are confused as to the effects of the venom.
+13:25:12.242 13:25:12:242 [4804] [100] |(63197|92%)|[ [ ???????????????? ]]  
+ 
+13:25:12.323 (MNEM): [explore] [swarm] the swarm followed (3) outdoors -- FLY-KITE (land/hit/fly each balance).
+13:25:12.380 (MNEM): [explore] [swarm] LOW HP (27%) -- staying airborne to recover.
+13:25:12.382 (MNEM): [explore] [swarm] DISENGAGE (incoming damage) -- holding altitude until clean.
+13:25:12.385 13:25:12:385 [4804] [100] |(63197|92%)|[ [ ????????????????? ]]  
+13:25:12.666 You are no longer stunned.
+13:25:12.668 13:25:12:668 [4804] [100] |(63197|92%)|[ [ ????????????????? ]]  
+13:25:12.771 The roaring inferno engulfs you as you fight to find a way out.
+13:25:12.772 Health lost: 1064 (fire).
+13:25:12.772 13:25:12:773 [3740] [100] |(63197|92%)|[ [ ????????????????? ]]  
+13:25:12.865 Health lost: 67 (raw).
+13:25:12.865 [[ BLEED 67 ]]
+13:25:13.051 Time wreaks ruin upon an unbound magma elemental, deteriorating before your eyes.
+13:25:13.052 Damage dealt: 831 (psychic).
+13:25:13.058 Damage dealt: 36 (poison).
+13:25:13.065 An unbound magma elemental screams out in agony, struck by the effects of a vicious venom.
+13:25:13.065 Damage dealt: 1564 (poison).
+13:25:13.071 Your vicious attack cleaves to a nearby enemy.
+13:25:13.072 Your mind is bolstered as your enemies break.
+13:25:13.072 Damage dealt: 1040 (poison).
+13:25:13.072 13:25:13:072 [3673] [100] |(63197|92%)|[ [ ????????????????? ]]  
+13:25:13.438 Lurching forward, a bubbling magma slime wraps around you in a molten embrace.
+13:25:13.439 Health lost: 318 (fire).
+13:25:13.439 Your blood seethes as deadly venom infects your system.
+13:25:13.439 You are confused as to the effects of the venom.
+13:25:13.440 13:25:13:440 [5337] [100] |(63197|92%)|[ [ ????????????????? web ]]  
+13:25:13.541 Your lungs have recovered enough to smoke another mineral or plant.
+13:25:13.542 You may utilise the tree tattoo again.
+13:25:13.542 13:25:13:542 [5337] [100] |(63197|92%)|[ [ ?????????????????? web ]]  
+13:25:13.648 You begin to struggle free of your entanglement.
+13:25:13.648 Balance used: 0.8s.
+13:25:13.648 13:25:13:648 [5337] [100] |(63197|92%)|[ [ ?????????????????? web ]]  
+13:25:13.939 An unbound magma elemental flattens itself against the ground before erupting upward, shattering stone and kicking 
+------------ molten debris into the air.
+13:25:13.940 Health lost: 2916 (fire).
+13:25:13.942 Your blood seethes as deadly venom infects your system.
+13:25:13.942 You are confused as to the effects of the venom.
+13:25:13.942 Your immunity shields you from paralysis.
+13:25:13.942 You are confused as to the effects of the venom.
+13:25:13.943 13:25:13:943 [2421] [100] |(63197|92%)|[ [ ??????????????????? web ]]  
+ 
+13:25:14.381 (MNEM): [explore] [swarm] no DIAGNOSE yet: DYING FAST 0.4s ago: the escape goes first.
+13:25:14.388 You are no longer stunned.
+13:25:14.388 13:25:14:388 [2421] [100] |(63197|92%)|[ [ ???????????????????? web ]]  
+13:25:14.429 13:25:14:429 [2421] [100] |(63197|92%)|[ [ ???????????????????? web ]]  
+13:25:14.525 13:25:14:525 [2421] [100] |(63197|92%)|[ [ ???????????????????? web ]]  
+13:25:14.525 (((((((((((((((((((( BALANCE: 2.522 ))))))))))))))))))))
+13:25:14.541 Sticky strands of webbing cling to you, making that impossible.
+13:25:14.541 13:25:14:541 [2421] [100] |(63197|92%)|[ [ ???????????????????? web ]]  
+13:25:14.612 13:25:14:612 [5968] [100] |(63197|92%)|[ [ ???????????????????? web ]]  
+13:25:15.261 You may eat another bit of irid moss or potash.
+13:25:15.262 13:25:15:262 [5968] [100] |(63197|92%)|[ [ ???????????????????? web ]]  
+13:25:15.467 Lurching forward, a bubbling magma slime wraps around you in a molten embrace.
+13:25:15.468 Health lost: 375 (fire).
+13:25:15.469 Your blood seethes as deadly venom infects your system.
+13:25:15.469 You are confused as to the effects of the venom.
+13:25:15.470 13:25:15:470 [5593] [100] |(63197|92%)|[ [ ???????????????????? web ]]  
+13:25:15.611 You twist and turn as you attempt to escape from your entanglement.
+13:25:15.612 13:25:15:612 [5593] [100] |(63197|92%)|[ [ ????????????????????? web ]]  
+13:25:15.930 You swoon as you suffer a toxic relapse.
+13:25:15.931 Your limbs grow heavy and you groan feebly.
+13:25:15.931 13:25:15:931 [5593] [100] |(63197|92%)|[ [ ????????????????????? scy web ]]  
+13:25:16.022 Fire erupts from an unbound magma elemental as it contracts suddenly, throwing heat and pressure outward in a shockwave 
+------------ of flame.
+13:25:16.024 Health lost: 2722 (fire).
+13:25:16.024 Your blood seethes as deadly venom infects your system.
+13:25:16.025 You are confused as to the effects of the venom.
+13:25:16.025 Your insomnia has cleared up.
+13:25:16.026 13:25:16:026 [2871] [100] |(63197|92%)|[ [ ????????????????????? scy prone web ]]  
+13:25:16.124 You have smoked the last traces of malachite in a long, elegant ebony pipe.
+13:25:16.125 Sticky strands of webbing cling to you, making that impossible.
+13:25:16.125 You cannot do that because both of your arms must be whole and unbound.
+13:25:16.125 (LEVI): Arms bound (web/entangled/bound) -- weapon attack refused; battlerage and pet still ride.
+13:25:16.126 13:25:16:126 [3739] [100] |(63197|92%)|[ [ ????????????????????? scy prone web ]]  
+13:25:16.132 Sticky strands of webbing cling to you, making that impossible.
+13:25:16.133 You cannot do that because both of your arms must be whole and unbound.
+13:25:16.133 (LEVI): Arms bound (web/entangled/bound) -- weapon attack refused; battlerage and pet still ride.
+13:25:16.133 13:25:16:134 [3739] [100] |(63197|92%)|[ [ ????????????????????? scy prone web ]]  
+13:25:16.138 13:25:16:139 [3739] [100] |(63197|92%)|[ [ ????????????????????? scy prone web ]]  
+13:25:16.384 13:25:16:384 [3739] [100] |(63197|92%)|[ [ ????????????????????? scy prone web ]]  
+13:25:16.583 Both of your legs must be free and unhindered to do that.
+13:25:16.583 13:25:16:583 [3739] [100] |(63197|92%)|[ [ ????????????????????? scy ll1 prone ]]  
+13:25:16.664 Both of your legs must be free and unhindered to do that.
+13:25:16.664 You must be standing first.
+13:25:16.665 13:25:16:665 [3739] [100] |(63197|92%)|[ [ ????????????????????? scy ll1 prone ]]  
+13:25:16.671 You eat a ferrum flake.
+13:25:16.671 Your blood regains its ability to clot.
+13:25:16.671 [RIFT]: -1 Malachite. Remaining: 9492.
+13:25:16.673 You fill your pipe with a pinch of ground malachite.
+13:25:16.673 You touch the tree of life tattoo.
+13:25:16.673 You no longer will inspire disloyalty among friends.
+13:25:16.673 By the grace of Life's Primordial Mother, your tree tattoo surges with empowered vitality.
+13:25:16.673 You feel the barrier that separated you from your animal consciousness has dissipated.
+13:25:16.674 You eat a potash crystal.
+13:25:16.674 You feel your health and mana replenished.
+13:25:16.674 13:25:16:674 [5129] [100] |(63197|92%)|[ [ ????????????????????? scy ]]  
+13:25:16.918 13:25:16:918 [5129] [100] |(63197|92%)|[ [ ????????????????????? scy ]]  
+13:25:17.009 The ring of shining metal carries you up into the skies.
+13:25:17.010 Flying above Atop a jagged ridge.
+13:25:17.010 The stars twinkle in the clear night sky. The area is ablaze!
+13:25:17.010 You see exits leading east and south.
+13:25:17.010 Balance used: 2.0s.
+13:25:17.010 13:25:17:010 [5129] [100] |(63197|92%)|[ [ ????????????????????? scy ]] 
+13:25:17.010 (LEVI): YOU ARE FLYING  
+13:25:17.438 You swoon as you suffer a toxic relapse.
+13:25:17.649 Your lungs have recovered enough to smoke another mineral or plant.
+13:25:17.649 13:25:17:649 [5129] [99] |(63197|92%)|[ [ ????????????????????? scy ]] 
+13:25:17.649 (LEVI): YOU ARE FLYING  
+13:25:17.785 You are engulfed in smoke from the inferno below.
+13:25:17.786 Health lost: 725 (asphyxiation).
+13:25:17.787 13:25:17:787 [4404] [99] |(63197|92%)|[ [ ????????????????????? scy ]] 
+13:25:17.787 (LEVI): YOU ARE FLYING  
+13:25:17.871 An unbound magma elemental flies up to your level from below.
+13:25:17.871 (MNEM): [explore] [swarm] hover compromised (a flyer followed us up) -- no flying this ripple; fighting instead of 
+------------ waiting.
+13:25:17.872 13:25:17:872 [4404] [99] |(63197|92%)|[ [ ????????????????????? scy ]] 
+13:25:17.872 (LEVI): DANGER: cannot leave this room -- a disengage started 5.5s ago.
+13:25:17.872 (LEVI): NO SHIELD: no last stand -- an unbound magma elemental breaks shields.
+13:25:17.872 (LEVI): DANGER: Extreme incoming damage in no-flee area -- not leaving (a disengage started 5.5s ago), fighting on.
+13:25:17.872 (LEVI): YOU ARE FLYING  
+13:25:18.020 You feel the power of the venom camus flowing through your veins.
+13:25:18.020 13:25:18:021 [4404] [99] |(63197|92%)|[ [ ????????????????????? scy ]] 
+13:25:18.020 (LEVI): YOU ARE FLYING  
+13:25:18.025 You swoon as you suffer a toxic relapse.
+13:25:18.025 Your insomnia has cleared up.
+13:25:18.026 13:25:18:026 [4404] [99] |(63197|92%)|[ [ ????????????????????? scy ]] 
+13:25:18.026 (LEVI): YOU ARE FLYING  
+13:25:18.034 Your bones shudder as an unbound magma elemental lurches forward, slamming into you in a burst of hot embers.
+13:25:18.034 Health lost: 1226 (physical blunt).
+13:25:18.034 Your blood seethes as deadly venom infects your system.
+
+# 2026-12-10_132522.txt, source lines 2888-2974
+13:25:19.099 You feel the power of the venom camus flowing through your veins.
+13:25:19.099 13:25:19:099 [4277] [96] |(63197|92%)|[ [ ????????????????????????? ]] 
+13:25:19.099 (LEVI): YOU ARE FLYING  
+ 
+13:25:20.096 (LEVI): DANGER: cannot leave this room -- a disengage started 7.7s ago.
+13:25:20.097 (MNEM): [explore] [swarm] LETHAL HIT -- one attack here took 4291 (17s ago) and we have 4277; leaving although we 
+------------ already left one room.
+13:25:20.097 (MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (LOW HP (24%) -- retreating to recover).
+13:25:20.098 (MNEM): [explore] [swarm] LOW HP (24%) -- retreating to recover -> s.
+13:25:20.098 An unbound magma elemental screams out in agony, struck by the effects of a vicious venom.
+13:25:20.099 Your mind is bolstered as your enemies break.
+13:25:20.099 An unbound magma elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only memory.
+13:25:20.099 Damage dealt: 6568 (poison).
+13:25:20.099 Your vicious attack cleaves to a nearby enemy.
+13:25:20.100 Damage dealt: 65 (poison).
+13:25:20.106 13:25:20:106 [4277] [100] |(63197|92%)|[ [ ????????????????????????? ]] 
+13:25:20.106 (LEVI): YOU ARE FLYING  
+13:25:20.160 Your bones shudder as an unbound magma elemental lurches forward, slamming into you in a burst of hot embers.
+13:25:20.161 Health lost: 1290 (physical blunt).
+13:25:20.162 Your blood seethes as deadly venom infects your system.
+13:25:20.162 You are confused as to the effects of the venom.
+13:25:20.162 Health lost: 1628 (fire).
+13:25:20.163 Your blood seethes as deadly venom infects your system.
+13:25:20.164 You are confused as to the effects of the venom.
+13:25:20.164 13:25:20:164 [1359] [100] |(63197|92%)|[ [ bld(106) ?????????????????????????? ]] 
+13:25:20.164 (LEVI): YOU ARE FLYING  
+13:25:20.169 You may eat another plant or mineral.
+13:25:20.169 13:25:20:169 [1359] [100] |(63197|92%)|[ [ bld(106) ??????????????????????????? ]] 
+13:25:20.169 (LEVI): YOU ARE FLYING  
+13:25:20.276 13:25:20:276 [1359] [100] |(63197|92%)|[ [ bld(106) ??????????????????????????? stun ]] 
+13:25:20.276 (LEVI): YOU ARE FLYING  
+ 
+13:25:20.289 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+13:25:20.502 You are no longer stunned.
+13:25:20.502 13:25:20:503 [1359] [100] |(63197|92%)|[ [ bld(106) ??????????????????????????? ]] 
+13:25:20.502 (LEVI): YOU ARE FLYING  
+13:25:20.589 You eat an aurum flake.
+13:25:20.589 Your limbs strengthen and you feel stronger.
+13:25:20.590 You clot your wounds 6 times.
+13:25:20.590 13:25:20:590 [1359] [96] |(63197|92%)|[ [ ??????????????????????????? ]] 
+13:25:20.590 (LEVI): YOU ARE FLYING  
+13:25:21.045 Your mind is able to focus once again.
+13:25:21.045 13:25:21:045 [1359] [96] |(63197|92%)|[ [ ??????????????????????????? ]] 
+13:25:21.045 (LEVI): YOU ARE FLYING  
+13:25:21.127 Time wreaks ruin upon an unbound magma elemental, deteriorating before your eyes.
+13:25:21.129 Damage dealt: 486 (psychic).
+13:25:21.136 Damage dealt: 19 (poison).
+13:25:21.142 13:25:21:142 [1359] [96] |(63197|92%)|[ [ ??????????????????????????? ]] 
+13:25:21.142 (LEVI): YOU ARE FLYING  
+13:25:21.142 (((((((((((((((((((( BALANCE: 2.365 ))))))))))))))))))))
+13:25:21.357 Both of your legs must be free and unhindered to do that.
+13:25:21.357 Both of your legs must be free and unhindered to do that.
+13:25:21.357 13:25:21:357 [1359] [96] |(63197|92%)|[ [ ??????????????????????????? ll1 ]] 
+13:25:21.357 (LEVI): YOU ARE FLYING  
+ 
+13:25:21.361 (MNEM): [explore] [swarm] escape move fired from the free queue.
+13:25:22.068 Time wreaks ruin upon an unbound magma elemental, deteriorating before your eyes.
+13:25:22.070 Damage dealt: 486 (psychic).
+13:25:22.077 Damage dealt: 19 (poison).
+13:25:22.083 13:25:22:083 [1359] [96] |(63197|92%)|[ [ ??????????????????????????? ]] 
+13:25:22.083 (LEVI): YOU ARE FLYING  
+13:25:22.152 You may eat another plant or mineral.
+13:25:22.154 13:25:22:154 [1359] [96] |(63197|92%)|[ [ ??????????????????????????? ]] 
+13:25:22.154 (LEVI): YOU ARE FLYING  
+13:25:22.250 Fire erupts from an unbound magma elemental as it contracts suddenly, throwing heat and pressure outward in a shockwave 
+------------ of flame.
+13:25:22.250 Health lost: 1359 (fire).
+13:25:22.251 You were afflicted with blindness, deafness, and shyness when you died.
+13:25:22.251 You have been slain by an unbound magma elemental.
+13:25:22.251 (mapper): Speedwalking paused.
+13:25:23.060 
+13:25:22.251 (LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+13:25:22.251 (LEVI): Bashing finished. Started at (133 (68.59%) / 3398921g) and bashed for 0.75 minutes. 
+13:25:22.251 [Armour]: Basher disabled -- swapping to 'pvp'
+13:25:22.251 [Armour]: Basher disabled -- swapping to 'pvp'
+13:25:22.251 [Armour]: Already swapping. Please wait.
+13:25:22.251 (MNEM): [explore] [swarm] reset (basher disabled).
+13:25:22.251 (LEVI): DEATH DETECTED! Basher disabled. Queues cleared. Auto-rotation OFF.
+13:25:22.251 (MNEM): [explore] slain by an unbound magma elemental -- stopping the sweep.
+13:25:22.251 (LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+13:25:22.251 (LEVI): Bashing finished. Started at (133 (68.59%) / 3398921g) and bashed for 0.00 minutes. 
+13:25:22.251 [Armour]: Basher disabled -- swapping to 'pvp'
+13:25:22.251 [Armour]: Already swapping. Please wait.
+13:25:22.251 [Armour]: Basher disabled -- swapping to 'pvp'
+13:25:22.251 [Armour]: Already swapping. Please wait.
+13:25:22.251 (MNEM): [explore] off (slain).
+13:25:23.060 You have lost 1750 experience.
+
+# 2026-12-10_132522.txt, source lines 1-1
+# ripple 38, slain by an unbound magma elemental, Serpent, v4.7.651

@@ -33,7 +33,21 @@ colorTriggerBgColor: '#000000'
 patterns:
 - pattern: Both of your legs must be free and unhindered to do that.
   type: 3
+- pattern: ^Your (left|right) leg feels stronger and healthier\.
+  type: 1
 ]]--
+
+-- The game's line outranks the tracker (2026-12-10, ripple 38). Give a watched escape
+-- its refusal even with ONE leg or no affliction key at all. The swarm distinguishes
+-- the STAND before a tumble, replaces a refused leap once, and clears its bounded
+-- evidence on the mend line. No new saved afflictions are invented here.
+local M = ataxia and ataxia.mnemosyne
+local text = line or (matches and matches[1])
+if M and M.swarm and M.swarm.onMoveLine then
+	local handled = M.swarm.onMoveLine(text)
+	if handled then return "the swarm handled the leg line" end
+end
+if type(text) == "string" and text:find("^Your ") then return "a mend is not an attack refusal" end
 
 --[[
     THE LEG TWIN OF 344 (v4.7.167) -- and the more dangerous of the two.
@@ -86,7 +100,6 @@ end
 -- the STAND's refusal: it prints before "You begin to tumble". The tumble needs no legs (ABADMIN
 -- Tumbling: "Requires legs: 0"; the user), so it goes on. Parking it here and re-sending would
 -- send a second tumble, and a second tumble cancels the first (v4.7.243).
-local M = ataxia and ataxia.mnemosyne
 if M and M.swarm and M.swarm.tumbleSentRecently and M.swarm.tumbleSentRecently() then
 	if M.echo then M.echo("<grey>legs broken -- the stand was refused; the tumble goes on.<reset>") end
 	return

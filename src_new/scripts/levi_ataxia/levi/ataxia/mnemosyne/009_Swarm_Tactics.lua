@@ -599,7 +599,8 @@ end
 local function legOut(side)
   local a = ataxia and ataxia.afflictions
   if not a then return false end
-  for _, k in ipairs({ "broken" .. side .. "leg", "damaged" .. side .. "leg", "mangled" .. side .. "leg" }) do
+  -- The prompt uses ll1/rl1 for BOTH crippled* and broken* (008_Affliction_Colouring).
+  for _, k in ipairs({ "crippled" .. side .. "leg", "broken" .. side .. "leg", "damaged" .. side .. "leg", "mangled" .. side .. "leg" }) do
     local v = a[k]
     if v and v ~= 0 then return true end
   end
@@ -609,7 +610,41 @@ function S._legsOut() return legOut("left") and legOut("right") end
 -- ONE LEG OUT (v4.7.448, from a death). With one broken leg and prone, the game refused BOTH the
 -- stand and the leap ("Both of your legs must be free and unhindered to do that." twice), and the
 -- escape was lost while the python re-webbed us. User: "tumble at that point". S.moveVerb tumbles.
-function S._oneLegOut() return legOut("left") or legOut("right") end
+local LEG_REFUSAL_MAX = 10 -- seconds; the game's refusal outranks our missing affliction key
+local function legRefusalActive()
+  local at = tonumber(ataxiaTemp and ataxiaTemp.swarmLegRefusedAt)
+  if not at then return false, "no escape leg refusal" end
+  local age = now() - at
+  if age < 0 or age >= LEG_REFUSAL_MAX then
+    ataxiaTemp.swarmLegRefusedAt = nil
+    return false, "the escape leg refusal expired"
+  end
+  return true
+end
+function S._oneLegOut() return legRefusalActive() or legOut("left") or legOut("right") end
+
+-- Only a move we sent can own a leg refusal. In particular, STAND before a walk or a
+-- tumble does not prove that move failed. Keep this evidence off the saved swarm table.
+local function noteLegMove(cmds)
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.swarmLegMove = nil
+  for _, cmd in ipairs(cmds) do
+    local verb, dir = cmd:match("^(%a+) (%a+)$")
+    if verb == "leap" or verb == "tumble" then
+      ataxiaTemp.swarmLegMove = { verb = verb, dir = dir, room = M.map and M.map.current, at = now() }
+      if verb ~= "tumble" then ataxiaTemp.swarmTumbleSentAt = nil end
+    end
+  end
+end
+
+local function legEscapeWalled(dir)
+  local map = M.map
+  local wall = map and map.current and S.wallRaised and S.wallRaised[map.current]
+  if not wall then return false, "no own icewall here" end
+  if wall == true then return true end -- the wall's direction is unknown: no blind tumble
+  local long = map.normDir and map.normDir(dir) or dir
+  return wall == long or wall == dir
+end
 
 -- A TUMBLE WE SENT (v4.7.513). We send `stand;tumble <dir>`. On bad legs the STAND prints "Both of
 -- your legs must be free and unhindered to do that." BEFORE "You begin to tumble", so trigger 345
@@ -2642,6 +2677,7 @@ end
 -- (ataxia_queueChain, ataxia/003). `cmds` is a list. Returns true when it went by alias. Without the
 -- helper (a partial load) it goes out the old way, raw, and says so.
 function S._queueMove(cmds)
+  noteLegMove(cmds)
   if ataxia_queueChain then
     local ok, why = ataxia_queueChain("free", "lvmove", cmds)
     if not ok and why then S._echo("<grey>move sent raw (" .. tostring(why) .. ").") end
@@ -2867,7 +2903,67 @@ local function sayLater(msg)
 end
 
 -- Returns true when the line was about the watched move.
+-- Replace the refused leap, without re-entering the one-retreat decision. The room never
+-- changed. Each command gets its own free-queue entry, including on a lost-move retry.
+local function resendLegEscape(dir)
+  if not M._tacticalArm then return false, "no tactical mover" end
+  if S.moveLocked() then return false, "a tumble is already in flight" end
+  if S._oneLegOut() and legEscapeWalled(dir) then return false, "our icewall blocks the tumble" end
+  local verb = S.moveVerb(dir)
+  S.escapeOn()
+  M._tacticalArm(dir, verb == "tumble" and (tonumber(S.TUMBLE_ARM) or 8) or nil)
+  noteLegMove({ verb .. " " .. dir })
+  sendNoted("queue addclearfull free stand", "the refused escape's replacement")
+  sendNoted("queue add free " .. verb .. " " .. dir, "the refused escape's replacement")
+  S._noteTumbleSent(verb .. " " .. dir)
+  S._watchMove(dir, function() return resendLegEscape(dir) end)
+  if verb == "tumble" and S._oneLegOut() then S._moveWatch.legTumble = true end
+  return true
+end
+
+local function onEscapeLegRefusal()
+  local move = ataxiaTemp and ataxiaTemp.swarmLegMove
+  local cur = M.map and M.map.current
+  if not move or not cur or move.room ~= cur then return false, "no escape sent from this room" end
+  local age = now() - move.at
+  if age < 0 or age >= (tonumber(S.MOVE_WATCH_MAX) or 12) then return false, "the sent escape expired" end
+  if move.handled then return true, "this refused escape was already handled" end
+  local w = S._moveWatch
+  local tumbling = move.verb == "tumble" and (S.tumbleSentRecently() or S.moveLocked())
+  if not tumbling and not (w and w.room == cur and w.dir == move.dir) then
+    return false, "the sent escape is no longer watched"
+  end
+  move.handled = true -- before any send: STAND and LEAP can both print the refusal
+  ataxiaTemp.swarmLegRefusedAt = now()
+  if tumbling then
+    S._decide("stand refused", "the game refused stand on a hurt leg -- the tumble goes on; no second send.", "move")
+    return true, "the stand was refused; the tumble needs no legs"
+  end
+  if legEscapeWalled(move.dir) then
+    -- Keep the panic rule: a tumble cannot cross our own wall. Leave the watch lost so
+    -- the existing escape ladder can choose another door, instead of repeating the leap.
+    w.lost = "the game refused the leap; our icewall blocks the tumble"
+    if M._disarmMove then M._disarmMove() end
+    S._decide("hold", w.lost .. " -- no tumble into our icewall.", "move")
+    return true, w.lost
+  end
+  if M._disarmMove then M._disarmMove() end
+  S._pendingFree = nil
+  local ok, why = resendLegEscape(move.dir)
+  S._decide(ok and "resend move" or "hold", "the game refused the escape's stand/leap on a hurt leg -- "
+    .. (ok and ("re-sending once as tumble " .. move.dir) or tostring(why)) .. ".", "move")
+  return true, why or "the refused leap was replaced by a tumble"
+end
+
 function S.onMoveLine(text)
+  -- Trigger 345 feeds these before consulting the affliction tracker. A mend clears only
+  -- our temporary refusal evidence; real afflictions still choose the next move themselves.
+  if text == "Both of your legs must be free and unhindered to do that." then return onEscapeLegRefusal() end
+  if type(text) == "string" and (text:find("^Your left leg feels stronger and healthier%.")
+      or text:find("^Your right leg feels stronger and healthier%.")) then
+    if ataxiaTemp then ataxiaTemp.swarmLegRefusedAt = nil end
+    return true, "a leg mend cleared the escape refusal"
+  end
   local w = S._moveWatch
   if not w or type(text) ~= "string" then return false end
   local kind = MOVE_REFUSALS[text]
@@ -3046,6 +3142,7 @@ function S.decorate(command, sep, hit)
     -- `queue addclearfull`. Without the helper, or for a chain that cannot be an alias, the old
     -- raw suffix.
     local cmds = S._escapeCmds()
+    noteLegMove(cmds)
     local decorated
     local aliased = ataxia_setChainAlias and ataxia_setChainAlias("lvmove", { "stand", unpack(cmds) })
     if aliased then
@@ -3063,6 +3160,10 @@ function S.decorate(command, sep, hit)
   end
   if S.flying and S.state == "funnel"
      and M.map and M.map.current == S.funnelRoom then -- same guard as the pull: no stale wraps after a forced move
+    if not S._canFly() then
+      S.flying = nil
+      return "land" .. sep .. command -- a late affix list can invalidate an already-started kite
+    end
     return "land" .. sep .. command .. sep .. "fly"
   end
   return command
@@ -4063,7 +4164,27 @@ function S._bound()
   for _, k in ipairs(FLY_BLOCKERS) do if a[k] then return true, k end end
   return false
 end
-function S._canFly() return S._cfg().fly ~= false and not mnemDeluge and not S.grounded and not S._bound() end
+function S._canFly()
+  -- Like _preyAffix: exact current-ripple membership, never a substring or run history.
+  if M.runHasAffix and M.runHasAffix("Airborne") then
+    ataxiaTemp = ataxiaTemp or {}
+    local reason = "airborne affix: every denizen flies -- no fly this ripple"
+    local said = ataxiaTemp.swarmAirborneSaid
+    local ripple = M.run and M.run.ripple
+    if not said or said.run ~= M.run or said.ripple ~= ripple then
+      ataxiaTemp.swarmAirborneSaid = { run = M.run, ripple = ripple }
+      S._decide("no fly", reason, "fly")
+    end
+    return false, reason
+  end
+  if ataxiaTemp then ataxiaTemp.swarmAirborneSaid = nil end
+  if S._cfg().fly == false then return false, "swarm fly is off" end
+  if mnemDeluge then return false, "Deluge: every room is underwater" end
+  if S.grounded then return false, "flight is unsafe on this ripple" end
+  local bound, why = S._bound()
+  if bound then return false, "bound (" .. tostring(why) .. ")" end
+  return true
+end
 
 -- THE GAME'S OWN WORD ON WHETHER WE ARE AIRBORNE (v4.7.321). Flying renames the gmcp room to
 -- "Flying above <room>"; the prompt trigger (318) has echoed "YOU ARE FLYING" off exactly this for
@@ -4309,6 +4430,11 @@ end
 
 -- Already airborne (kiting): convert to a recovery hover in place -- no land/fly churn.
 function S._convertToHover(hp)
+  if M.runHasAffix and M.runHasAffix("Airborne") then
+    local _, why = S._canFly()
+    S.reset(why)
+    return S._beginEscape(why) -- the newly known affix sends this through the ground ladder
+  end
   S.state = "recovering"
   S.recoverStarted = now()
   -- A fresh hover carries no earlier hover's "seen up" (v4.7.321 review): a stale stamp would let
@@ -5003,6 +5129,10 @@ function S.onTick()
     -- this hover's send; the settle runs from the first of those; before any of them, the only
     -- question is the budget.
     if not S.recoverGround then
+      if M.runHasAffix and M.runHasAffix("Airborne") then
+        local _, why = S._canFly()
+        return S._hoverCompromisedTick(why, false)
+      end
       local gUp = S._gmcpFlying()
       if gUp and not S.hoverSeenUpAt then S.hoverSeenUpAt = now() end
       local lineUp = (tonumber(S.flightUpAt) and tonumber(S.flightUpAt) >= (tonumber(S.recoverStarted) or 0))
@@ -5101,6 +5231,8 @@ function S.onTick()
     -- line is captured (022), so on every other fly source this used to re-send
     -- `fly` every tick of a hover that was already airborne.
     if S.flying and not S.flightConfirmed and not S._gmcpFlying() then
+      local canFly, why = S._canFly()
+      if not canFly then return S._hoverCompromisedTick(why, false) end
       S._why("fly again", "the hover's fly is not confirmed (no flight line, gmcp not airborne)")
       S._queueMove({ "stand", "fly" }) -- v4.7.515
     end
@@ -6018,6 +6150,7 @@ function S.reset(reason)
   S.hoverSeenUpAt = nil -- v4.7.321: per-hover evidence
   S._pullRetries = nil
   S._stopMoveWatch("reset") -- v4.7.515: the watch belongs to the tactic
+  if ataxiaTemp then ataxiaTemp.swarmLegMove = nil end
   if S.onTumbleDone then S.onTumbleDone() end
   S.swarmRoom, S.funnelRoom, S.funnelAt = nil, nil, nil
   S.backShort, S.backLong, S.fwdShort = nil, nil, nil
@@ -6046,6 +6179,9 @@ function S.onRipple()
   S._lockRetreats, S._lockReturn, S._lockLeaving = {}, nil, nil -- 2026-12-01: the lock retreat's bound
   if ataxiaTemp then ataxiaTemp.escapeBound = nil end -- 2026-12-07: the escape bound's stalled returns
   S.grounded = nil -- the denizen that dragged us down is left behind with its ripple
+  if ataxiaTemp then
+    ataxiaTemp.swarmLegRefusedAt = nil
+  end
   local ripple = (M.run and tonumber(M.run.ripple)) or 0
   if S._wallsRipple ~= ripple then
     S.wallRaised = {}

@@ -215,6 +215,49 @@ For the session that gets that sentence:
 The first run (2026-12-03) explained the three deaths of one wade. It made one fix (one silent SURVEY is not "we left"), which is in v4.7.566
 after a review: the review corrected one comment and no code. From the third explanation came a second fix, made by hand.
 
+### Reviewed deaths: Serpent, Airborne, 2026-12-10 (vNEXT)
+
+These explanations accompany the deaths list described above. The source is our own client,
+Leviticus, Serpent, v4.7.651. Both saved logs name ripple 38. The excerpts and original line
+ranges are in `kb/raw/live/2026-12-10_airborne_leap_death.txt:1`; the original death headers are at `:8` and `:585`.
+
+- **13:23:06.985, errant magma elemental, file `2026-12-10_132307.txt`. HIGH: an untreated leg
+  refusal.** The game says "Both of your legs must be free and unhindered to do that."
+  beside `ll1`, then repeats the refusal; the death follows (`raw:48`, `:49`, `:204`, `:246`).
+  This has the same missed-refusal failure as the later death. The old `legOut` omitted
+  `crippled*`, and trigger 345 required both legs to appear in its broken/damaged/mangled
+  lookup (HEAD `009:599`, `345:78`, quoted in `.tmp/sw/air_head_source.log:1`).
+  The prompt cannot prove which internal key was present: both left-leg aliases print `ll1`
+  (`008_Affliction_Colouring.lua:91`, `:96`). That exact tracker cause is UNVERIFIED.
+- **13:25:22.251, unbound magma elemental, file `2026-12-10_132522.txt`. HIGH: unsafe flight,
+  followed by another untreated leg refusal.** Airborne says "All denizens gain the ability
+  to fly" (`raw:26`). The client chooses FLY-KITE (`raw:365`), the ring takes us up (`raw:461`),
+  the game prints `Balance used: 2.0s.` (`raw:465`), and the elemental flies up after us
+  (`raw:476`). The later southward escape prints its decision (`raw:504`), receives the leg
+  refusal beside `ll1` (`raw:546`, `:548`), and the elemental kills us (`raw:564`).
+  HEAD `_canFly` checked Deluge, binding, configuration and the grounded latch, but not Airborne
+  (`009:4066`, quoted in `.tmp/sw/air_head_source.log`).
+
+Here `raw` means `kb/raw/live/2026-12-10_airborne_leap_death.txt`; source filenames beginning
+`009` and `008_Affliction` are under `src_new/scripts/levi_ataxia/levi/ataxia/` (009 in
+`mnemosyne/`), and `345` is under `src_new/triggers/levi_ataxia/for_levi/leviticus/`.
+
+The capture corrects the supplied decision-log account: the northward DISENGAGE is followed
+by a successful leap, not a leg refusal (`raw:273`, `:307`). Its later "we already left one
+room" therefore has a real landing behind it (`raw:330`). A landing after the failed hover
+is not confirmed: the prompt still says `YOU ARE FLYING` after the late leg refusal (`raw:549`).
+UNVERIFIED: the exact queued command text and the first flight's prone/webbed state. The saved
+window logs and excerpts were checked; the separate decision log was not supplied. Whether
+the new tumble would have saved either life is also UNVERIFIED; neither log contains that run.
+
+**How we improve:** our code rejects Airborne before choosing flight (`009:4167`), recognises
+the crippled-leg aliases (`009:599`), and lets the game's refusal replace a watched leap at
+once (`009:2924`). The mend or the 10-second bound clears the temporary evidence (`009:613`,
+`:2958`), and the own-icewall guard stays in place. The regression scenarios are in
+`src_new/tests/test_mnemosyne.lua:11621`; their before/after execution is pending because the
+runner cannot import `lupa` (`.tmp/sw/air_regressions_head.log:1`). The maintainer's next
+live check is the `vNEXT (Airborne and escape legs)` row in `docs/live-checks.md`.
+
 ## The denizens that kill us
 
 The maintainer, 2026-12-07: *"Make a local system that captures and stores the denizens we die to and why so that we can analysis how to play

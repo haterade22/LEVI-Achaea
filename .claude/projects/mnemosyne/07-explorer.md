@@ -1075,15 +1075,15 @@ said "LOW HP (100%)" for a damage-rate escape.
   `S.reset`, so it outlived its room: on 2026-12-03 at ripple 43 it shut out the cleared room
   behind us, and the tumble went into an unexplored room with two more dream horrors.
 - **Pursuit record.** `S._noteRetreat` returns early while the current record has `landedAt`.
-- **Legs (changed v4.7.513).** `S._legsOut()`: broken/damaged/mangled, both sides. It no longer
+- **Legs (v4.7.513; crippled aliases added vNEXT).** `S._legsOut()`: crippled/broken/damaged/mangled, both sides. It no longer
   blocks a ground escape: the TUMBLE needs no legs (`kb/afflictions/limb-damage.md`, "Moving on bad
   legs"). v4.7.378 waited for a mend, and the Seasone death (2026-11-23) died in that wait at 23%.
   Any bad leg makes `S.moveVerb` return `tumble`; both legs out also make the Terror shed step
   (`S._shedCmd`) and the pull step-out (`S._escapeSuffix`) tumble. Each swarm tumble send stamps
   `ataxiaTemp.swarmTumbleSentAt` (`S._noteTumbleSent`; cleared by `S.onTumbleDone`). Trigger 345
-  reads `S.tumbleSentRecently()`: the leg line then is the STAND's refusal in front of the tumble,
-  so it does not park the move. Otherwise 345 -> `S.onMoveRefusedBound("both legs broken")`, and
-  `S._resendWhenFree` re-sends on the next prompt (it waits only on bindings) as a tumble.
+  first feeds `S.onMoveLine`: a watched leap refused by the game is replaced immediately, even
+  without a tracked leg affliction. A recent tumble keeps going when its STAND is refused.
+  The old tracked-double-break fallback still calls `S.onMoveRefusedBound("both legs broken")`.
   A last resort sets `S.funnelRoom = nil`; the pulling branch requires `funnelRoom ~= swarmRoom`.
 - **Refusal reasons (v4.7.513).** `S.disengage` returns `false, why`: `S._enabledWhyNot()` ("the
   explorer is off", ...), the cooldown, "bound", `S._routeWhyNot()` (the reason of
@@ -1092,6 +1092,52 @@ said "LOW HP (100%)" for a damage-rate escape.
   "no way out" when the swarm was only off: the explorer turns itself off on a death, so a manual
   re-engage ran with no escape at all.
 - **Reason.** onVitals hands `_beginEscape` "DYING FAST (n%)" or "LOW HP (n%)" from `hppFresh`.
+
+### Airborne and a refused leap (vNEXT, 2026-12-10)
+
+The captured affix says "All denizens gain the ability to fly."
+Our ring then takes us up, spends balance, and a magma elemental follows
+(`kb/raw/live/2026-12-10_airborne_leap_death.txt:26`, `:461`, `:465`, `:476`).
+`S._canFly` now calls `M.runHasAffix("Airborne")`, as `_preyAffix` does for Prey.
+The registry matches the whole name, without case, for the current ripple
+(`src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/017_Affix_Registry.lua:143`).
+The first denial says `airborne affix: every denizen flies -- no fly this ripple`.
+Its notice lives on `ataxiaTemp`, keyed by run and ripple (`009_Swarm_Tactics.lua:4167`).
+
+Flight path audit, in `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/`:
+
+| Path | Gate |
+|---|---|
+| Low-health hover and forced disengage | `_beginEscape` asks `_canHover`, which asks `_canFly` (`009:4324`, `009:4218`) |
+| Followers outdoors | The funnel already asks `_canFly` (`009:5341`) |
+| The kite's land/attack/fly wrapper | Previously used only `S.flying`; now asks `_canFly` before adding FLY (`009:3161`) |
+| Converting the kite to a healing hover | Previously trusted `S.flying`; now checks Airborne through `_canFly` and uses the ground ladder (`009:4432`) |
+| Unconfirmed hover flight sent again | Previously had no fresh flight gate; now asks `_canFly`. A newly learned Airborne affix also ends a confirmed hover (`009:5132`, `009:5233`) |
+| Magi cast exit, urgent exit, and flight retry | Already gated by `K.flyWhyNot` through `_canFly` (`018_Magi_Kite.lua:474`, `:967`, `:1010`, `:1281`). No sender change needed |
+
+The prompt's `ll1` means a level-one left-leg affliction. Both `crippledleftleg` and
+`brokenleftleg` print it (`src_new/scripts/levi_ataxia/levi/ataxia/008_Affliction_Colouring.lua:91`, `:96`).
+The old swarm lookup omitted the crippled family. `legOut` now includes it on both sides
+(`009_Swarm_Tactics.lua:599`). The SLC's damage accumulator is a separate measurement, not the
+prompt key (`.claude/projects/defense/README.md:143`); its level-one break handler resets damage
+before marking the threshold broken (`src_new/triggers/levi_ataxia/for_levi/leviticus/038_Limb_Broken_L1.lua:78`).
+It must not be used as proof that a leg can leap.
+
+The game's refusal is enough even with an empty affliction table. Trigger 345 feeds it before
+its old double-break gate. `onEscapeLegRefusal` requires a recent sent leap and its watched
+direction in the same room. It records hurt legs on `ataxiaTemp` until a leg-mend line or
+`LEG_REFUSAL_MAX = 10` seconds, then immediately replaces the move with
+`queue addclearfull free stand` and `queue add free tumble <dir>`, as separate sends
+(`009_Swarm_Tactics.lua:613`, `:2908`, `:2924`; `345_Broken_Legs_Block.lua:33`, `:44`).
+The replacement is watched like other escapes. A second refusal from the old leap or the
+tumble's STAND does not send another tumble. A known own icewall makes the watched move lost
+with a reason; it does not send a tumble through that wall (`009_Swarm_Tactics.lua:2924`).
+The existing panic door selection is unchanged (`009_Swarm_Tactics.lua:3465`).
+
+Tests are in `src_new/tests/test_mnemosyne.lua:11621`. Validation is pending: the requested
+runner could not import `lupa` before the source change (`.tmp/sw/air_head.log:1`,
+`.tmp/sw/air_regressions_head.log:1`). The changed-source run also could not start (`.tmp/sw/air_after.log:1`). The before/after failure comparison is UNVERIFIED.
+The in-game check is filed in `docs/live-checks.md`, `vNEXT (Airborne and escape legs)`.
 
 ### Wrath and Righteousness: def up and fight on (v4.7.372, changed v4.7.512)
 

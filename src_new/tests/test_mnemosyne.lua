@@ -11635,6 +11635,204 @@ describe("Senseless Flurry: numb before a never-walked door (v4.7.512)", functio
 end)
 
 -- The seam above replaced the global helper: put the real one back for the files that follow.
+-- The Airborne/leg-refusal deaths, 2026-12-10. Keep this before the shared teardown.
+describe("Airborne and refused escape legs (2026-12-10)", function()
+  local ROOT = "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/"
+  local BLOCK = "src_new/triggers/levi_ataxia/for_levi/leviticus/345_Broken_Legs_Block.lua"
+  local REFUSAL = "Both of your legs must be free and unhindered to do that."
+  local TL = dofile("src_new/tests/trigger_lib.lua")
+
+  local function scenario(fn)
+    local saved = {}
+    for k, v in pairs(_G) do saved[k] = v end
+    local mock = require("mock_mudlet")
+    local handlers, timers = mock.named_handlers, mock.active_timers
+    mock.named_handlers, mock.active_timers = {}, {}
+    local t, wire, decisions = 10000, {}, {}
+    local ok, err = pcall(function()
+      for k in pairs(_G) do if k:match("^mnem") then _G[k] = nil end end
+      getEpoch = function() return t end
+      send = function(c) wire[#wire + 1] = c end
+      ataxia_queueChain = REAL_QUEUE_CHAIN
+      ataxiaTemp = {}
+      ataxiaBasher = { enabled = true, inMnemosyne = true, manual = true }
+      ataxiaBasher_isMounted = function() return false end
+      ataxia_effHpp = nil
+      ataxia = { settings = { separator = ";" }, afflictions = {}, vitals = { hpp = 100, hp = 10000, maxhp = 10000 } }
+      gmcp = { Char = { Status = { class = "Serpent" }, Vitals = { bal = "1", eq = "1", hp = "10000", maxhp = "10000" } },
+        Room = { Info = { details = {}, name = "A ridge" } } }
+      local cfg = { swarm = { enabled = true, threshold = 3 } }
+      local long = { n = "north", s = "south", e = "east" }
+      local short = { north = "n", south = "s", east = "e" }
+      local m = {
+        run = { active = true, ripple = 38 },
+        map = { current = 200, rooms = {
+          [100] = { visited = true, exits = { north = 200 } },
+          [200] = { visited = true, exits = { south = 100, east = 300 } },
+          [300] = { visited = true, exits = {} } },
+          OFFSETS = { north = {0,1}, south = {0,-1}, east = {1,0} },
+          OPPOSITE = { north = "south", south = "north" },
+          normDir = function(d) return long[d] or d end,
+          shortDir = function(d) return short[d] or d end },
+        explore = { on = true, fromRoom = 100, fromDir = "n", lavaRooms = {}, lavaEdges = {} },
+        _cfg = function() return cfg end,
+        _roomHasDenizens = function() return true end,
+        _denizenCount = function() return 3 end,
+        _scheduleTick = function() end,
+        echo = function() end,
+      }
+      m._tacticalArm = function(dir) m.explore.moving = true; m.explore.tacticalMove = true end
+      m._disarmMove = function() m.explore.moving = false end
+      ataxia.mnemosyne = m
+      dofile(ROOT .. "009_Swarm_Tactics.lua")
+      dofile(ROOT .. "017_Affix_Registry.lua")
+      dofile(ROOT .. "018_Magi_Kite.lua")
+      local s = m.swarm
+      s._decide = function(_, why) decisions[#decisions + 1] = why end
+      s._echo = function() end
+      local function feed(text)
+        assert(TL.anyMatches(TL.patterns(BLOCK), text), "no live trigger matches " .. text)
+        line = text
+        dofile(BLOCK)
+      end
+      local function start()
+        s.state, s._escaping = "pulling", true
+        s.swarmRoom, s.funnelRoom, s.backShort, s.backLong, s.fwdShort = 200, 100, "s", "south", "n"
+        s._tacticalGo("s")
+      end
+      fn(m, s, wire, decisions, feed, start, function(delta) t = t + delta end)
+    end)
+    mock.named_handlers, mock.active_timers = handlers, timers
+    for k in pairs(_G) do if saved[k] == nil then _G[k] = nil end end
+    for k, v in pairs(saved) do _G[k] = v end
+    if not ok then error(err, 0) end
+  end
+
+  it("Airborne prevents the follower fly-kite and reports its reason once", function()
+    scenario(function(m, s, wire, decisions)
+      m.onAffixesSeen({ { name = "Airborne", description = "All denizens gain the ability to fly." } })
+      s.state, s.mode, s.funnelRoom = "funnel", "pull", 200
+      s.onTick()
+      expect(s.flying).toBeNil()
+      expect(table.concat(wire, "|"):find("fly", 1, true)).toBeNil()
+      expect(s._canFly()).toBeFalse()
+      expect(s._canFly()).toBeFalse()
+      local count = 0
+      for _, why in ipairs(decisions) do
+        if why:find("airborne affix: every denizen flies -- no fly this ripple", 1, true) then count = count + 1 end
+      end
+      expect(count).toBe(1)
+      m.run.ripple = 39
+      expect(s._canFly()).toBeFalse()
+      expect(decisions[#decisions]).toBe("airborne affix: every denizen flies -- no fly this ripple")
+    end)
+  end)
+
+  it("Airborne prevents recovery hover and the Magi panic fly", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      expect(s._canHover()).toBeFalse()
+      expect(m.magiKite.flyWhyNot({}) ~= nil).toBeTrue()
+      s._beginEscape("test low health")
+      expect(s.flying).toBeNil()
+      expect(table.concat(wire, "|"):find("fly", 1, true)).toBeNil()
+    end)
+  end)
+
+  it("without Airborne the follower fly-kite returns, with a whole-name match", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "AIRBORNE" } })
+      expect(s._canFly()).toBeFalse()
+      m.affixReset(false)
+      m.onAffixesSeen({ { name = "Not Airborne" } })
+      expect(s._canFly()).toBeTrue()
+      expect(s._canHover()).toBeTrue()
+      s.state, s.mode, s.funnelRoom = "funnel", "pull", 200
+      s.onTick()
+      expect(s.flying).toBeTrue()
+      expect(table.concat(wire, "|"):find("fly", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("a late Airborne report stops the kite decorator and the hover retry", function()
+    scenario(function(m, s, wire)
+      s.state, s.mode, s.funnelRoom, s.flying = "funnel", "pull", 200, true
+      m.onAffixesSeen({ { name = "Airborne" } })
+      expect(s.decorate("stab target", ";"):find("fly", 1, true)).toBeNil()
+      s.flying = true
+      s._convertToHover(25)
+      expect(s.flying).toBeNil()
+      s.state, s.flying, s.recoverStarted = "recovering", true, getEpoch()
+      s.recoverTarget = 95
+      ataxia.vitals.hpp = 25
+      s.onTick()
+      expect(table.concat(wire, "|"):find("fly", 1, true)).toBeNil()
+    end)
+  end)
+
+  it("ll1 and rl1 crippled keys choose tumble without trusting damage counters", function()
+    scenario(function(_, s)
+      ataxia.afflictions.crippledleftleg = true
+      expect(s.moveVerb("s")).toBe("tumble")
+      ataxia.afflictions = { crippledrightleg = true }
+      expect(s.moveVerb("s")).toBe("tumble")
+      ataxia.afflictions = { crippledleftleg = 0, crippledrightleg = false }
+      expect(s.moveVerb("s")).toBe("leap")
+    end)
+  end)
+
+  it("the game refusal replaces a watched leap immediately with one queued tumble", function()
+    scenario(function(m, s, wire, decisions, feed, start)
+      start()
+      local before = #wire
+      feed(REFUSAL)
+      expect(s.moveVerb("s")).toBe("tumble")
+      expect(wire[before + 1]).toBe("queue addclearfull free stand")
+      expect(wire[before + 2]).toBe("queue add free tumble s")
+      expect(#wire).toBe(before + 2)
+      expect(table.concat(decisions, "|"):find("game refused", 1, true) ~= nil).toBeTrue()
+      local after = #wire
+      feed(REFUSAL) -- the old leap's answer, or the replacement tumble's STAND
+      expect(#wire).toBe(after)
+      expect(m.explore.moving).toBeTrue()
+      expect(ataxiaTemp.escapeMode).toBeTrue()
+    end)
+  end)
+
+  it("a leg mend clears the refusal and lets the next escape leap", function()
+    scenario(function(_, s, _, _, feed, start)
+      start(); feed(REFUSAL)
+      expect(s.moveVerb("s")).toBe("tumble")
+      feed("Your left leg feels stronger and healthier.")
+      expect(s.moveVerb("s")).toBe("leap")
+    end)
+  end)
+
+  it("the refusal expires after ten seconds without inventing a saved affliction", function()
+    scenario(function(_, s, _, _, feed, start, advance)
+      start(); feed(REFUSAL)
+      expect(s.moveVerb("s")).toBe("tumble")
+      expect(next(ataxia.afflictions)).toBeNil()
+      advance(9.9); expect(s.moveVerb("s")).toBe("tumble")
+      advance(0.1); expect(s.moveVerb("s")).toBe("leap")
+    end)
+  end)
+
+  it("a refused leap does not turn into a tumble through our own icewall", function()
+    scenario(function(m, s, wire, decisions, feed, start)
+      start()
+      s.wallRaised[200] = "south"
+      local before = #wire
+      feed(REFUSAL)
+      expect(s._oneLegOut()).toBeTrue()
+      expect(#wire).toBe(before)
+      expect(table.concat(decisions, "|"):find("our icewall", 1, true) ~= nil).toBeTrue()
+      mnemRollHide = true
+      expect(s.panicTumbleReady(1, true)).toBe("e")
+    end)
+  end)
+end)
+
 ataxia_queueChain = REAL_QUEUE_CHAIN
 
 -- Ripple map: lava marker (v4.7.546). Runs the REAL MAP.render with fake Geyser labels.

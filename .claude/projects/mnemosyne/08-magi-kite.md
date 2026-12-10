@@ -50,6 +50,17 @@ A cold room (nothing known yet, or a sum under half our health) keeps the old st
 
 ### The fly out (v4.7.531)
 
+**Airborne (vNEXT):** the shared `S._canFly` gate now refuses the exact current-ripple
+Airborne affix (`mnemosyne/009_Swarm_Tactics.lua:4167`). The cast exit, urgent exit, and
+flight retry already call `K.flyWhyNot` (`018_Magi_Kite.lua:967`, `:1010`, `:1281`), whose
+flight check is at `:479`. They therefore use the ground route. The shared decision log
+says `airborne affix: every denizen flies -- no fly this ripple`.
+**LOW, diagnostic only (`018:483`):** when Airborne blocks an unbound character with flight
+enabled, the kite's secondary fallback label is still `bound`. The flight remains blocked.
+That source file was not changed; its label is not proof of an affliction.
+The captured reason for grounding is the elemental following our ring's flight
+(`kb/raw/live/2026-12-10_airborne_leap_death.txt:476`).
+
 `K.flyWhyNot` uses the swarm's own gates, so the kite and the hover never disagree about the sky: indoors (`S._indoors`), Deluge, the ripple latch `S.grounded` (a dragger or a flyer lives on this ripple), bound (`S._canFly`), an ablaze room whose air burns (`S._canHover`), or a fly already refused in this kite. Outdoors, a reason other than "indoors" is said in the step's echo: `(no fly: <why>)`.
 
 | Phase | What happens | Ends when |
