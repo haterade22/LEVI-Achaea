@@ -822,43 +822,102 @@ kill_paths:
     then BRAIN.
 ```
 
-**`remweap`** (`gear_system/003_Runeblade_Empower.lua`, alias `149_Empower_Weapons`):
-`remweap` / `remweap list` (probe and report only) / `remweap stop`. It reads WEAPONLIST through
-`ataxia.weaponDetect.list` (023), keeps flail, morningstar, scimitar, longsword, battleaxe, warhammer
-and bastard, sends `probe <id>` + `wp <id>` for each, and for every weapon that is not empowered
-sends the 3 sketches, EMPOWER and a verify probe + wp -- by full ID, because a type word hits the
-same item twice with two flails. Then
-gebo/gebu on armour and shield. It pauses the system (`ataxiaToggle("off")`) for the work and
-unpauses only if it paused. It refuses to run while the basher is on.
+**`remweap`** (`gear_system/003_Runeblade_Empower.lua`, alias `149_Empower_Weapons`, vNEXT):
+`remweap` runs the job, `remweap list` probes and reports, and `remweap stop` ends it.
+It reads WEAPONLIST through `ataxia.weaponDetect.list` (023). It keeps flail, morningstar,
+scimitar, longsword, battleaxe, warhammer and bastard. Before planning, `ii armour` selects
+exactly one ID from the `You are wearing:` block. No worn row, multiple worn rows or an
+unfinished listing skips armour with a reason. It never selects a carried armour row.
 
-**The WEAPONLIST Months column is item DECAY, not empowerment** (user, 2026-10-28: every row read
-`n/a`, an empowered battleaxe included). Empowered = the probe's months line OR an `Empowered` line
-in the effects list. Each step moves on from a game line, and a timeout stops the job (the no-ink
-refusal has never been captured).
+The job probes each weapon with `probe <id>` and `wp <id>`. The worn armour gets `probe <id>`;
+its `It will reset to you.` line arms the ending prompt. Armour does not need the weapon-only
+WP header. Each bare weapon gets LAGUL, LAGUA, LAGUZ, EMPOWER and a verify probe plus WP.
+Bare armour gets `sketch gebo on <id>`, `sketch gebu on <id>`, `empower <id>` and a verify
+probe. Already empowered armour skips its sketches and EMPOWER. The shield still gets
+GEBU then GEBO. All weapon and armour commands use full IDs. List mode and the end report
+include the armour row. The job pauses through `ataxiaToggle("off")` for the work, unpauses
+only if it paused, and refuses a run while the basher is on. Runtime state is on
+`ataxiaTemp.runeblade`; the existing alias entry points remain `ataxia.runeblade.start/list/stop`.
 
-**A bare weapon's PROBE has no effects line** (v4.7.467, live 2026-10-29). It ends with
-"It will reset to you." The `...no venoms or magical effects on it.` line in the first screenshots
-came from WP. v4.7.465 waited for that line after a probe, timed out on the first flail and reported
-all ten weapons "not reached". The step now sends probe + wp; the wp answer's first line arms a
-prompt trigger, and that prompt ends the step. With the wp answer seen but no prompt, the timeout
-decides rather than stops the job.
+The plan warns: "Empowering armour will render it usable only by he who empowered it".
+That is the game's wording in `kb/raw/abadmin/runelore_runicarmour_1165.txt:9`. The record
+requires GEBO and GEBU (lines 7-8), gives one hundred months (lines 10-11), and states a base
+10.00 seconds of equilibrium and 2000 mana (lines 20-21). The weapon record has the same
+base cost (`kb/raw/abadmin/runelore_runeblades_1166.txt:30-31`).
 
-```
-probe:   (empowered only) This weapon has 100 months of runic empowerment left.
-         (empowered only) <desc> has the following venoms or magical effects on it:  Empowered
-         It will reset to you.                                            <- a bare weapon ends here
-wp:      It is a one-handed weapon.                                       <- arms the prompt end
-         Damage: 174  To-hit: 172  Speed: 162                             <- (also arms it)
+**The WEAPONLIST Months column is item DECAY, not empowerment** (user, 2026-10-28: every row
+read `n/a`, an empowered battleaxe included). Empowered means the probe's months line or an
+`Empowered` effects line. A bare weapon's PROBE has no effects line (CONFIRMED live 2026-10-29);
+it ends with `It will reset to you.` The WP answer's first line arms the weapon's ending prompt.
+If WP answered but no prompt came, the probe timeout uses that answer. For armour, the reset
+line gives the same fallback. A probe with no terminal answer stops the job.
+
+**Completion fix, vNEXT.** Only the early phrase
+`^As the flames fade, you slowly rise to your feet` ends EMPOWER and starts verification.
+`When you feel that your concentration is perfect and complete` only notes the step. The job
+sends nothing between EMPOWER and its end line or timeout. An EMPOWER timeout now verifies
+and continues to the next item. If that probe finds empowerment, the status includes
+`no end line seen`; if not, it says `FAILED (no empowerment after EMPOWER)`. The timeout is
+client configuration, not a measured channel duration (`003_Runeblade_Empower.lua`,
+`R.config.empowerTimeout`). Other unanswered work still stops, except II ARMOUR which skips
+armour. The missing-ink refusal is UNVERIFIED; no such line is in these captures.
+
+**INFERRED cause, maintainer's diagnosis dated 2026-12-10.** The old concentration callback
+may have sent PROBE plus WP during the channel and interrupted flail343168. The task reports
+that this was about 5 s early (`.tmp/rw/fix_rw.md`, CAUSE); the concentration line itself has
+no capture. The screen's flail408566 completed, but the old job missed the flames line and
+stopped. The follow-up probes below distinguish the completed flail from the runed but
+unempowered flail. They do not prove what interrupted flail343168.
+
+Captured lines from the earlier weapon checks:
+
+```text
+probe:   This weapon has 100 months of runic empowerment left.
+         It will reset to you.
+wp:      It is a one-handed weapon.
+         Damage: 174  To-hit: 172  Speed: 162
          <desc> has no venoms or magical effects on it.
          <desc> has the following venoms or magical effects on it:
          Empowered
 sketch:  You begin sketching a lagul rune on a Logosian battleaxe.
          With a flourish, you finish sketching a lagul rune.
-         There is no need to duplicate runes.                             <- already there, go on
-empower: Using <desc>, you lightly inscribe a circle upon the ground around where you stand, ...
-         When you feel that your concentration is perfect and complete, ...
+         There is no need to duplicate runes.
 ```
 
+**CONFIRMED live 2026-12-10.** The maintainer supplied this screen and these Mudlet probe
+answers in `.tmp/rw/fix_rw.md`. This records that evidence; it is not a new live run of vNEXT.
+
+```text
+With a flourish, you finish sketching a laguz rune.
+Using a Braincrusher flail, you lightly inscribe a circle upon the ground around where you stand, turning slowly as you do so. Hands firmly clasped one over the other on the hilt, you raise the weapon high above the centre of the circle, fixing your gaze and your concentration on the runes sketched upon it.
+Equilibrium used: 8.50s. (09:41:32)
+As the flames fade, you slowly rise to your feet and see your runeblade aglow, its empowerment complete. (09:41:37)
+
+probe flail408566:
+This weapon has 100 months of runic empowerment left.
+
+probe flail343168 (quoted lines; other description omitted):
+It has the following mystical runes sketched upon it:
+It will reset to you.
+[No months line; runes were present but empowerment was not.]
+
+probe armour (quoted lines; description and paragon list omitted):
+This armour has 3 embrasures.
+It will reset to you.
+[No runes or empowerment line.]
+
+ii armour:
+You are wearing:
+   fullplate440047     a shimmering suit of full plate armour
+1 items were shown.
+```
+
+**UNVERIFIED live:** armour's EMPOWER end wording and its empowered-probe months wording.
+The shared pattern accepts `^This (\w+) has (\d+) months? of runic empowerment left\.`;
+`This armour has ...` is a synthetic test fixture, not a captured result. The task's screen,
+follow-up probes and the Runicarmour ABADMIN record above were checked; none supplies either
+armour line. The concentration phrase is also uncaptured and cannot prove completion.
+The full `remweap` live check is tracked in `docs/live-checks.md` under vNEXT.
 
 ## Two Handed offence -- `rw2h` (v4.7.465)
 

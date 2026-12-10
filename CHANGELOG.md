@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-12-10 - v4.7.649: remweap empowers our armour and reads the end of an empowerment
+
+**What.** `remweap` discovers the worn armour ID with `ii armour`, probes it, and sketches GEBO/GEBU then EMPOWERs and verifies bare armour. Already empowered armour skips that work. The list and end reports include armour. No worn armour, multiple worn rows or an incomplete listing skips it with a reason. The shield keeps GEBU then GEBO. The plan repeats the game's restriction that empowered armour is usable only by its empowerer (`kb/raw/abadmin/runelore_runicarmour_1165.txt:9`).
+
+**Why.** The maintainer's live screen completed flail408566 with "As the flames fade, you slowly rise to your feet", but the job missed it. His follow-up probe confirmed its empowerment. Flail343168 had runes but no empowerment. INFERRED: verifying on the old concentration phrase may have interrupted that channel. The supplied screen and probes are recorded as CONFIRMED live 2026-12-10 in `.claude/classes/runewarden.md` (`kb/classes/runewarden.md` is generated from the wiki and is not edited by hand).
+
+**How.** The early flames phrase ends EMPOWER; the concentration phrase only records a note. No job command is sent during the channel before its end line or timeout. An EMPOWER timeout verifies and continues, adding `no end line seen` when the probe confirms empowerment. The months trigger accepts an item word before the number. Armour's probe ends on the prompt after its captured reset line, without relying on weapon WP output. Runtime state lives on `ataxiaTemp.runeblade`, readiness uses `getEpoch()`, and all job output goes through `R.echo` and `leviEcho`.
+
+**Validation.** Tests were changed first. Against the original script, the focused run passed 14 and failed 9, including the missing end-line trigger, premature concentration callback, stopping timeout and absent armour path. The implemented script passes 29 tests in `src_new/tests/test_runeblade_empower.lua`, using the repository's `test_runner.lua` through Mudlet's installed `lua51.dll` with Python `ctypes`. Every new case names its break-back. In-memory break-backs for the end trigger, concentration callback, timeout fallback, months capture, armour runes, already-empowered skip, armour report, multiple-armour guard and missing-armour reason all failed their regression tests. `check_wrap.py`, `check_orphans.py`, `check_style_guide.py`, ASCII checks of the changed Lua files and `git diff --check` pass. The style check first rejected the new Runeblade tag; the echo now uses the existing `rune` tag. The normal `tools/run_lua_tests.py` runner is NOT RUN because this Python has no `lupa`. Full live validation is NOT RUN. Armour's own EMPOWER answer and months-line wording remain UNVERIFIED; `docs/live-checks.md` has the vNEXT capture request. No version bump or commit is part of this task.
+
 ## 2026-12-09 - v4.7.648: our attacks marked in a group fight; queued attacks on an old target cleared; gowade waits out aggression; boon immunity and cost pairs
 
 **What.** The advisor recommends an immunity before the boon whose affliction cost it covers. The `PAIR` line names both picks initially and only the remaining partner after the immunity is claimed. A one-pick screen shows the possible pair without changing its scores.
