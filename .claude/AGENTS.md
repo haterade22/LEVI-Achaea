@@ -1977,3 +1977,9 @@ runs before it: read the reference before anything changes the value.
 - **Rule.** Parity proves the port, not the rule. Beside a parity fixture, test each rule of the spec in words on the
   real code path (the real scorer on a real boon text), and for state that must outlive a restart, walk each order of
   start, reload, resume and number change through the real 002/004/007 (`test_combo_progress.lua`, "one arm").
+
+### The CI runner image can lose an apt package overnight (2026-12-10, v4.7.652)
+
+The Build & Validate run of v4.7.652 failed in "Install Lua 5.1" with `E: Unable to locate package lua5.1`. Our code was not the cause: the runner image moved from version 20261129 to 20261207 (`ubuntu-26.04`), and its `apt-get update` fetched only the Microsoft package list. The run one hour before, on the older image, was green.
+- **Install through `.github/scripts/install-lua51.sh`.** It tries apt, and if apt has no `lua5.1` it builds Lua 5.1.5 from lua.org, checked against its SHA-256. Both workflows (`build.yml`, `dmap.yml`) call it.
+- **Read the runner image first** when an install step fails: `gh run view <id> --log | grep -m3 "Image: \|Version: "` for the red run and the last green run.

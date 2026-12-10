@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Lua 5.1
-        run: sudo apt-get update && sudo apt-get install -y lua5.1
+        run: sh .github/scripts/install-lua51.sh
 
       - name: Syntax check dmap Lua files
         run: |
