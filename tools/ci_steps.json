@@ -41,6 +41,7 @@
     {"id": "processes-test", "what": "tools/check_processes.py: each judge of the process register gives the status a person expects", "argv": ["tools/test_check_processes.py"]},
     {"id": "synergy", "what": "the boon-by-class table in 014_Boon_Advisor.lua and 11-class-synergy.md match class-synergy.json, and each row names a real boon", "argv": ["tools/boon_synergy.py", "--check"], "quick": true},
     {"id": "synergy-test", "what": "tools/boon_synergy.py: row checks, only verified rows reach the score", "argv": ["tools/test_boon_synergy.py"]},
+    {"id": "battlerage", "what": "the recklessness consumers in 014_Boon_Advisor.lua match the generated census of class battlerage (tools/boon_battlerage.py)", "argv": ["tools/boon_battlerage.py", "--check"], "quick": true},
     {"id": "budget", "what": "CLAUDE.md is within its byte ceiling (docs/adrs/002): new detail goes to its one home, not into that file", "argv": ["tools/check_context_budget.py"], "quick": true},
     {"id": "budget-test", "what": "the budget and the moves check", "argv": ["tools/test_check_context_budget.py"]},
     {"id": "style", "what": "the UI style manual and the code agree: one border per meaning, echo tags in our palette, no colour outside the manual in a file that follows it, each role's code carries its border", "argv": ["tools/check_style_guide.py"], "quick": true},

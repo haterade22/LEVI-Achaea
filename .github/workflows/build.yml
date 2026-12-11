@@ -145,6 +145,9 @@ jobs:
       - name: Test the boon-by-class tool
         run: python3 -B tools/test_boon_synergy.py
 
+      - name: Check the recklessness consumers against the battlerage census
+        run: python3 -B tools/boon_battlerage.py --check
+
       - name: Check CLAUDE.md is within its byte ceiling
         run: python3 -B tools/check_context_budget.py
 
