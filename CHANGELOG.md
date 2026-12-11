@@ -15,6 +15,7 @@
 **Review fixes.** Regression tests cover all captured damage cuts, aliases, ripple arguments, cache reuse and eviction, delayed measurements, long words, wrapped continuations, all six head hues and the unlisted-title fallback, Famine's hidden file notes and malformed state.
 
 ---
+
 ## 2026-12-11 - v4.7.656: NDB reads the new HONOURS lines (class, element, enemy, Moghedu)
 
 **What.**
