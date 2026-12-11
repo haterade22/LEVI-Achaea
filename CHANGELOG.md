@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-12-11 - v4.7.658: `wadelog revel on` shows each Revel in Slaughter pairing with its time
+
+**What.** `wadelog revel on` (this session only; `wadelog revel off` ends it) writes one line for each affliction remove and each "Slaughter drives impurity from your body." line that the wade log counts, with the client time in ms: which remove a line took and how long before, or that it waits 0.25 s for one. A remove that no line takes is a cure by something else. The counts do not change.
+
+**Why.** Live check 85 asks whether each Revel line pairs with a GMCP remove within 0.25 s. A Mudlet log has no GMCP, so the wade of 2026-12-11 could not prove it: 799 lines, 252 paired, which is plausible (we held an affliction for at most 51% of the combat time) but not proven. The PM asked for this echo so that one logged wade proves each pair.
+
+**How.** `revelEcho` in `mnemosyne/020_Wade_Log.lua`, called at the four places where a pair is made or left open; the flag is `ataxiaTemp.revelEcho`. Doc: `.claude/projects/mnemosyne/10-wade-log.md`, "The proof lines". Test: `test_wade_log.lua`, "wadelog revel on".
+
+---
+
 ## 2026-12-11 - v4.7.657: Coloured table heads and the meaning of each effect in the panel
 
 **What.**

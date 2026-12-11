@@ -21,7 +21,7 @@ Five parts. Nothing has to be started by hand, except the release of a fix.
 
 In the client: `wadelog` (is it recording, which file, how old is the analysis), `wadelog report` (opens the page in the
 browser), `wadelog advice` (the advice again), `wadelog on` / `wadelog off` (saved). It is on by default and needs no
-tracker token.
+tracker token. `wadelog revel on` / `wadelog revel off` (this session only): the Revel pairing lines, below.
 
 In the repository:
 
@@ -364,6 +364,15 @@ GMCP and text") saw GMCP first in one log and warns against depending on the ord
 can leave a real cure unpaired. Whether the line comes when no affliction is present is also UNVERIFIED. `none` therefore
 means **no paired cure**, not proof that no cure happened. Cures of afflictions already present at `GO!` need not have a landed
 event in that ripple (`aff`, above), so the cure/landed ratio is a comparison of totals, not proof of which gains were cured.
+
+**The proof lines (`wadelog revel on`, v4.7.658, live check 85).** A Mudlet log has no GMCP, so the pairing cannot be read
+from it. With `wadelog revel on` the recorder writes one `[wade:debug]` line per counted remove and per Revel line, with
+the client time in ms: `Revel 13:40:02.114 remove prone: no line waiting; kept 0.25 s for one`, `Revel 13:40:02.201 line:
+paired with remove prone 0.087 s before`, `line: no remove in the last 0.25 s; waiting 0.25 s for one`, `remove asthma:
+paired with the line 0.050 s before`. A remove that no line takes is a cure by something else (SSC, a sip, a stack change).
+The flag is `ataxiaTemp.revelEcho`, so a restart turns it off; it changes no count. The first wade log with GMCP times
+(2026-12-11 07:51, 71 ripples): 799 lines, 252 paired (32%); we held an affliction for at most 51% of the combat time, so the
+rate is inside the bound and not yet shown to be a pairing fault.
 
 `tools/wade_db.py` stores `ripples.revel_lines`, `revel_cured`, `revel_none` and `revel(wade, ripple, aff, n)`. Pieces of one
 ripple add up. A ripple with any piece lacking the field stays unknown (nullable counters, no `revel` rows), so its full

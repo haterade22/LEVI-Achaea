@@ -1129,6 +1129,18 @@ local NO_AFF = { [""] = true, blindness = true, deafness = true, insomnia = true
 -- within the window can be misattributed. `none` includes missing/late GMCP; it does not prove a kill with no affliction.
 local REVEL_WINDOW, REVEL_KEEP = 0.25, 32 -- bounded session buffer; this cap is an implementation limit, not a game fact
 
+-- `wadelog revel on|off` (live check 85): one debug line per counted remove and per Revel line, with the client
+-- time in ms, so a Mudlet log shows each pair, its gap, and the removes that another cure made. Session only
+-- (ataxiaTemp): it is a proof tool, never left on by a saved setting. It changes no count.
+local function revelClock(t)
+  return os.date("%H:%M:%S", math.floor(t)) .. string.format(".%03d", math.floor((t % 1) * 1000))
+end
+local function revelEcho(t, msg)
+  if not (ataxiaTemp and ataxiaTemp.revelEcho) then return end
+  local text = "Revel " .. revelClock(t) .. " " .. msg
+  if leviDebug then leviDebug("wade", text) elseif ataxiaEcho then ataxiaEcho(text) end
+end
+
 local function revelRemove(s, raw)
   if type(raw) ~= "string" or raw == "" then return nil, "remove has no name" end
   local r = s.rip
@@ -1144,6 +1156,7 @@ local function revelRemove(s, raw)
   local open = s.revelOpen
   while open and open[1] and t - open[1] > REVEL_WINDOW do table.remove(open, 1) end
   if open and open[1] and t - open[1] >= 0 and t - open[1] <= REVEL_WINDOW then
+    revelEcho(t, string.format("remove %s: paired with the line %.3f s before", name, t - open[1]))
     table.remove(open, 1)
     local v = r.revel
     v.none, v.cured = v.none - 1, v.cured + 1
@@ -1154,6 +1167,7 @@ local function revelRemove(s, raw)
   local list = s.revelRemoves
   while list[1] and (t - list[1].t > REVEL_WINDOW or #list >= REVEL_KEEP) do table.remove(list, 1) end
   list[#list + 1] = { t = t, aff = name }
+  revelEcho(t, "remove " .. name .. ": no line waiting; kept " .. REVEL_WINDOW .. " s for one")
 end
 
 entry("onRevel", function(s)
@@ -1169,6 +1183,7 @@ entry("onRevel", function(s)
     local age = t - removed.t
     if age >= 0 and age <= REVEL_WINDOW then
       table.remove(list, i) -- exactly one unused remove, oldest first; two kill lines in a packet stay separate
+      revelEcho(t, string.format("line: paired with remove %s %.3f s before", removed.aff, age))
       v.cured = v.cured + 1
       v.affs[removed.aff] = (v.affs[removed.aff] or 0) + 1
       return true
@@ -1179,6 +1194,7 @@ entry("onRevel", function(s)
   local open = s.revelOpen
   while open[1] and (t - open[1] > REVEL_WINDOW or #open >= REVEL_KEEP) do table.remove(open, 1) end
   open[#open + 1] = t -- a remove that comes after it can still pair
+  revelEcho(t, "line: no remove in the last " .. REVEL_WINDOW .. " s; waiting " .. REVEL_WINDOW .. " s for one")
   return nil, "no remove within the pairing window yet"
 end)
 
@@ -1592,8 +1608,13 @@ local function command(arg)
     local news = R.news(true)
     if not R.notice(true) and not news then say("no advice yet: run tools/wade_report.py in the repository.") end
     return
+  elseif arg == "revel on" or arg == "revel off" then
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.revelEcho = arg == "revel on" or nil
+    return say("Revel pairing lines are " .. (ataxiaTemp.revelEcho and "on" or "off")
+      .. " for this session (one line per affliction remove and per Revel line, with the time in ms).")
   elseif arg ~= "" then
-    return say("wadelog | wadelog report | wadelog advice | wadelog on | wadelog off")
+    return say("wadelog | wadelog report | wadelog advice | wadelog on | wadelog off | wadelog revel on | wadelog revel off")
   end
   say("recording is " .. (c.on == false and "OFF" or s.dead and ("STOPPED: " .. s.dead) or "on")
     .. (s.file and (", file " .. s.file) or ", nothing written in this session yet")
