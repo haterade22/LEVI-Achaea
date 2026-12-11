@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-11 - vFOOD: Obligate Carnivore feeds from corpses only; the horn eats after the take line
+## 2026-12-11 - v4.7.661: Obligate Carnivore feeds from corpses only; the horn eats after the take line
 
 **What.**
 - With Obligate Carnivore held, the Famine upkeep (`ataxia_hornSatiate`, from a kill, the hunger row and the verify STAT) eats corpses only and never probes the horn. A corpse the 45 s cooldown refuses is no feed now, and the function returns false and the reason. A still-short verify reading forces the corpse eat past the cooldown, bounded by `SATIATE_MAX_CHAIN`; a kill never forces it.
