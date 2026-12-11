@@ -2543,6 +2543,8 @@ describe("tagged boon lines", function()
     ataxiaTemp.brFreeCharge = nil -- the existing battlerage consumer spent it
     target = 123; ataxiaBasher.enabled = true; ataxiaBasher.manual = true; bashStats.slain = 0
     local oldEcho, oldContains, oldAdd = bashConsoleEcho, table.contains, ataxiaBasher_addmob
+    local oldIsClass = ataxia_isClass -- other slain-line scripts ask the class (class_things/005)
+    ataxia_isClass = function() return false end
     bashConsoleEcho = function() end
     ataxiaBasher_addmob = function() end
     table.contains = function(items, value)
@@ -2551,6 +2553,7 @@ describe("tagged boon lines", function()
     end
     local ran, why = pcall(feed, "You have slain a rat, retrieving the corpse.")
     bashConsoleEcho, table.contains, ataxiaBasher_addmob = oldEcho, oldContains, oldAdd
+    ataxia_isClass = oldIsClass
     assert(ran, why)
     expect(ataxiaTemp.brFreeCharge).toBeNil()
     mnemRageFuelled = nil
