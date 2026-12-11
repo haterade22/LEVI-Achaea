@@ -44,8 +44,8 @@ local M = ataxia.mnemosyne
 
 -- RECKLESSNESS GENERATED BEGIN by tools/boon_battlerage.py
 local RECKLESSNESS_CONSUMERS = {
-  blademaster = "STRIKE HEAD", -- kb/raw/abadmin/attainment_headstrike_2267.txt:6; basher/001:3864
-  magi = "CAST FIREFALL AT", -- kb/raw/abadmin/attainment_firefall_2232.txt:6; basher/001:4017
+  blademaster = "STRIKE HEAD", -- kb/raw/abadmin/attainment_headstrike_2267.txt:6; basher/001 ataxiaBasher_blademasterBattlerage
+  magi = "CAST FIREFALL AT", -- kb/raw/abadmin/attainment_firefall_2232.txt:6; basher/001 ataxiaBasher_magiBattlerage
 }
 -- RECKLESSNESS GENERATED END
 M._recklessnessConsumers = RECKLESSNESS_CONSUMERS -- tests only

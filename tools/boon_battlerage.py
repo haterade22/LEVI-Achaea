@@ -80,8 +80,9 @@ def lua_table(rows):
     lines = [BEGIN, "local RECKLESSNESS_CONSUMERS = {"]
     for r in rows:
         if r["used"]:
-            lines.append('  %s = "%s", -- %s:%d; basher/001:%d' %
-                         (r["key"], r["command"], r["source"], r["line"], r["send_line"]))
+            # The send path by function name, not line: a line number goes stale at every edit of basher/001.
+            lines.append('  %s = "%s", -- %s:%d; basher/001 ataxiaBasher_%sBattlerage' %
+                         (r["key"], r["command"], r["source"], r["line"], r["key"]))
     return "\n".join(lines + ["}", END])
 
 
