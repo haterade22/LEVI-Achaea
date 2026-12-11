@@ -58,7 +58,7 @@ if type(target) == "number" and ataxiaBasher.enabled then
 	-- FAMINE (v4.7.333): the affix feeds hunger off damage taken, so the upkeep runs on the room's
 	-- own clock rather than on a boon being held. No-op unless the affix is up. A kill is the right
 	-- moment twice over -- a corpse exists, and the fight is ending rather than peaking. With
-	-- Obligate Carnivore it eats the corpse we have just been handed, never the horn (vFOOD; the
+	-- Obligate Carnivore it eats the corpse we have just been handed, never the horn (v4.7.661; the
 	-- separate corpse top-up that ran before it is gone, misc_scripts/022). Healing Metabolism does
 	-- not use the kill since v4.7.452: its SATIATION skill runs off gmcp.Char.Vitals (022).
 	if ataxia_famineTopUp then ataxia_famineTopUp() end

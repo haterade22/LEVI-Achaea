@@ -219,7 +219,7 @@ end)
 
 describe("the kill top-up eats a corpse only under Famine (v4.7.452)", function()
   -- Healing Metabolism's defence is the SATIATION skill alone (ataxia_satiationTick), so the
-  -- kill top-up is Famine's alone. Since vFOOD it is one call, ataxia_famineTopUp.
+  -- kill top-up is Famine's alone. Since v4.7.661 it is one call, ataxia_famineTopUp.
   it("does not top up with only Obligate Carnivore", function()
     reset(); mnemObligateCarnivore = true
     expect(ataxia_famineTopUp()).toBeFalse()

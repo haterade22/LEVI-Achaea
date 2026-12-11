@@ -211,7 +211,7 @@ describe("the other signs", function()
   it("a probe that lists an item counts nothing", function()
     reset()
     ataxia_hornFeed("test", true)
-    -- Snapshot first: the listing's callback arms the take-line trigger (vFOOD), and a table may not
+    -- Snapshot first: the listing's callback arms the take-line trigger (v4.7.661), and a table may not
     -- gain a key while `pairs` walks it.
     local listing = {}
     for _, t in pairs(mock.active_triggers) do

@@ -128,7 +128,7 @@ fight we have seen in a log.
     state below "utterly satiated" feeds (`ataxia_hornSatiate`, `misc_scripts/022_Horn_Of_Plenty.lua`).
   - Feeds on a kill (`ataxia_famineTopUp`, trigger 340, on EVERY kill since v4.7.333; the corpse's 45 s
     and the horn's 20 s cooldown and the verify chain keep a room from feeding at each kill). With
-    Obligate Carnivore the feed is a corpse only, never the horn (the maintainer, 2026-12-11, vFOOD), and since 2026-12-07 also during
+    Obligate Carnivore the feed is a corpse only, never the horn (the maintainer, 2026-12-11, v4.7.661), and since 2026-12-07 also during
     the fight: `ataxia_famineHungerCheck` (`022`) sends `stat` on a "Health lost" line (trigger 351 ->
     `ataxia_hiddenHpTyped`, `basher/018_Hidden_Health.lua`) when Famine is up, we are in the tower,
     `hornAuto` is not false, and both the last reading and the last check are 40 s old

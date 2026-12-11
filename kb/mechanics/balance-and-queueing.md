@@ -131,7 +131,7 @@ after balance returned (13:57:47, 13:59:07): the automatic queueing above ran it
 queue message itself is not seen: `006_GAG` hides "You must regain balance first." and the
 `[System]` lines. "What do you want to eat?" is the game's answer to EAT of an item we do not hold
 (`raw/logs/ours/2026-12-02_104923_Harkon.log:2315-2318`: a garbled OUTR POTASH, then EAT POTASH).
-Since vFOOD the horn feed sends the EAT on the take line (`misc_scripts/022`, `hornTakeThenEat`).
+Since v4.7.661 the horn feed sends the EAT on the take line (`misc_scripts/022`, `hornTakeThenEat`).
 A corpse EAT needs no balance: it went down right after a kill's "Balance used: 1.9s." (same
 scrollback, 14:38:17).
 

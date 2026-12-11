@@ -30,7 +30,7 @@ packageName: ''
 -- probe because the contents are randomised ("loaf545957", "potpie268371", "pork528142" ...), and
 -- they change as the horn refills.
 --
--- THE EAT WAITS FOR THE TAKE LINE (vFOOD, live scrollback 2026-12-11). Until then `get;eat` went out
+-- THE EAT WAITS FOR THE TAKE LINE (v4.7.661, live scrollback 2026-12-11). Until then `get;eat` went out
 -- together. On a kill we are off balance, and the GET did not happen then: no take line, the
 -- potpie "potpie516292" stayed in the horn through four feeds (14:34:57, 14:36:33, 14:38:17,
 -- 14:38:19), and each EAT of an item we did not hold printed "What do you want to eat?" (the game's
@@ -345,7 +345,7 @@ end
 -- verify chain) keep a five-kill room from feeding five times, but a feed can go out on any kill.
 --
 -- The feed is `ataxia_hornSatiate`: corpses only while Obligate Carnivore is held, else the horn.
--- `ataxia_carnivoreTopUp` (v4.7.333 to vFOOD) ate a corpse on the same kill just before this; the
+-- `ataxia_carnivoreTopUp` (v4.7.333 to v4.7.661) ate a corpse on the same kill just before this; the
 -- corpse cooldown it stamped then made this call fall through to the horn (the live scrollback of
 -- 2026-12-11: a corpse and a turkey potpie on one kill). This one call now does both jobs.
 function ataxia_famineTopUp()
