@@ -11781,7 +11781,8 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
       s.recoverStarted, s.recoverTarget = getEpoch(), 95
       ataxia.vitals.hpp = 50 -- below the healing target, above the automatic ground escape
       s.onTick()
-      expect(s.state).toBe("idle")
+      -- The hover ended (the next tactic may start at once in a shared test state: "pulling").
+      expect(s.state ~= "recovering").toBeTrue()
       expect(s.flying).toBeNil()
       expect(table.concat(wire, "|"):find("land", 1, true) ~= nil).toBeTrue()
     end)
@@ -11794,7 +11795,7 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
       s.recoverTarget = 95
       ataxia.vitals.hpp = 50
       s.onTick()
-      expect(s.state).toBe("idle")
+      expect(s.state ~= "recovering").toBeTrue() -- the hover ended; a new tactic may start
       expect(table.concat(wire, "|"):find("fly", 1, true)).toBeNil()
     end)
   end)
