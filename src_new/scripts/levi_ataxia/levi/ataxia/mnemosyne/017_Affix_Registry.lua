@@ -31,13 +31,15 @@ packageName: ''
         `M.affixesOver` (004) clears them when the ripple number changes, and at run start and run end
         (until v4.7.597 only the run cleared them: an old Prey refused every retreat of the wade).
       * `M.AFFIX_REGISTRY` -- one row per affix: what our code does about it (`does`), and the
-        flags other code reads (`spawnsOnKill`). A row's text is a claim about OUR code, so each
+        flags other code reads (`spawnsOnKill`, `spawnName`). A row's text is a claim about OUR code, so each
         names the file that does it.
       * `M.onAffixesSeen(list)` -- records the ripple's affixes and says ONE line per affix and run:
         what we do about it, or "no response" with the game's sentence. An affix with no row is
         visible the first ripple it appears, not after the death it causes.
       * `M.runHasAffix(name)` -- exact name, this ripple, telemetry-independent.
       * `M._spawnHold()` -- the explorer's post-clear hold for the spawn-on-kill affixes.
+      * `M.spawnHere()` / `M.spawnAffixOf(name)` -- the spawn of a row with `spawnName` in this room, which
+        the basher's target choice (genrunning/002 search_targets) attacks before a normal denizen.
       * `M.runAffixPermanentAffs()` -- "permanent <affliction>" in this ripple's affix sentences
         (Tenderised Flesh, Outcast), read by `M.runPermanentAffs` (004).
 ]]--
@@ -85,8 +87,17 @@ M.AFFIX_REGISTRY = {
   -- the spawn, or the next room, does not meet a half-spent health pool.
   ["Deathmarked"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
   ["Deathbound"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
-  ["Dreambound"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
-  ["Dreamcursed"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
+  -- `spawnName` (2026-12-11): the spawn's room name, part of the lower-case name. While one is in the room the
+  -- basher attacks it before any normal denizen (M.spawnHere, genrunning/002 search_targets), explorer on or off:
+  -- each normal kill can make another. Dreambound's spawn is "a manifested nightmare" (OURS, CONFIRMED: "A twisted
+  -- nightmare forms in the wake of fresh death" after 6 of 6 normal kills and 0 of 8 nightmare kills, death record
+  -- 2026-12-11_144044). Dreamcursed's "nightmarish spirits" are taken to be the same denizen (INFERRED: the same
+  -- words as Dreambound's sentence, kb/raw/live/2026-11-23_mnemosyne-affix-library.txt:16-17). The spawns of
+  -- Deathmarked, Deathbound and Heretical have no captured room name, so they have no `spawnName`.
+  ["Dreambound"] = { spawnsOnKill = true, spawnName = "manifested nightmare",
+    does = "a manifested nightmare is attacked before normal denizens (017 M.spawnHere); explorer waits for 90% HP after a room (017 M._spawnHold)" },
+  ["Dreamcursed"] = { spawnsOnKill = true, spawnName = "manifested nightmare",
+    does = "a manifested nightmare is attacked before normal denizens (017 M.spawnHere); explorer waits for 90% HP after a room (017 M._spawnHold)" },
   ["Heretical"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
   -- A thornwall stops no move and cuts for about 5% of our health; gravehands stop a move at about 4 of 10
   -- tries and take 1.0s of balance, and the same step goes out again (trigger 125, 008 M.onGraveGrab,
@@ -160,6 +171,38 @@ function M.runSpawnAffix()
     if row and row.spawnsOnKill then return n end
   end
   return nil
+end
+
+-- THE SPAWN FIRST (2026-12-11). Is `name` the spawn of one of this ripple's affixes? Returns the affix, or nil.
+function M.spawnAffixOf(name)
+  if type(name) ~= "string" or name == "" or not inTower() then return nil end
+  local low = name:lower()
+  local affixes = {}
+  for n in pairs(runSet()) do affixes[#affixes + 1] = n end
+  table.sort(affixes)
+  for _, n in ipairs(affixes) do
+    local row = M.AFFIX_REGISTRY[n]
+    if row and row.spawnName and low:find(row.spawnName, 1, true) then return n end
+  end
+  return nil
+end
+
+-- The spawn in this room that the basher attacks before a normal denizen: id, name, affix; or nil. The lowest id
+-- when there are two (pairs() has no order; the older spawn). Our own denizens never count.
+function M.spawnHere()
+  if not inTower() then return nil end
+  local dz = ataxia and ataxia.denizensHere
+  if type(dz) ~= "table" then return nil end
+  local best, bestName, bestAffix
+  for id, name in pairs(dz) do
+    local affix = M.spawnAffixOf(name)
+    if affix and not (ataxiaBasher_isOwnDenizen and ataxiaBasher_isOwnDenizen(name)) then
+      local n = tonumber(id)
+      if n and (best == nil or n < best) then best, bestName, bestAffix = n, name, affix end
+    end
+  end
+  if not best then return nil end
+  return best, bestName, bestAffix
 end
 
 -- TRUE while the explorer should wait after a cleared room: a spawn-on-kill affix is up and HP

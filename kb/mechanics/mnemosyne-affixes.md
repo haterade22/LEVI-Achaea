@@ -211,6 +211,36 @@ the effects of the venom."):
 - UNCONFIRMED: a bite ran at 13:08:46:778 after the stand announced "attacks held until 70%" at
   13:08:45:710. The cause is not found (CHANGELOG v4.7.506).
 
+**Dreambound makes it; three deaths in ripple 48 (2026-12-11).** Source: the death record of our own client,
+`<profile>/wades/deaths/2026-12-11_144044.txt` (Leviticus, Serpent, v4.7.657, maximum health 18,086, affixes
+Dreambound, Famine, Haemophiliac; not yet filed in `kb/raw/`). OURS.
+
+- **The spawn line** (CONFIRMED, one record): after a kill, `A twisted nightmare forms in the wake of fresh death,
+  nebulous dreamflames giving way to a haunting melody.` In this record: 6 kills of normal denizens (3 spectral
+  shipmates, 3 ghostly deckhands) and 6 spawn lines; 3 nightmares slain and no spawn line after them. The session
+  that analysed the day counted 6 of 6 normal kills and 0 of 8 nightmare kills. So a nightmare's death makes no
+  nightmare (INFERRED from 8 kills). The spawn is `a manifested nightmare` in the room list. Dreambound's sentence
+  says "a chance" (`raw/live/2026-11-23_mnemosyne-affix-library.txt:16`); Dreamcursed's "one or more nightmarish
+  spirits" (`:17`) is taken to be the same denizen (INFERRED).
+- A nightmare also walks in from another room: `Pale vapour spills across the ground as a manifested nightmare drifts
+  silently into view.` (CONFIRMED, two lines in the record).
+- **The rates** (the analysing session's figures from the record's prompts, INFERRED): one nightmare cost about
+  -100 HP/s net (we won); one nightmare and a kill's bleed (Haemophiliac: about 2,400-2,800 bleeding a normal kill,
+  and a bleed tick takes the whole bleed, e.g. `Health lost: 2296 (raw).` at 14:39:02.887) about -450 HP/s; two
+  nightmares and the bleed about -1,000 HP/s or worse (dead in about 12 s). Deaths 1 and 3 began with a normal kill
+  that made a second nightmare; at 14:34:57 one round (a backstab, then a culling blade) killed both shipmates and two nightmares formed
+  (14:34:57.567 and .596).
+- **Its hits pass the shield again** (CONFIRMED, second record): the stand shielded at 14:39:06.998 and 14:39:09.271,
+  and `Health lost: 2040 (cold).` came at 14:39:09.701 with the shield up; our attacks were held 14:39:02.9-09.7
+  while the nightmare sat at 62%.
+- **Physical is a small share of its damage** (INFERRED from both records: one physical cutting line of 725-1001
+  against cold and psychic hits of 1,674-3,413).
+- **Our code (vNIGHT):** under Dreambound or Dreamcursed the basher attacks a manifested nightmare before any normal
+  denizen, explorer on or off (`mnemosyne/017` `M.spawnHere`, `genrunning/002` `search_targets`); a room with a
+  manifested nightmare is a shield-pass room from the start: no last stand, no `touch shield` (`basher/001`
+  `SHIELD_PASSERS`, `ataxiaBasher_shieldPassHere`). Docs: `.claude/projects/basher/README.md`, "The spawn first";
+  `.claude/projects/basher/05-safety-systems.md`, "Known by name".
+
 ### The nascent vampire and the vampire guard of Cor Triphyn (Mnemosyne denizens, seen at ripple 41)
 
 From three deaths in one wade, 2026-12-03 (OURS, Magi, max health about 21,000, affix Blazing; excerpt:
@@ -300,4 +330,4 @@ basher/001:658-817)** shields in that case and holds the attacks until 70% healt
 `.claude/projects/basher/05-safety-systems.md`. **v4.7.490:** the v4.7.486 stand let the next
 attack round delete its queued shield (two errant frost elementals, 2026-11-11,
 `raw/live/mnemosyne-frost-elemental-laststand_2026-11-11.txt`). A stand now holds every round
-from its first `touch shield`, clears the queue first, and gives up after 2 tries. **v4.7.506:** a shield does not stop every denizen (the manifested nightmare, above); two blockable `Health lost` lines while the shield is up end the stand and bar shields in that room.
+from its first `touch shield`, clears the queue first, and gives up after 2 tries. **v4.7.506:** a shield does not stop every denizen (the manifested nightmare, above); two blockable `Health lost` lines while the shield is up end the stand and bar shields in that room. **vNIGHT:** the manifested nightmare is known by name: a room with one bars the stand and the shield from the start.

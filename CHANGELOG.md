@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-12-11 - vNIGHT: A better plan to beat nightmares
+
+**What.**
+- **The spawn first.** Under Dreambound or Dreamcursed the basher attacks a manifested nightmare before any normal denizen while one is in the room, explorer on or off, even when the old normal target still lives (`genrunning/002` `search_targets`, `mnemosyne/017` `M.spawnHere` and the registry's new `spawnName`). It keeps a nightmare it already fights and leaves a shield swap alone. Each switch is a `target` decision row and one `SPAWN FIRST -- ...` echo. Target order only: no killing blow is held back.
+- **The nightmare passes the shield, known by name.** A room with a manifested nightmare is a shield-pass room from the start (`basher/001` `SHIELD_PASSERS`, `ataxiaBasher_shieldPasserHere`, `ataxiaBasher_shieldPassHere`): no last stand ("NO SHIELD: no last stand -- a manifested nightmare: its hits pass the shield."), no `touch shield` from the danger level, and a running stand ends when one comes in, unless the shield blocked another denizen here in the last 10 s.
+- **Echo of Nemuritoaure.** While we hold it, the escape line (and with it the last stand) is at least 55% (`mnemosyne/009` `S.escapeLine`, `S.escapeLineWhy`); the saved `escapeAt` is not changed. Said once a run, and named in the last stand's echo. The advisor scores the boon Costly (`mnemosyne/014` `M.scoreBoon`): its 25% physical cut counts as a physical resistance by our physical share of the damage taken, its transfix costs `transfixCost` (35), and its first line is "cost: transfixed 7 s each time we fall below 35% health, where our escape acts".
+- **Transfixed, not broken.** Trigger 344 says "Transfixed (arms whole, not broken) -- weapon attack refused until we writhe free" when we are transfixed (the tracker's `transfixation`, or the game's "You are transfixed and cannot do that. You must writhe to escape." within 1 s, now a second pattern of the trigger), and does not stamp the arms refused. With the arms really broken it says "Both arms broken" as before.
+
+**Why.** The maintainer, 2026-12-11, after three deaths in ripple 48 (Serpent; Dreambound, Famine, Haemophiliac): "We need a better plan to beat nightmares." The death record (`wades/deaths/2026-12-11_144044.txt`): every normal kill made a nightmare (6 of 6) and none of the nightmare kills did; with Haemophiliac's bleed, one nightmare cost about -100 HP/s, two and a kill's bleed about -1,000 HP/s, and deaths 1 and 3 began with a normal kill that made a second nightmare. The stand held our attacks for 6.8 s behind a shield the nightmare passes (the nightmare at 62%). The boon held us transfixed 21.65 s in the ripple and stopped the escape tumble 3 s before death 3, because the escape line (35) is the boon's transfix line. Trigger 344 called a transfix "Both arms broken".
+
+**How.** One reader for each rule: `M.spawnHere()` (the registry's `spawnName`, this ripple's affixes) for the target, `ataxiaBasher_shieldPassHere()` (now also by name) for every shield reader, `S.escapeLine()` for the escape, the kite and the last stand. 55 = the boon's 35 + 20 points: one 4.0 s tumble at about -900 HP/s on 18,086 health. Facts: `kb/mechanics/mnemosyne-affixes.md` ("The manifested nightmare"), `kb/mechanics/mnemosyne-boons.md` ("Echo of Nemuritoaure"). Tests: `src_new/tests/test_nightmare_2026_12_11.lua` (12) and `test_boon_maintainer.lua` (Echo of Nemuritoaure); `test_basher_noflee.lua`'s shield-pass cases now use the oryx (the nightmare is barred by name). Live checks 97-100.
+
 ## 2026-12-11 - v4.7.661: Obligate Carnivore feeds from corpses only; the horn eats after the take line
 
 **What.**

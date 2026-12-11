@@ -905,7 +905,10 @@ describe("2026-11-20 -- hits through the shield end the last stand", function()
       "lastStandUpAt", "lastStandPassHits", "lastStandCoolUntil", "lastStandFlush", "shieldPassRoom" }) do
       ataxiaTemp[k] = nil
     end
-    ataxia.denizensHere = { [301] = "a manifested nightmare" }
+    -- A denizen not known by name (2026-12-11: the manifested nightmare is now a shield-passer from the start,
+    -- ataxiaBasher_shieldPasserHere, so this block, which tests learning from the hits, uses the oryx of
+    -- 2026-11-24, whose charge also passed the shield: kb/mechanics/mnemosyne-affixes.md).
+    ataxia.denizensHere = { [301] = "an ochre-necked oryx" }
     ataxia.mnemosyne = nil
     mnemBravado, mnemRimewrought = nil, nil
     setArea("")

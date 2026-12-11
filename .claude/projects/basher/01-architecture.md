@@ -151,7 +151,8 @@ pull only in the tower with the boon held and the explorer off.
      first, loyal/protected NPCs never reach the persistent targetList.
 4. Next prompt:
    a. scanRoom() → clears need_roomCheck, checks for danger/players
-   b. search_targets() → finds target in denizensHere (own denizens excluded)
+   b. search_targets() → finds target in denizensHere (own denizens excluded); in the tower a
+      spawn of the ripple's spawn affix (a manifested nightmare under Dreambound) comes first (vNIGHT)
    c. patterns() → tryAttack() → attack()
 ```
 

@@ -47,7 +47,8 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      │    │    reason joins "DANGER: cannot leave this room -- <why>; no kite: <why>"
      │    └─ refused (no route back)  → fall through: fighting in place is the answer
      ├─ LAST STAND (v4.7.486): critical + no retreat + no known
-     │    shield-breaker or shield-pass here → "shield", attacks held until 70%
+     │    shield-breaker or shield-pass here (a manifested nightmare is one
+     │    by name, vNIGHT) → "shield", attacks held until 70%
      │    (85% and cured in a shield-safe room, v4.7.519)
      │    (ends early if hits pass the shield, v4.7.506, unless the shield
      │    blocked another denizen here in the last 10 s, v4.7.514)
@@ -161,8 +162,20 @@ fails is a `Health lost:` line while it is up. Trigger 351 calls `ataxiaBasher_l
   the spike and shield-threshold branches of `dangerLevel` stop shielding there too. The room is
   forgotten on a room change (a `gmcp.Room.Info` handler, with the read as a backstop) and when the
   basher is off. Session state, never saved.
+- **Known by name (vNIGHT, 2026-12-11).** Learning the nightmare from two hits each time cost us again in
+  ripple 48 (death record `2026-12-11_144044`): the stand held our attacks 14:39:02.9-09.7 with the
+  nightmare at 62% and spent two `touch shield` (2.29 s of equilibrium each), then "LAST STAND over (cold
+  hits pass the shield; no shield in this room)". `SHIELD_PASSERS` (`basher/001`, beside `SHIELD_BREAKERS`)
+  names `manifested nightmare`; `ataxiaBasher_shieldPasserHere()` finds one in the room.
+  `ataxiaBasher_shieldPassHere()` is TRUE while one is here (second value: its name), so every reader agrees
+  from the start: `lastStandWanted` starts no stand and says why ("NO SHIELD: no last stand -- a manifested
+  nightmare: its hits pass the shield."), `ataxiaBasher_canShield` refuses, the shield-safe stand and the
+  swarm's bound see a shield-pass room. A stand that is running when one comes in (a kill made it)
+  ends in `ataxiaBasher_lastStandHolding` with the 10 s cooldown, unless the shield blocked another denizen
+  in this room in the last 10 s (`ataxiaBasher_shieldBlockedHere`, the v4.7.514 rule).
 
-Tests: `test_basher_noflee.lua`, the shield-pass cases.
+Tests: `test_basher_noflee.lua`, the shield-pass cases (their denizen is the oryx since vNIGHT);
+`test_nightmare_2026_12_11.lua`, part 3.
 
 **The shield needs us standing (v4.7.521).** Live probe, OURS, 2026-11-24
 (`kb/raw/live/shield-touch-prone_2026-11-24.txt`): sitting, a `freestand` TOUCH SHIELD is held, a
@@ -954,6 +967,11 @@ helper, or is inside a helper.
 - **The escape line.** `S.escapeLine()` (`mnemosyne/009`:513) is at least `HIDDEN_ESCAPE_AT` (50%, a file
   local since the review of 2026-12-04: `S` is saved, and `S.X = S.X or 50` froze the first value on
   the profile) while health is hidden. The Magi kite, the last-stand critical test and the swarm read it.
+  While we hold the boon Echo of Nemuritoaure it is at least `NEMURITOAURE_ESCAPE_AT` (55%, a file local;
+  vNIGHT): the boon transfixes us for 7 s below 35%, so at the saved 35 the escape and the stand acted at the
+  moment we could not act. 55 = 35 + 20: one 4.0 s tumble at about -900 HP/s on 18,086 health; the 7 s
+  transfix at -450 HP/s costs about 17%. `S.escapeLineWhy()` gives the reason; `S.escapeLine()` says it once a
+  run (echo and a `swarm` decision row), and the last stand's start echo names it.
   Replayed on death 2, the estimate crosses 50% 4.1 s before the death, and 35% only 2.2 s before
   it.
 - **The Hot Springs heal.** While hidden, the heal is due whenever we dealt damage or an inferno tick

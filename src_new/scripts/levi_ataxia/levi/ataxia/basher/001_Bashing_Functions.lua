@@ -1051,6 +1051,34 @@ function ataxiaBasher_breaksShields(name)
   return type(known) == "table" and known[low] ~= nil
 end
 
+-- DENIZENS WHOSE HITS PASS THE SHIELD, BY NAME (2026-12-11). A manifested nightmare's hits land through our tattoo
+-- shield with no shield-break line (kb/mechanics/mnemosyne-affixes.md, "The manifested nightmare": the death of
+-- 2026-11-20, kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt). Learning it from two hits each time
+-- (ataxiaBasher_lastStandHit) cost us again on 2026-12-11 (death record 2026-12-11_144044): the stand held our
+-- attacks 14:39:02.9-09.7 while the nightmare sat at 62%, and spent two `touch shield` (2.29 s of equilibrium each).
+-- A room with one of these is a shield-pass room from the start (ataxiaBasher_shieldPassHere): no stand, no
+-- `touch shield`, and a running stand ends when one comes in (ataxiaBasher_lastStandHolding).
+local SHIELD_PASSERS = { "manifested nightmare" }
+
+-- Does this denizen's hit pass our shield (by name)?
+function ataxiaBasher_passesShield(name)
+  if type(name) ~= "string" then return false end
+  local low = name:lower()
+  for _, part in ipairs(SHIELD_PASSERS) do
+    if low:find(part, 1, true) then return true end
+  end
+  return false
+end
+
+-- A denizen in the room whose hits pass our shield, or nil.
+function ataxiaBasher_shieldPasserHere()
+  if type(ataxia.denizensHere) ~= "table" then return nil end
+  for _, name in pairs(ataxia.denizensHere) do
+    if ataxiaBasher_passesShield(name) then return name end
+  end
+  return nil
+end
+
 -- A denizen in the room that breaks our shield.
 function ataxiaBasher_shieldBreakerHere()
   if type(ataxia.denizensHere) ~= "table" then return nil end
@@ -1078,6 +1106,8 @@ function ataxiaBasher_lastStandWanted(hpp)
   if not ataxiaBasher_lastStandCritical(hpp) then return false end
   local breaker = ataxiaBasher_shieldBreakerHere()
   if breaker then return false, breaker .. " breaks shields" end
+  local passer = ataxiaBasher_shieldPasserHere() -- 2026-12-11: known by name
+  if passer then return false, passer .. ": its hits pass the shield" end
   if ataxiaBasher_shieldPassHere() then return false end -- 2026-11-20: hits came through it here
   if lastStandRetreatOpen() then return false end
   local cool = tonumber(ataxiaTemp and ataxiaTemp.lastStandCoolUntil)
@@ -1134,6 +1164,15 @@ function ataxiaBasher_lastStandHolding()
   if shielded then
     ataxiaTemp.lastStandUp = true
     ataxiaTemp.lastStandUpAt = ataxiaTemp.lastStandUpAt or nowT -- first seen up (see lastStandHit)
+  end
+  -- A DENIZEN WHOSE HITS PASS THE SHIELD IS HERE (2026-12-11): a manifested nightmare came in, or a kill made one,
+  -- during the stand. The stand would hold our attacks behind a shield that cannot stop it, so it ends now, with
+  -- the cooldown -- unless the shield blocked another denizen in this room in the last 10 s (the per-attacker
+  -- rule of v4.7.514, as in ataxiaBasher_lastStandHit).
+  local passer = ataxiaBasher_shieldPasserHere()
+  if passer and not ataxiaBasher_shieldBlockedHere() then
+    lastStandEnd(passer .. ": its hits pass the shield; no shield in this room", true)
+    return false
   end
   -- IN A SHIELD-SAFE ROOM THE STAND HOLDS TO THE RECOVERY GATE (v4.7.519). The log of 2026-11-24:
   -- a savage boar and a fearsome lion hit only the shield for 6 s, the stand let go at 72%, and
@@ -1226,10 +1265,13 @@ function ataxiaBasher_lastStand(hpp)
   ataxiaTemp.lastStandSends, ataxiaTemp.lastStandUp = 1, nil
   ataxiaTemp.lastStandBlockedAt, ataxiaTemp.lastStandBlockSaid = nil, nil -- v4.7.514: this stand's own
   ataxiaTemp.lastStandFlush = true
+  -- A raised escape line says why (2026-12-11: Echo of Nemuritoaure, mnemosyne/009 S.escapeLineWhy).
+  local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+  local lineWhy = S and S.escapeLineWhy and S.escapeLineWhy()
   ataxiaEcho("LAST STAND: " .. tostring(hpp) .. "% and no way out -- shielding, attacks held until "
-    .. (tonumber(ataxiaBasher.lastStandRelease) or 70) .. "%.")
-  whyDecide("danger", "last stand", "%s%% and no way out: shield, attacks held until %s%%", tostring(hpp),
-    tostring(tonumber(ataxiaBasher.lastStandRelease) or 70))
+    .. (tonumber(ataxiaBasher.lastStandRelease) or 70) .. "%" .. (lineWhy and (" (" .. lineWhy .. ")") or "") .. ".")
+  whyDecide("danger", "last stand", "%s%% and no way out: shield, attacks held until %s%%%s", tostring(hpp),
+    tostring(tonumber(ataxiaBasher.lastStandRelease) or 70), lineWhy and ("; " .. lineWhy) or "")
   return "shield"
 end
 
@@ -1670,15 +1712,31 @@ end
 
 -- Is this the room where hits passed our shield? Session memory (ataxiaTemp), forgotten when we
 -- are in another room or the basher is off -- the read clears it, so a stale entry cannot linger.
+-- 2026-12-11: also TRUE (second value: its name) while a denizen whose hits pass the shield by name
+-- is here (ataxiaBasher_shieldPasserHere), so every reader -- the last stand, ataxiaBasher_canShield
+-- (the danger level's shield), the shield-safe stand and the swarm's bound -- agrees from the start.
 function ataxiaBasher_shieldPassHere()
   ataxiaTemp = ataxiaTemp or {}
   local room = ataxiaTemp.shieldPassRoom
-  if room == nil then return false end
-  if not (ataxiaBasher and ataxiaBasher.enabled) or roomNum() ~= room then
-    ataxiaTemp.shieldPassRoom = nil
-    return false
+  if room ~= nil then
+    if not (ataxiaBasher and ataxiaBasher.enabled) or roomNum() ~= room then
+      ataxiaTemp.shieldPassRoom = nil
+    else
+      return true
+    end
   end
-  return true
+  local passer = ataxiaBasher_shieldPasserHere()
+  if passer then return true, passer end
+  return false
+end
+
+-- Did our shield block a denizen's attack in this room within SHIELD_BLOCK_WINDOW (v4.7.514)? Stamped
+-- only during a running stand (ataxiaBasher_onShieldBlocked).
+function ataxiaBasher_shieldBlockedHere()
+  local bAt = tonumber(ataxiaTemp and ataxiaTemp.lastStandBlockedAt)
+  if not bAt then return false end
+  local since = lastStandNow() - bAt
+  return since >= 0 and since < SHIELD_BLOCK_WINDOW and ataxiaTemp.lastStandBlockedRoom == roomNum()
 end
 
 -- Called by trigger "Health Lost By Type" for every `Health lost: N (type).` line. Returns a reason

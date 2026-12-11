@@ -83,7 +83,8 @@ Affliction **resisted** (bosses): `<mob> sneers at your feeble attempt to afflic
 Two things follow from these, and both are the reason the iron malagma is the highest-value
 parry call in the tower. First, a broken pair of arms does not merely hurt: the game answers
 the swing with `You cannot do that because both of your arms must be whole and unbound.`
-(trigger `344_Broken_Arms.lua`), so the arms are the limbs gating our entire offence — the
+(trigger `344_Broken_Arms.lua`; the same line follows "You are transfixed and cannot do that. You must writhe
+to escape." with both arms whole, and since vNIGHT the trigger then says "Transfixed"), so the arms are the limbs gating our entire offence — the
 battlerage in the same queued chain still rides, since collide/onslaught need no arms.
 Second, `fixed` and not `cycle`: **neither arm line names a side**, so there is nothing to
 phase a cycle against, and an unsynchronised cycle would guard the wrong arm half the time.

@@ -102,6 +102,25 @@ Magi, 2026-12-03 (`vampire_death_2026-12-03.txt:52-103`, `survey_silence_death_2
 tried. One line has no name in it: `Your immunity shields you from that which would bring you harm.` What it stops is **UNKNOWN**. The wade log counts
 both (trigger `mnemosyne/124`), so we know how often each affliction comes in the tower: `.claude/projects/mnemosyne/10-wade-log.md`.
 
+## Echo of Nemuritoaure: the transfix below 35%
+
+The catalogue text (`010_Boon_Seed.lua`): "You take 25% less physical damage, but falling below 35% health causes you to
+become transfixed and lose the benefit for 7 seconds. This can only occur once every 7 seconds." (uncommon).
+
+OURS, one death record (`<profile>/wades/deaths/2026-12-11_144044.txt`, Serpent, ripple 48; not yet filed in `kb/raw/`):
+- The line: `You are transfixed by the horror of Nemuritoaure.` (CONFIRMED, e.g. 14:35:15.524, 14:36:33.793, 14:39:03.201),
+  right after a hit that took us below 35%. The prompt then shows `TFX`; we writhe ("You begin trying to wrest your
+  mind free of that which has transfixed it."), and every action is refused with `You are transfixed and cannot do
+  that. You must writhe to escape.`, followed for a weapon round by `You cannot do that because both of your arms must
+  be whole and unbound.` with both arms whole.
+- In ripple 48 it held us transfixed 21.65 s and stopped the escape tumble 3 s before death 3 (the analysing session's
+  figures, INFERRED from the record).
+- For us it is a liability: the 25% cut is of physical damage only, and the nightmares of that ripple hit mostly with
+  cold and psychic. Our code (vNIGHT): the advisor scores it Costly (`014` `M.scoreBoon`), and while we hold it the
+  escape line and the last stand act at 55% (`009` `S.escapeLine`). `.claude/projects/mnemosyne/00-reference-from-claude-md.md`.
+- UNVERIFIED: whether a shield or another defence keeps the transfix away; whether the 7 s count from the line or from
+  the drop below 35%.
+
 ## Revel in Slaughter: the cure line
 
 **CAPTURED:** `Slaughter drives impurity from your body.` The line appears at

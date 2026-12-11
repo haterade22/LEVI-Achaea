@@ -222,12 +222,49 @@ local function targetChosen(mob, id, rank, oldTarget)
   return ok
 end
 
+-- THE SPAWN FIRST (2026-12-11, the maintainer: "We need a better plan to beat nightmares"). Under a spawn-on-kill
+-- affix whose spawn has a known name (mnemosyne/017 `spawnName`: Dreambound and Dreamcursed, "a manifested nightmare"),
+-- the spawn is attacked before any normal denizen while it is in the room, explorer on or off, even when the old
+-- target, a normal denizen, still lives. Why: each normal kill can bring another spawn (Dreambound: 6 of 6 normal kills
+-- in the death record 2026-12-11_144044, 0 of 8 nightmare kills), and Haemophiliac adds about 2,400-2,800 bleeding
+-- per kill. One nightmare cost us about -100 HP/s net (we won); two nightmares and a kill's bleed about -1,000 HP/s (we
+-- lose in about 12 s). Deaths 1 and 3 of that ripple began with a normal kill that made a second nightmare. This is
+-- target ORDER only: no killing blow is held back (a Cleave splash kills at random). A shield swap in progress
+-- (ataxiaBasher_shieldedTarget, ataxiaTemp.retarget) is left alone: its timer brings the spawn back.
+-- Returns true when it set the target.
+local function spawnFirst()
+  local MN = ataxia and ataxia.mnemosyne
+  if not (MN and MN.spawnHere) then return false end
+  local id, name, affix = MN.spawnHere()
+  if not id then return false end
+  if ataxiaTemp and ataxiaTemp.retarget ~= nil then return false end
+  local curName
+  for i, mob in pairs(ataxia.denizensHere or {}) do
+    if tonumber(i) == tonumber(target) then curName = mob end
+  end
+  if curName and MN.spawnAffixOf and MN.spawnAffixOf(curName) then return false end -- already on a spawn
+  local oldTarget, oldName = target, curName
+  target = tonumber(id) or id
+  secondTarget = name
+  found_target = true
+  local why = string.format("%s: a kill here can make another %s, so the spawn goes before normal denizens%s",
+    tostring(affix), tostring(name):gsub("^an? ", ""), oldName and (" (" .. tostring(oldName) .. " #" .. tostring(oldTarget) .. " waits)") or "")
+  if ataxia_decision then pcall(ataxia_decision, "target", name, why) end
+  local text = "SPAWN FIRST -- " .. tostring(name) .. " (#" .. tostring(target) .. "): " .. why .. "."
+  if leviEcho then leviEcho("bash", text) elseif ataxiaEcho then ataxiaEcho(text) end
+  ataxiaBasher_setServerTarget(target)
+  raiseEvent("changed target")
+  if mmp and mmp.speedWalkCounter and mmp.speedWalkCounter > 0 and not mmp.paused then mmp.pause("on") end
+  return true
+end
+
 function search_targets()
 	if (not ataxiaBasher.enabled) or need_roomCheck then return false end
   if autoHarvesting or autoExtracting then return false end
 	found_target = false
 	if ataxiaBasher_skipRoom then return false end
 	if not hasRoomInfo() then return false end
+	if spawnFirst() then return end
 	if not ataxiaBasher.targetList[ataxiaBasher_areaKey()] then return false end
 
   for i,v in pairs(ataxia.denizensHere) do

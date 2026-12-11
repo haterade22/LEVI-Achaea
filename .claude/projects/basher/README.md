@@ -111,6 +111,12 @@ diamond, horn and map echo ON only for the maintainer's character, `ataxia_isMai
   no answer line stops it for the session. In
   manual mode a try is sent but nothing waits (there is no walk). The diamond's elemental is `ataxiaTemp.diamondPrey` (never while another player is in the room);
   `search_targets` (genrunning/002) takes it before the target list.
+- **The spawn first (vNIGHT, 2026-12-11).** Under a spawn-on-kill affix whose spawn has a room name (`spawnName` in
+  `mnemosyne/017` `M.AFFIX_REGISTRY`: Dreambound and Dreamcursed, `manifested nightmare`), `search_targets` attacks the
+  spawn (`M.spawnHere()`, the lowest id) before any normal denizen, even while the old normal target lives, explorer on
+  or off. It keeps a spawn it already fights, and leaves a shield swap (`ataxiaTemp.retarget`) alone. Each switch is a
+  `target` decision row and one `SPAWN FIRST -- ...` echo. Target order only: no killing blow is held. Why: each normal
+  kill can make another nightmare ([kb](../../../kb/mechanics/mnemosyne-affixes.md), "The manifested nightmare").
 - **The Death's Call** is asked at the end of the path (`ataxiaBasher_nextRoom`, path empty): "hold" while its try runs,
   then "rerun" (`ataxiaBasher_generatePath` and on), else the hunt ends as before. `ataxiaBasher_areaoff` clears the
   rerun and any clear-room try.

@@ -97,6 +97,10 @@ M.BOON_WEIGHTS = {
   mainStatPerPoint = 4,     -- sourced main stat, or base + (main-base) x our damage share
   denialPerPct = 1,        -- Oracle and Fae-Lapse: points per percent of incoming hits denied
   phaseCost = 35,          -- Deliquesce: a lost opening each ripple, Costly
+  -- Echo of Nemuritoaure (2026-12-11): transfixed 7 s each time we fall below 35% health, the moment an escape must
+  -- act. Ripple 48: 21.65 s transfixed, and it stopped the escape tumble 3 s before a death (death record
+  -- 2026-12-11_144044). The same size as Deliquesce's lost opening: UNVERIFIED, nothing measures a transfix yet. Costly.
+  transfixCost = 35,
   recklessnessUnused = 35, -- no battlerage of ours spends it, Costly
   damagePerPct = 0.8,       -- always-on generic damage
   damageConditionalPerPct = 0.3,
@@ -851,6 +855,21 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     if share then add(r, share * 100 * W.denialPerPct, string.format("%.1f%% hits denied", share * 100)) end
   end
 
+  -- A DAMAGE CUT THAT TRANSFIXES US (2026-12-11, Echo of Nemuritoaure: "You take 25% less physical damage, but falling
+  -- below 35% health causes you to become transfixed and lose the benefit for 7 seconds."). A liability for us: the cut
+  -- is scored below as a resistance of its type by our share of that type in the damage that we take (physical is
+  -- about 10% of a manifested nightmare's damage), and the transfix is a cost (W.transfixCost) that puts it in the
+  -- Costly band. Its first line names the transfix. While we hold it the escape line is raised (009 S.escapeLine).
+  local resistDesc = desc
+  local lessN, lessT = desc:match("[Tt]ake (%d+)%% less (%a+) damage")
+  if lessN and not (M._resistFrom and M._resistFrom(desc)) then resistDesc = lessN .. "% " .. lessT .. " resistance" end
+  if desc:lower():find("become transfixed", 1, true) and not ctx.held[name] then
+    local line = string.format("cost: transfixed %s s each time we fall below %s%% health, where our escape acts",
+      desc:match("for (%d+) seconds") or "7", desc:match("below (%d+)%% health") or "35")
+    r.primary, r.lowValue = { line }, "transfix"
+    add(r, -W.transfixCost, line)
+  end
+
   -- Resistances, relative to what we already resist.
   local allText = desc:gsub("[Ll]ose%s+%d+%%%s+resistance to all", "")
   -- Legacy of Giacinto says it another way: "your body to iron that resists an additional 5% damage" (010).
@@ -876,7 +895,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
       end
     end
     ownRow = ownRow or ownFallback -- a small sample is shown; the score gate below still applies
-    for t, v in pairs((M._resistFrom and M._resistFrom(desc)) or {}) do
+    for t, v in pairs((M._resistFrom and M._resistFrom(resistDesc)) or {}) do
       -- Our share of this type's damage (above): shown from 10 recorded ripples on, scored from resistRipples on.
       local times, of, top = 1, "", 0
       local text, s, n, w, from

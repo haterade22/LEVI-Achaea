@@ -34,6 +34,8 @@ colorTriggerBgColor: '#000000'
 patterns:
 - pattern: You cannot do that because both of your arms must be whole and unbound.
   type: 3
+- pattern: You are transfixed and cannot do that. You must writhe to escape.
+  type: 3
 ]]--
 
 --[[
@@ -58,11 +60,32 @@ patterns:
     not necessarily lost -- collide/onslaught need no arms. Only the weapon swing dies.
 ]]--
 
+-- TRANSFIXED, NOT BROKEN (2026-12-11, death record 2026-12-11_144044). While we are transfixed the game
+-- refuses the round twice: "You are transfixed and cannot do that. You must writhe to escape." and then this
+-- trigger's line, with both arms whole (the prompt showed no broken limb; Echo of Nemuritoaure: "You are
+-- transfixed by the horror of Nemuritoaure."). Same pair in kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:246-247.
+-- The transfix line is stamped here (the game line is the authority; the tracker's `transfixation` is the other
+-- source), and the arms line within TRANSFIX_PAIR s of it, or with `transfixation` tracked, says "transfixed".
+local TRANSFIX_LINE = "You are transfixed and cannot do that. You must writhe to escape."
+local TRANSFIX_PAIR = 1
+local nowT = (getEpoch and getEpoch()) or 0
+ataxiaTemp = ataxiaTemp or {}
+if line == TRANSFIX_LINE then
+	ataxiaTemp.transfixRefusedAt = nowT
+	return
+end
+local affs = ataxia and ataxia.afflictions or {}
+local lineAt = tonumber(ataxiaTemp.transfixRefusedAt)
+local transfixed = affs.transfixation or affs.transfixed
+	or (lineAt ~= nil and nowT - lineAt >= 0 and nowT - lineAt <= TRANSFIX_PAIR)
+
 -- v4.7.514: the game says our weapon round cannot land. The swarm's one-retreat rule reads this
 -- (with ataxia_selfArmsOut) through ataxiaBasher_weaponRefused (basher/001): "what is in this room
--- we kill" is false when nothing we swing lands. Session state.
-ataxiaTemp = ataxiaTemp or {}
-ataxiaTemp.armsRefusedAt = (getEpoch and getEpoch()) or 0
+-- we kill" is false when nothing we swing lands. Session state. Not while transfixed: the arms are
+-- whole, and the transfix ends with a writhe (2026-12-11).
+if not transfixed then
+	ataxiaTemp.armsRefusedAt = nowT
+end
 
 -- Drop the in-flight replay on every owned rotation: the queued round was refused.
 for _, k in ipairs({"rwBrPending", "dwBrPending", "psionBrPending", "gdragonBrPending"}) do
@@ -73,7 +96,11 @@ if ataxiaEcho and ataxiaBasher and ataxiaBasher.enabled then
 	-- "whole AND UNBOUND": web, entanglement or binding produce this line with both arms intact. The
 	-- death log of 2026-09-18 printed "Both arms broken" three times on prompts showing `web` and no
 	-- broken limb, which sent the diagnosis the wrong way (v4.7.321).
-	local a = ataxia and ataxia.afflictions or {}
-	local why = (a.webbed or a.entangled or a.bound) and "Arms bound (web/entangled/bound)" or "Both arms broken"
-	ataxiaEcho("<red>" .. why .. "<reset> -- weapon attack refused; battlerage and pet still ride.")
+	local a = affs
+	if transfixed then
+		ataxiaEcho("<red>Transfixed<reset> (arms whole, not broken) -- weapon attack refused until we writhe free; battlerage and pet still ride.")
+	else
+		local why = (a.webbed or a.entangled or a.bound) and "Arms bound (web/entangled/bound)" or "Both arms broken"
+		ataxiaEcho("<red>" .. why .. "<reset> -- weapon attack refused; battlerage and pet still ride.")
+	end
 end

@@ -510,10 +510,46 @@ end
 -- below drops a value an earlier save carried.
 local HIDDEN_ESCAPE_AT = 50
 S.HIDDEN_ESCAPE_AT = nil
+-- ECHO OF NEMURITOAURE (2026-12-11). The boon: "You take 25% less physical damage, but falling below 35% health
+-- causes you to become transfixed and lose the benefit for 7 seconds. This can only occur once every 7 seconds."
+-- (010_Boon_Seed). At our default escape line (35) the escape and the last stand act at the very moment the boon
+-- transfixes us: in ripple 48 (death record 2026-12-11_144044) it held us transfixed 21.65 s and stopped the escape
+-- tumble 3 s before death 3. So while we hold it the line is at least NEMURITOAURE_ESCAPE_AT: the boon's 35% plus
+-- 20 points, room for one 4.0 s tumble (kb: a tumble takes 4.0 s) at about -900 HP/s on our 18,086 maximum health
+-- (20%; one nightmare and a kill's bleed ran about -450 HP/s, two nightmares and the bleed about -1,000). The 7 s
+-- of transfix at -450 HP/s cost about 3,150 health (17%), which the same margin covers. A file local, not saved;
+-- the saved `escapeAt` stays as it is.
+local NEMURITOAURE_ESCAPE_AT = 55
+local NEMURITOAURE = "Echo of Nemuritoaure"
+local function nemuritoaureHeld()
+  local held = M._heldBoons and M._heldBoons()
+  return type(held) == "table" and held[NEMURITOAURE] == true
+end
+-- Why the escape line is raised above the saved one, or nil. Side-effect-free.
+function S.escapeLineWhy()
+  local at = tonumber(S._cfg().escapeAt) or 35
+  if nemuritoaureHeld() and at < NEMURITOAURE_ESCAPE_AT then
+    return NEMURITOAURE .. ": below 35% it transfixes us for 7 s, so the escape and the last stand act at "
+      .. NEMURITOAURE_ESCAPE_AT .. "%"
+  end
+  return nil
+end
 function S.escapeLine()
   local at = tonumber(S._cfg().escapeAt) or 35
   if ataxia_healthHidden and ataxia_healthHidden() then
     at = math.max(at, HIDDEN_ESCAPE_AT)
+  end
+  if nemuritoaureHeld() and at < NEMURITOAURE_ESCAPE_AT then
+    at = NEMURITOAURE_ESCAPE_AT
+    -- Said once a run, and recorded once (the line is read on every prompt).
+    ataxiaTemp = ataxiaTemp or {}
+    local run = (M.history and M.history.run) or 0
+    if ataxiaTemp.nemuritoaureLineSaid ~= run then
+      ataxiaTemp.nemuritoaureLineSaid = run
+      local why = S.escapeLineWhy() or NEMURITOAURE
+      if M.echo then M.echo(why .. " (the saved escape line is " .. tostring(tonumber(S._cfg().escapeAt) or 35) .. "%).") end
+      if ataxia_decision then pcall(ataxia_decision, "swarm", "escape line " .. NEMURITOAURE_ESCAPE_AT .. "%", why) end
+    end
   end
   return at + boomPct()
 end
