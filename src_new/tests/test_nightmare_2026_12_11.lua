@@ -273,7 +273,7 @@ describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line"
     ataxiaBasher.lastStandRelease = 80
     expect(S.escapeLine()).toBe(65)                               -- min(71, 80 - 15)
     ataxiaBasher.lastStandRelease = 60
-    expect(S.escapeLine()).toBe(45)                               -- v4.7.663: max(35 saved, 60 - 15); the additions stop there too
+    expect(S.escapeLine()).toBe(51)                               -- the cap never lowers the plain line
     ataxiaBasher.lastStandRelease = nil
     ataxia.vitals.hp, ataxia.vitals.hpp, gmcp.Char.Vitals.hp = 7150, 55, 7150
     expect(ataxiaBasher_lastStand(55)).toBe("shield")
@@ -285,8 +285,9 @@ describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line"
     expect(echoCount("LAST STAND: ")).toBe(1)
   end)
 
-  -- v4.7.663: the same loop without the boon. Hidden health raises the line to 50, Last Word adds 16 at 13,000 health.
-  it("without the boon, hidden health plus Last Word stays 15 points under the release; the saved line is never lowered", function()
+  -- v4.7.663: the same loop without the boon. Hidden health raises the line to 50, Last Word adds 16 at 13,000 health:
+  -- 66. The escape line keeps that reserve; only the stand's start is capped 15 points under the release.
+  it("without the boon, hidden health plus Last Word: the line stays 66, a stand starts only at 55 or below", function()
     reset()
     ataxia.vitals.maxhp, gmcp.Char.Vitals.maxhp = 13000, 13000
     mnemLastWord = true
@@ -295,12 +296,10 @@ describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line"
     local hidden = ataxia_healthHidden
     ataxia_healthHidden = function() return true end
     local ok, err = pcall(function()
-      expect(S.escapeLine()).toBe(55)                             -- min(50 + 16, 70 - 15)
-      local s = S._cfg()
-      local keep = s.escapeAt
-      s.escapeAt = 60
-      expect(S.escapeLine()).toBe(60)                             -- a saved 60 stays 60: max(60, 55)
-      s.escapeAt = keep
+      expect(S.escapeLine()).toBe(66)                             -- 50 + 16: the ladder's reserve is not cut
+      expect(ataxiaBasher_lastStandCritical(60)).toBe(true)       -- the other readers see the full line
+      expect((ataxiaBasher_lastStandWanted(60))).toBe(false)      -- 60 > 70 - 15: no stand this near the release
+      expect((ataxiaBasher_lastStandWanted(55))).toBe(true)
     end)
     ataxia_healthHidden = hidden
     assert(ok, err)

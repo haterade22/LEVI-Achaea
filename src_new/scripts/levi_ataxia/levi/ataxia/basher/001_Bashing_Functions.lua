@@ -1025,10 +1025,20 @@ local LAST_STAND_COOLDOWN = 10 -- seconds after a stand gives up, or its shield 
 
 local function lastStandNow() return (getEpoch and getEpoch()) or os.time() end
 
-function ataxiaBasher_lastStandCritical(hpp)
+-- A STAND STARTS A SAFE BAND UNDER ITS RELEASE (v4.7.663; review of v4.7.662). A stand starts at the escape line and
+-- lets go at `lastStandRelease` (70) with no cooldown. The escape line can come close to the release: while health
+-- is hidden it is at least 50, and Last Word adds one explosion (16 points at 13,000 health): 66, and more with a
+-- bigger explosion. At or near the release the stand ended and started again on every prompt (`cq all` and
+-- `touch shield` each time), and one sip crosses a band of a few points. So the START uses the line capped at
+-- release - LAST_STAND_BAND. Only the start: the escape line itself (the ladder, the kite, the hit and run, the
+-- tincture) keeps its full reserve, and the raw-health panic floor below is not capped.
+local LAST_STAND_BAND = 15
+
+function ataxiaBasher_lastStandCritical(hpp, forStart)
   local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
   local cfg = (S and S._cfg and S._cfg()) or {}
   local pct = (S and S.escapeLine and S.escapeLine()) or tonumber(cfg.escapeAt) or 35
+  if forStart then pct = math.min(pct, (tonumber(ataxiaBasher.lastStandRelease) or 70) - LAST_STAND_BAND) end
   if (tonumber(hpp) or 100) <= pct then return true end
   local floor = (S and S.panicFloor and S.panicFloor()) or tonumber(cfg.panicHp) or 0
   local raw = ataxiaBasher_safeHp() -- minus the numbness debt (v4.7.512)
@@ -1103,7 +1113,7 @@ function ataxiaBasher_lastStandWanted(hpp)
   if not ataxiaBasher_isNoFleeArea() then return false end
   if ataxiaBasher_bravado() or ataxiaBasher_tattoosDead() or ataxiaBasher_recklessRage() then return false end
   if ataxia.defences and ataxia.defences.shield then return false end
-  if not ataxiaBasher_lastStandCritical(hpp) then return false end
+  if not ataxiaBasher_lastStandCritical(hpp, true) then return false end -- true: the start's band under the release
   local breaker = ataxiaBasher_shieldBreakerHere()
   if breaker then return false, breaker .. " breaks shields" end
   local passer = ataxiaBasher_shieldPasserHere() -- 2026-12-11: known by name

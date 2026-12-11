@@ -978,9 +978,9 @@ helper, or is inside a helper.
   nil only before any claim since Mudlet started, and then the claim history answers). With Last Word
   (`boomPct()`) the raised line is at most `lastStandRelease` - `NEMURITOAURE_RELEASE_MARGIN` (70 - 15 = 55): at
   55 + 16 = 71 a stand released at 70% started again in the same call, on every prompt (review of v4.7.662).
-  The same band holds without the boon (v4.7.663): the additions to the saved line (the hidden-health raise
-  and the Last Word explosion) stop at `lastStandRelease` - 15, so 50 + 16 = 66 becomes 55; the saved
-  `escapeAt` itself is never lowered.
+  A stand's START also stays `LAST_STAND_BAND` (15) under the release for every line (v4.7.663,
+  `ataxiaBasher_lastStandCritical(hpp, true)`): hidden health (50) plus Last Word (16) is 66, which the escape
+  ladder keeps, but a stand starts only at 55 or below. The raw-health panic floor is not capped.
   `S.escapeLineWhy()` gives the reason; `S.escapeLine()` has no side effect. `S.onNemuritoaureHeld()` says it
   (echo and a `swarm` decision row) when `M.latchBoonFlag` arms the flag, and the last stand's start echo
   names it.

@@ -2,13 +2,13 @@
 
 ---
 
-## 2026-12-11 - v4.7.663: The escape line stays under the last stand's release with hidden health and Last Word
+## 2026-12-11 - v4.7.663: A last stand starts 15 points under its release line
 
-**What.** While our health is hidden (the escape line is at least 50%) and we hold Last Word (the line adds one explosion, 16 points at 13,000 health), the escape line was 66%, and a larger explosion took it to the last stand's release line (70%). Now the additions to the saved line stop at the release line minus 15 points: 50 + 16 becomes 55. The saved `escapeAt` is never lowered.
+**What.** A last stand now starts only at or below its release line (`lastStandRelease`, 70%) minus 15 points: 55% by default. The escape line itself does not change, so the escape ladder, the Magi kite, the hit and run and the tincture keep their full reserve. The raw-health panic floor still starts a stand at any percentage.
 
-**Why.** The last stand starts at the escape line and ends at the release line with no cooldown. At or near the release it ended and started again on every prompt (`cq all` and `touch shield` each time), and a band of a few points is crossed by one sip. The review of v4.7.662 found this for Echo of Nemuritoaure and fixed it there; this is the same loop without that boon.
+**Why.** A stand starts at the escape line and ends at the release line with no cooldown. While our health is hidden the escape line is at least 50%, and Last Word adds one explosion (16 points at 13,000 health): 66%, and more with a bigger explosion. At or near 70% the stand ended and started again on every prompt (`cq all` and `touch shield` each time), and one sip crosses a band of a few points. The review of v4.7.662 found the same loop with Echo of Nemuritoaure. A first cut capped the escape line itself; its review (Gemini) found that this cut the ladder's reserve under Bravado, where no stand can run, and could pull the hidden-health line under 50%. So only the stand's start is capped.
 
-**How.** `escapeLines()` in `mnemosyne/009_Swarm_Tactics.lua` caps the plain line at `max(saved escapeAt, lastStandRelease - 15)`. Test: `test_nightmare_2026_12_11.lua`, "without the boon, hidden health plus Last Word stays 15 points under the release" (fails without the cap). Doc: `.claude/projects/basher/05-safety-systems.md`, "The escape line".
+**How.** `ataxiaBasher_lastStandCritical(hpp, forStart)` in `basher/001_Bashing_Functions.lua` caps the line at `lastStandRelease - LAST_STAND_BAND` (15) when `forStart` is true; only `ataxiaBasher_lastStandWanted` passes it. Test: `test_nightmare_2026_12_11.lua`, "without the boon, hidden health plus Last Word: the line stays 66, a stand starts only at 55 or below" (fails without the cap). Doc: `.claude/projects/basher/05-safety-systems.md`, "The escape line".
 
 ## 2026-12-11 - v4.7.662: A better plan to beat nightmares
 
