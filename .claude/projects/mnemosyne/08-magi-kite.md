@@ -53,11 +53,13 @@ A cold room (nothing known yet, or a sum under half our health) keeps the old st
 **Airborne (vNEXT):** the shared `S._canFly` gate now refuses the exact current-ripple
 Airborne affix (`mnemosyne/009_Swarm_Tactics.lua:4167`). The cast exit, urgent exit, and
 flight retry already call `K.flyWhyNot` (`018_Magi_Kite.lua:967`, `:1010`, `:1281`), whose
-flight check is at `:479`. They therefore use the ground route. The shared decision log
-says `airborne affix: every denizen flies -- no fly this ripple`.
-**LOW, diagnostic only (`018:483`):** when Airborne blocks an unbound character with flight
-enabled, the kite's secondary fallback label is still `bound`. The flight remains blocked.
-That source file was not changed; its label is not proof of an affliction.
+flight check is in `K.flyWhyNot`. They therefore use the ground route. `K.flyWhyNot` returns
+the shared gate's reason, including Airborne. At a flight action the shared decision log
+says `airborne affix: every denizen flies -- no fly this ripple` once per ripple;
+status and eligibility queries are quiet and do not consume the notice. The player's
+`fly == false` switch takes precedence. Late Airborne during a forced disengage or player
+ESCAPE lands and continues through that caller's own ground path (`07-explorer.md`,
+"Airborne and a refused leap").
 The captured reason for grounding is the elemental following our ring's flight
 (`kb/raw/live/2026-12-10_airborne_leap_death.txt:476`).
 
@@ -104,6 +106,13 @@ The Tsol'dasi death (`kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt`): bashin
 | The panic tumble (Roll Hide / Terror) | `009`, explorer-driven | the kite does not defer to it (`K.wanted` refuses for a shedding boon only while the ladder is live) |
 
 **The tumble** (the maintainer: "Hit and Run using tumbling, flying, reflections, etc"). The step out's verb is still `S.moveVerb` (leap; tumble on ice or a bad leg; mountjump mounted), because the leap is instant and a tumble takes about 4 s between "You begin to tumble agilely to the <dir>." and "You tumble out of the room." (`009`, the movement lock). A leap that has not started once we could move (the swarm's move watch, `S.MOVE_LOST_AFTER` 1 s) is re-sent as `stand/tumble <dir>`: the tumble needs no legs (ABADMIN Tumbling 1393, "Requires legs: 0") and goes from the saddle (v4.7.346). While it is in flight `S.moveLocked` holds every other move and `K.step` waits; `S._tumbleRetry` re-sends a cancelled tumble. Without Roll Hide a tumble sheds no pursuer; a follower is hit in the next room, as before.
+
+For the explicit leg-refusal line, the sent verb and whether this is the return into the
+fight live on `S._moveWatch`. `go` supplies both, and its retry callback updates the verb.
+Only an outward leap can be replaced once by that line; a watched tumble's refused STAND
+never queues a second tumble, and a refused return is marked lost. The replacement respects
+the explorer-off rule above. Shared lifetime, wall checks and tests: `07-explorer.md`,
+"Airborne and a refused leap".
 
 ## The reflection and the kite (2026-11-30)
 

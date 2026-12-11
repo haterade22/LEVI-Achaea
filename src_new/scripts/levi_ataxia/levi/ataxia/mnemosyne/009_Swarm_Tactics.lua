@@ -624,26 +624,13 @@ end
 function S._oneLegOut() return legRefusalActive() or legOut("left") or legOut("right") end
 
 -- Only a move we sent can own a leg refusal. In particular, STAND before a walk or a
--- tumble does not prove that move failed. Keep this evidence off the saved swarm table.
-local function noteLegMove(cmds)
-  ataxiaTemp = ataxiaTemp or {}
-  ataxiaTemp.swarmLegMove = nil
+-- tumble does not prove that move failed. The verb belongs to that move's watch.
+local function legMoveVerb(cmds, direction)
   for _, cmd in ipairs(cmds) do
     local verb, dir = cmd:match("^(%a+) (%a+)$")
-    if verb == "leap" or verb == "tumble" then
-      ataxiaTemp.swarmLegMove = { verb = verb, dir = dir, room = M.map and M.map.current, at = now() }
-      if verb ~= "tumble" then ataxiaTemp.swarmTumbleSentAt = nil end
-    end
+    if dir == direction and (verb == "leap" or verb == "tumble") then return verb end
   end
-end
-
-local function legEscapeWalled(dir)
-  local map = M.map
-  local wall = map and map.current and S.wallRaised and S.wallRaised[map.current]
-  if not wall then return false, "no own icewall here" end
-  if wall == true then return true end -- the wall's direction is unknown: no blind tumble
-  local long = map.normDir and map.normDir(dir) or dir
-  return wall == long or wall == dir
+  return nil, "no leap or tumble in this direction"
 end
 
 -- A TUMBLE WE SENT (v4.7.513). We send `stand;tumble <dir>`. On bad legs the STAND prints "Both of
@@ -1806,10 +1793,11 @@ function S._hitRunSendInHit(jump)
   sendNoted("queue addclear free lvmove", "the hit and run's way in")
   local hr = S._hitRun
   hr.entry = set
+  hr.outVerb = legMoveVerb(outs, S.backShort)
   S.escapeOn("hit and run: in, hit, out")
   armSwarmHold()
   if M._tacticalArm then M._tacticalArm(S.fwdShort, HOLD_TIMEOUT) end
-  S._watchMove(S.fwdShort, function() S._hitRunResend() end)
+  S._watchMove(S.fwdShort, function() S._hitRunResend() end, legMoveVerb({ inCmd }, S.fwdShort), false)
   return true, set, a, inCmd, outs
 end
 
@@ -1895,7 +1883,7 @@ function S._hitRunArrived()
   S.escapeOn() -- this room's escape mode: attacks held until the step out lands
   armSwarmHold()
   if M._tacticalArm then M._tacticalArm(S.backShort, HOLD_TIMEOUT) end
-  S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end)
+  S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end, hr.outVerb)
   S._why("hit and run", "in: the queued hit, then the step out " .. tostring(S.backShort)
     .. " (held by the game until balance; watched and re-sent if it does not go)", "in, hit, out")
   return true
@@ -2246,6 +2234,31 @@ local function exitDest(dirShort)
   return v
 end
 
+local function legEscapeWalled(dir)
+  local map = M.map
+  local long = map and map.normDir and map.normDir(dir) or dir
+  local wall = map and map.current and S.wallRaised and S.wallRaised[map.current]
+  if wall == true or wall == long or wall == dir then return true, "our icewall blocks this door" end
+  local dest = exitDest(dir)
+  local opposite = map and map.OPPOSITE and map.OPPOSITE[long]
+  local other = dest and S.wallRaised and S.wallRaised[dest]
+  if other and (other == true or (opposite and (other == opposite
+      or (map.normDir and map.normDir(other) == opposite)))) then
+    return true, "our icewall blocks the destination's door"
+  end
+  return false, "no own icewall on this edge"
+end
+
+local function legEscapeWhyNot(w)
+  if w.escape == false or S.state == "reenter" then return "the refused move is a re-entry, not an escape" end
+  local cur = M.map and M.map.current
+  if S.swarmRoom and cur ~= S.swarmRoom and (exitDest(w.dir) == S.swarmRoom
+      or (cur == S.funnelRoom and w.dir == S.fwdShort)) then
+    return "the refused move goes back toward the swarm"
+  end
+  return nil
+end
+
 -- GOING BACK INTO THE ROOM WE JUST FLED (v4.7.370). The death log's disengage, 0.4s after a
 -- retreat landed, went straight back through the door we had come in by -- the swarm followed
 -- both ways and two groups became one. The user's rule for going back: "if we are cured and
@@ -2347,7 +2360,7 @@ function S._retreatBlock(dirShort)
   -- 2026-12-07: ABOVE the hover's answer, so the bound holds outdoors too (S._escapeBoundWhy).
   local stalled = S._escapeBoundWhy()
   if stalled then return stalled end
-  if not S._indoors() and S._canHover() then return nil end
+  if not S._indoors() and S._canHover(true) then return nil end
   if S._pursued() then return "the swarm follows every retreat -- fighting here" end
   if S._preyTracks() then -- v4.7.486
     local wall, wallNo = S._escapeWall(dirShort) -- v4.7.581
@@ -2585,7 +2598,7 @@ function S._tacticalGo(dirShort, why)
   if not (M.roomLava and M.roomLava()) then sendNoted("cq all", "the tactical move") end
   S._queueMove({ "stand", unpack(cmds or { verb .. " " .. dirShort }) })
   S._noteTumbleSent(verb .. " " .. dirShort)
-  S._watchMove(dirShort, function() S._tacticalGo(dirShort) end)
+  S._watchMove(dirShort, function() S._tacticalGo(dirShort) end, verb)
   -- A tumble queued only for a broken leg: the watch drops it if the leg mends first (2026-12-07).
   if verb == "tumble" and S._oneLegOut() and S._moveWatch then S._moveWatch.legTumble = true end
   -- Record it so "You cannot do that while mounted." can re-issue this exact move as a mountjump
@@ -2677,7 +2690,6 @@ end
 -- (ataxia_queueChain, ataxia/003). `cmds` is a list. Returns true when it went by alias. Without the
 -- helper (a partial load) it goes out the old way, raw, and says so.
 function S._queueMove(cmds)
-  noteLegMove(cmds)
   if ataxia_queueChain then
     local ok, why = ataxia_queueChain("free", "lvmove", cmds)
     if not ok and why then S._echo("<grey>move sent raw (" .. tostring(why) .. ").") end
@@ -2749,11 +2761,14 @@ local function armMoveWatchTimer()
 end
 
 -- Watch the move just sent from this room toward `dir`. `resend` sends it again.
-function S._watchMove(dir, resend)
+-- `verb` is the command actually sent; nil means no leg-sensitive move. `escape = false`
+-- identifies a return into the fight, including a Magi kite whose swarm state is idle.
+function S._watchMove(dir, resend, verb, escape)
   local carry = tonumber(S._moveResendCarry) or 0
   S._moveResendCarry = nil
   S._moveWatch = { dir = dir, room = M.map and M.map.current, sentAt = now(),
-                   resend = resend, resends = carry }
+                   resend = resend, resends = carry, verb = verb, escape = escape }
+  if verb == "leap" and ataxiaTemp then ataxiaTemp.swarmTumbleSentAt = nil end
   armMoveWatchTimer()
 end
 
@@ -2906,40 +2921,51 @@ end
 -- Replace the refused leap, without re-entering the one-retreat decision. The room never
 -- changed. Each command gets its own free-queue entry, including on a lost-move retry.
 local function resendLegEscape(dir)
-  if not M._tacticalArm then return false, "no tactical mover" end
+  local w = S._moveWatch
+  if not w or w.dir ~= dir or w.room ~= (M.map and M.map.current) then
+    return false, "the refused escape is no longer watched in this room"
+  end
+  local block = legEscapeWhyNot(w)
+  if block then return false, block end
   if S.moveLocked() then return false, "a tumble is already in flight" end
-  if S._oneLegOut() and legEscapeWalled(dir) then return false, "our icewall blocks the tumble" end
   local verb = S.moveVerb(dir)
+  if verb == "tumble" and legEscapeWalled(dir) then return false, "our icewall blocks the tumble" end
   S.escapeOn()
-  M._tacticalArm(dir, verb == "tumble" and (tonumber(S.TUMBLE_ARM) or 8) or nil)
-  noteLegMove({ verb .. " " .. dir })
+  if M.explore and M.explore.on and M._tacticalArm then
+    M._tacticalArm(dir, verb == "tumble" and (tonumber(S.TUMBLE_ARM) or 8) or nil)
+  end
   sendNoted("queue addclearfull free stand", "the refused escape's replacement")
   sendNoted("queue add free " .. verb .. " " .. dir, "the refused escape's replacement")
   S._noteTumbleSent(verb .. " " .. dir)
-  S._watchMove(dir, function() return resendLegEscape(dir) end)
+  S._watchMove(dir, function() return resendLegEscape(dir) end, verb)
   if verb == "tumble" and S._oneLegOut() then S._moveWatch.legTumble = true end
   return true
 end
 
 local function onEscapeLegRefusal()
-  local move = ataxiaTemp and ataxiaTemp.swarmLegMove
-  local cur = M.map and M.map.current
-  if not move or not cur or move.room ~= cur then return false, "no escape sent from this room" end
-  local age = now() - move.at
-  if age < 0 or age >= (tonumber(S.MOVE_WATCH_MAX) or 12) then return false, "the sent escape expired" end
-  if move.handled then return true, "this refused escape was already handled" end
   local w = S._moveWatch
-  local tumbling = move.verb == "tumble" and (S.tumbleSentRecently() or S.moveLocked())
-  if not tumbling and not (w and w.room == cur and w.dir == move.dir) then
-    return false, "the sent escape is no longer watched"
-  end
-  move.handled = true -- before any send: STAND and LEAP can both print the refusal
+  local cur = M.map and M.map.current
+  if not w or not cur or w.room ~= cur then return false, "no escape watched from this room" end
+  if w.verb ~= "leap" and w.verb ~= "tumble" then return false, "the watched move is not a leap or tumble" end
+  local age = now() - w.sentAt
+  if age < 0 or age >= (tonumber(S.MOVE_WATCH_MAX) or 12) then return false, "the sent escape expired" end
+  if w.legHandled then return true, "this refused escape was already handled" end
+  if w.lost then return true, w.lost end
+  w.legHandled = true -- before any send: STAND and LEAP can both print the refusal
+  ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.swarmLegRefusedAt = now()
-  if tumbling then
+  if w.verb == "tumble" then
     S._decide("stand refused", "the game refused stand on a hurt leg -- the tumble goes on; no second send.", "move")
     return true, "the stand was refused; the tumble needs no legs"
   end
-  if legEscapeWalled(move.dir) then
+  local block = legEscapeWhyNot(w)
+  if block then
+    w.lost = block
+    if M._disarmMove then M._disarmMove() end
+    S._decide("hold", block .. " -- no tumble back into the swarm.", "move")
+    return true, block
+  end
+  if legEscapeWalled(w.dir) then
     -- Keep the panic rule: a tumble cannot cross our own wall. Leave the watch lost so
     -- the existing escape ladder can choose another door, instead of repeating the leap.
     w.lost = "the game refused the leap; our icewall blocks the tumble"
@@ -2949,9 +2975,10 @@ local function onEscapeLegRefusal()
   end
   if M._disarmMove then M._disarmMove() end
   S._pendingFree = nil
-  local ok, why = resendLegEscape(move.dir)
+  local ok, why = resendLegEscape(w.dir)
+  if not ok then w.lost = why end
   S._decide(ok and "resend move" or "hold", "the game refused the escape's stand/leap on a hurt leg -- "
-    .. (ok and ("re-sending once as tumble " .. move.dir) or tostring(why)) .. ".", "move")
+    .. (ok and ("re-sending once as tumble " .. w.dir) or tostring(why)) .. ".", "move")
   return true, why or "the refused leap was replaced by a tumble"
 end
 
@@ -3077,7 +3104,7 @@ function S._pullNoSwing(why, flush)
   local cmds = S._escapeCmds()
   table.insert(cmds, 1, "stand")
   S._queueMove(cmds)
-  S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end)
+  S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end, (legMoveVerb(cmds, S.backShort)))
   S._decide("escape plain", (why or "no swing came") .. "; escaping plain -> <cyan>" .. S.backShort .. "<reset>.")
   return true
 end
@@ -3142,7 +3169,6 @@ function S.decorate(command, sep, hit)
     -- `queue addclearfull`. Without the helper, or for a chain that cannot be an alias, the old
     -- raw suffix.
     local cmds = S._escapeCmds()
-    noteLegMove(cmds)
     local decorated
     local aliased = ataxia_setChainAlias and ataxia_setChainAlias("lvmove", { "stand", unpack(cmds) })
     if aliased then
@@ -3155,7 +3181,7 @@ function S.decorate(command, sep, hit)
       S._echo("<grey>pull escape sent raw (no chain alias).")
     end
     S._onPullSent()
-    S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end)
+    S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end, (legMoveVerb(cmds, S.backShort)))
     return decorated
   end
   if S.flying and S.state == "funnel"
@@ -3356,7 +3382,7 @@ function S._beginReenter()
     local verb = (ataxiaBasher_mountVerb and ataxiaBasher_mountVerb("leap")) or "leap"
     S._queueMove({ "stand", verb .. " " .. S.fwdShort }) -- one entry (v4.7.515)
     local fwd = S.fwdShort
-    S._watchMove(fwd, function() S._tacticalGo(fwd) end)
+    S._watchMove(fwd, function() S._tacticalGo(fwd) end, verb, false)
     if ataxiaBasher_jumpSent then ataxiaBasher_jumpSent(S.fwdShort, verb) end
     S._decide("reenter", "trickle over (peak followers: " .. followers .. ") -- "
       .. (verb == "mountjump" and "mountjumping" or "leaping")
@@ -3684,7 +3710,7 @@ function S._maybePanic(hpNow, dyingFast)
   S._watchMove(dir, function()
     S._queueMove({ "stand", cmd })
     S._noteTumbleSent(cmd)
-  end)
+  end, (legMoveVerb({ cmd }, dir)))
   -- HEAL WHERE WE LANDED, then go back in (user, 2026-08-06: "the denizens wont follow so we
   -- can use this to our advantage to heal up and then do hit and run tactics").
   --
@@ -4164,21 +4190,21 @@ function S._bound()
   for _, k in ipairs(FLY_BLOCKERS) do if a[k] then return true, k end end
   return false
 end
-function S._canFly()
+-- Queries pass true; only a caller choosing a flight announces the once-per-ripple refusal.
+function S._canFly(quiet)
+  if S._cfg().fly == false then return false, "swarm fly is off" end
   -- Like _preyAffix: exact current-ripple membership, never a substring or run history.
   if M.runHasAffix and M.runHasAffix("Airborne") then
-    ataxiaTemp = ataxiaTemp or {}
     local reason = "airborne affix: every denizen flies -- no fly this ripple"
-    local said = ataxiaTemp.swarmAirborneSaid
+    local said = ataxiaTemp and ataxiaTemp.swarmAirborneSaid
     local ripple = M.run and M.run.ripple
-    if not said or said.run ~= M.run or said.ripple ~= ripple then
+    if not quiet and (not said or said.run ~= M.run or said.ripple ~= ripple) then
+      ataxiaTemp = ataxiaTemp or {}
       ataxiaTemp.swarmAirborneSaid = { run = M.run, ripple = ripple }
       S._decide("no fly", reason, "fly")
     end
     return false, reason
   end
-  if ataxiaTemp then ataxiaTemp.swarmAirborneSaid = nil end
-  if S._cfg().fly == false then return false, "swarm fly is off" end
   if mnemDeluge then return false, "Deluge: every room is underwater" end
   if S.grounded then return false, "flight is unsafe on this ripple" end
   local bound, why = S._bound()
@@ -4215,10 +4241,11 @@ end
 --
 -- The kite is deliberately NOT gated on this: kiting lands for every swing anyway, so
 -- it is not a way of avoiding the ground, and grounding a kite mid-swarm is worse.
-function S._canHover()
-  if not S._canFly() then return false end
+function S._canHover(quiet)
+  local canFly, why = S._canFly(quiet)
+  if not canFly then return false, why end
   local M2 = ataxia and ataxia.mnemosyne
-  if M2 and M2.roomAblaze and M2.roomAblaze() then return false end
+  if M2 and M2.roomAblaze and M2.roomAblaze() then return false, "the room is ablaze (the air burns)" end
   return true
 end
 
@@ -4304,7 +4331,7 @@ function S._routeWhyNot()
   if stand then return stand end -- 2026-11-30
   local stalled = S._escapeBoundWhy() -- 2026-12-07: before the hover's answer (the bound holds outdoors)
   if stalled then return stalled end
-  if not S._indoors() and S._canHover() then return S.moveLocked() and "a tumble is in flight" or nil end
+  if not S._indoors() and S._canHover(true) then return S.moveLocked() and "a tumble is in flight" or nil end
   local block = S._retreatBlock()
   if block then return type(block) == "string" and block or "a retreat is blocked" end
   if S._backDir() or S._escapeLastResort() ~= nil then return nil end
@@ -4315,7 +4342,7 @@ function S._escapeRouteReady()
   if S._bound() then return false end -- bound: no fly AND no leap (deep review, v4.7.321)
   if S._standOwnsMove() then return false end -- 2026-11-30: a queued last-stand shield owns the moment
   if S._escapeBoundWhy() then return false end -- 2026-12-07: two stalled returns here, before the hover's answer
-  if not S._indoors() and S._canHover() then return not S.moveLocked() end
+  if not S._indoors() and S._canHover(true) then return not S.moveLocked() end
   if S._retreatBlock() then return false end -- v4.7.370: followed, or a U-turn we are not fit for
   if S._backDir() then return true end
   return S._escapeLastResort() ~= nil
@@ -4431,7 +4458,7 @@ end
 -- Already airborne (kiting): convert to a recovery hover in place -- no land/fly churn.
 function S._convertToHover(hp)
   if M.runHasAffix and M.runHasAffix("Airborne") then
-    local _, why = S._canFly()
+    local _, why = S._canFly(true)
     S.reset(why)
     return S._beginEscape(why) -- the newly known affix sends this through the ground ladder
   end
@@ -4446,6 +4473,17 @@ function S._convertToHover(hp)
   -- outside events to notice it has healed -- or that its fly never happened.
   if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
   S._decide("hover", "<indian_red>LOW HP (" .. hp .. "%)<reset> -- staying airborne to recover.")
+  return true
+end
+
+-- A late affix invalidates altitude, but each caller still owns its ground escape contract.
+local function landForAirborne()
+  if not (S.flying and M.runHasAffix and M.runHasAffix("Airborne")) then
+    return false, "no late Airborne flight to land"
+  end
+  send("land")
+  S.flying, S.flightConfirmed, S.flightUpAt, S.hoverSeenUpAt = nil, nil, nil, nil
+  return true, "Airborne: continuing on the ground"
 end
 
 -- FORCED DISENGAGE (v4.7.215) -- leave the fight on a TACTICAL judgement, not an HP reading.
@@ -4484,7 +4522,7 @@ function S.disengage(reason)
     return false, "a disengage started " .. string.format("%.1f", now() - S._lastDisengageAt) .. "s ago"
   end
   if S._bound() then return false, "bound" end -- v4.7.321 review: bound -- neither fly nor leap will take
-  if S.flying then
+  if S.flying and not landForAirborne() then
     -- Mid-kite: convert in place. A land/fly churn here would put us on the ground for a
     -- round, which is the one thing a disengage exists to avoid.
     S._lastDisengageAt = now()
@@ -4674,7 +4712,7 @@ function S._outLeave()
   if S._escapeOwns() then return true, "an escape is already under way" end
   if S._retreatInFlight() then return true, "a retreat is already taking us out" end
   local returnAt = tonumber(S._cfg().returnAt) or 85
-  if S.flying then
+  if S.flying and not landForAirborne() then
     S._convertToHover(hpp())
     S.recoverTarget, o.hover = returnAt, true
     return true, "airborne: holding altitude to heal"
@@ -5130,7 +5168,7 @@ function S.onTick()
     -- question is the budget.
     if not S.recoverGround then
       if M.runHasAffix and M.runHasAffix("Airborne") then
-        local _, why = S._canFly()
+        local _, why = S._canFly(true)
         return S._hoverCompromisedTick(why, false)
       end
       local gUp = S._gmcpFlying()
@@ -5263,7 +5301,7 @@ function S.onTick()
     -- A SPENT RETREAT HAS NO GROUND LADDER TO RUN (v4.7.482), so the states below decide. An early
     -- return here, the way a followed retreat does it, would skip the branch that heals where an
     -- escape lands. The hover needs no retreat, so outdoors this still runs.
-    local noLadder = S._spentRefuses() and (S._indoors() or not S._canHover()) -- 2026-11-20 exemption
+    local noLadder = S._spentRefuses() and (S._indoors() or not S._canHover(true)) -- 2026-11-20 exemption
     if s.escape ~= false and hpp() <= S.escapeLine() and not noLadder then
       -- THE SAME BOUND onVitals HAS (v4.7.314). These two paths call _beginEscape for the same
       -- reason and only onVitals was throttled, so this one ran on every tick -- and each pass
@@ -5284,9 +5322,8 @@ function S.onTick()
       -- Both legs broken does NOT block the ground escape: it tumbles (v4.7.513).
       S._lastEmergencyAt = now()
       if S._escapeOwns() then return true end -- v4.7.321 review: an escape is already in flight
-      if S.flying then
-        S._convertToHover(hpp())
-        return true
+      if S.flying and not landForAirborne() then
+        return S._convertToHover(hpp())
       end
       -- Followed / U-turn: fight here, and do not tear down what we have first (v4.7.370).
       local block = S._retreatBlock()
@@ -5338,8 +5375,8 @@ function S.onTick()
       local n = (M._denizenCount and M._denizenCount()) or 0
       if n > (S.peakFollowers or 0) then S.peakFollowers = n end
       local s = S._cfg()
-      if n >= S.threshold() and s.kite and not S.flying and S._canFly()
-         and S.mode ~= "wall" and not S._indoors() then
+      if n >= S.threshold() and s.kite and not S.flying
+         and S.mode ~= "wall" and not S._indoors() and S._canFly() then
         -- The swarm followed us outdoors: fly-kite. The decorator turns every attack
         -- into land;<attack>;fly -- we touch ground only for the swing.
         S.flying = true
@@ -6150,7 +6187,6 @@ function S.reset(reason)
   S.hoverSeenUpAt = nil -- v4.7.321: per-hover evidence
   S._pullRetries = nil
   S._stopMoveWatch("reset") -- v4.7.515: the watch belongs to the tactic
-  if ataxiaTemp then ataxiaTemp.swarmLegMove = nil end
   if S.onTumbleDone then S.onTumbleDone() end
   S.swarmRoom, S.funnelRoom, S.funnelAt = nil, nil, nil
   S.backShort, S.backLong, S.fwdShort = nil, nil, nil

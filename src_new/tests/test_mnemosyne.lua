@@ -11722,8 +11722,10 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
         if why:find("airborne affix: every denizen flies -- no fly this ripple", 1, true) then count = count + 1 end
       end
       expect(count).toBe(1)
+      local before = #decisions
       m.run.ripple = 39
       expect(s._canFly()).toBeFalse()
+      expect(#decisions).toBe(before + 1)
       expect(decisions[#decisions]).toBe("airborne affix: every denizen flies -- no fly this ripple")
     end)
   end)
@@ -11732,7 +11734,7 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
     scenario(function(m, s, wire)
       m.onAffixesSeen({ { name = "Airborne" } })
       expect(s._canHover()).toBeFalse()
-      expect(m.magiKite.flyWhyNot({}) ~= nil).toBeTrue()
+      expect(m.magiKite.flyWhyNot({})).toBe("airborne affix: every denizen flies -- no fly this ripple")
       s._beginEscape("test low health")
       expect(s.flying).toBeNil()
       expect(table.concat(wire, "|"):find("fly", 1, true)).toBeNil()
@@ -11754,18 +11756,45 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
     end)
   end)
 
-  it("a late Airborne report stops the kite decorator and the hover retry", function()
+  it("a late Airborne report stops the kite decorator", function()
     scenario(function(m, s, wire)
       s.state, s.mode, s.funnelRoom, s.flying = "funnel", "pull", 200, true
       m.onAffixesSeen({ { name = "Airborne" } })
       expect(s.decorate("stab target", ";"):find("fly", 1, true)).toBeNil()
-      s.flying = true
+    end)
+  end)
+
+  it("a late Airborne report grounds a direct hover conversion", function()
+    scenario(function(m, s, wire)
+      s.state, s.flying = "funnel", true
+      m.onAffixesSeen({ { name = "Airborne" } })
       s._convertToHover(25)
       expect(s.flying).toBeNil()
+      expect(table.concat(wire, "|"):find("land", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("confirmed hover lands and ends when Airborne arrives", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      s.state, s.flying, s.flightConfirmed = "recovering", true, true
+      s.recoverStarted, s.recoverTarget = getEpoch(), 95
+      ataxia.vitals.hpp = 50 -- below the healing target, above the automatic ground escape
+      s.onTick()
+      expect(s.state).toBe("idle")
+      expect(s.flying).toBeNil()
+      expect(table.concat(wire, "|"):find("land", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("unconfirmed hover does not retry fly under Deluge without Airborne", function()
+    scenario(function(_, s, wire)
+      mnemDeluge = true -- isolates the retry gate from the confirmed-hover Airborne gate
       s.state, s.flying, s.recoverStarted = "recovering", true, getEpoch()
       s.recoverTarget = 95
-      ataxia.vitals.hpp = 25
+      ataxia.vitals.hpp = 50
       s.onTick()
+      expect(s.state).toBe("idle")
       expect(table.concat(wire, "|"):find("fly", 1, true)).toBeNil()
     end)
   end)
@@ -11826,9 +11855,285 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
       feed(REFUSAL)
       expect(s._oneLegOut()).toBeTrue()
       expect(#wire).toBe(before)
+      expect(s._escapeMoveState()).toBe("lost")
+      expect(m.explore.moving).toBeFalse()
       expect(table.concat(decisions, "|"):find("our icewall", 1, true) ~= nil).toBeTrue()
       mnemRollHide = true
       expect(s.panicTumbleReady(1, true)).toBe("e")
+    end)
+  end)
+
+  it("a tumble stand refused at 8.5 seconds sends nothing", function()
+    scenario(function(_, s, wire, decisions, feed, start, advance)
+      ataxia.afflictions.brokenleftleg = true
+      start()
+      expect(s._moveWatch.verb).toBe("tumble")
+      advance(8.5)
+      expect(s.tumbleSentRecently()).toBeFalse()
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      expect(ataxiaTemp.swarmLegRefusedAt).toBe(getEpoch())
+      expect(s._moveWatch.legHandled).toBeTrue()
+      expect(decisions[#decisions]:find("stand", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("a refusal without a watch sends nothing and records no leg evidence", function()
+    scenario(function(_, _, wire, _, feed)
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      expect(ataxiaTemp.swarmLegRefusedAt).toBeNil()
+    end)
+  end)
+
+  it("a refusal after a room change sends nothing", function()
+    scenario(function(m, s, wire, _, feed, start)
+      start()
+      m.map.current = 100
+      s.escapeCheckRoom()
+      expect(s._moveWatch).toBeNil()
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      expect(ataxiaTemp.swarmLegRefusedAt).toBeNil()
+    end)
+  end)
+
+  it("a later walk in the original room cannot inherit a leap refusal", function()
+    scenario(function(m, s, wire, _, feed, start)
+      start()
+      ataxiaTemp.denizenState = ataxiaTemp.denizenState or {} -- the arrival reads the denizen model (basher/008)
+      m.map.current = 100
+      s.escapeCheckRoom()
+      m.map.current = 200
+      -- The hit-and-run arrival watches the plain step already queued with its hit.
+      s._hitRun = { inHit = true }
+      expect(s._hitRunArrived()).toBeTrue()
+      expect(s._moveWatch.verb).toBeNil()
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      expect(ataxiaTemp.swarmLegRefusedAt).toBeNil()
+    end)
+  end)
+
+  it("a refusal after reset sends nothing", function()
+    scenario(function(_, s, wire, _, feed, start)
+      start()
+      s.reset("test reset")
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      expect(ataxiaTemp.swarmLegRefusedAt).toBeNil()
+    end)
+  end)
+
+  it("a refused wall re-entry leap is lost without sending a tumble", function()
+    scenario(function(m, s, wire, _, feed)
+      m.map.current = 100
+      s.state, s.mode = "funnel", "wall"
+      s.swarmRoom, s.funnelRoom, s.fwdShort, s.backShort = 200, 100, "n", "s"
+      s.wallRaised[200] = "south"
+      s._beginReenter()
+      expect(s.state).toBe("reenter")
+      expect(s._moveWatch.verb).toBe("leap")
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      local state, why = s._escapeMoveState()
+      expect(state).toBe("lost")
+      expect(why:find("re-entry", 1, true) ~= nil).toBeTrue()
+      expect(m.explore.moving).toBeFalse()
+    end)
+  end)
+
+  it("a refused move toward the swarm is lost outside the reenter state too", function()
+    scenario(function(m, s, wire, _, feed)
+      m.map.current = 100
+      s.state, s.swarmRoom, s.funnelRoom, s.fwdShort = "pulling", 200, 100, "n"
+      s._tacticalGo("n")
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      local state, why = s._escapeMoveState()
+      expect(state).toBe("lost")
+      expect(why:find("toward the swarm", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("a destination-side icewall makes a refused escape lost", function()
+    scenario(function(m, s, wire, _, feed, start)
+      start()
+      s.wallRaised[100] = "north"
+      local before = #wire
+      feed(REFUSAL)
+      expect(#wire).toBe(before)
+      expect(s._escapeMoveState()).toBe("lost")
+      expect(m.explore.moving).toBeFalse()
+    end)
+  end)
+
+  it("a replacement retry also refuses an icewall learned after the refusal", function()
+    scenario(function(_, s, wire, _, feed, start)
+      start(); feed(REFUSAL)
+      local retry = s._moveWatch.resend
+      s.wallRaised[100] = "north"
+      local before = #wire
+      local ok, why = retry()
+      expect(ok).toBeFalse()
+      expect(why).toBe("our icewall blocks the tumble")
+      expect(#wire).toBe(before)
+    end)
+  end)
+
+  it("a refused Magi escape with explorer off never arms the explorer", function()
+    scenario(function(m, s, wire, _, feed)
+      m.explore.on = false
+      s._cfg().fly = false
+      ataxiaTemp.magiKite = { phase = "cast", fight = 200, cycles = 0, follows = 0, misses = 0 }
+      local arms = 0
+      m._tacticalArm = function() arms = arms + 1; m.explore.moving = true end
+      expect(m.magiKite.onCast("stormhammer")).toBeTrue()
+      expect(s._moveWatch.verb).toBe("leap")
+      local before = #wire
+      feed(REFUSAL)
+      expect(wire[before + 2]).toBe("queue add free tumble s")
+      expect(#wire).toBe(before + 2)
+      expect(arms).toBe(0)
+      expect(m.explore.moving == true).toBeFalse()
+    end)
+  end)
+
+  it("onRipple clears the temporary leg refusal", function()
+    scenario(function(_, s, _, _, feed, start)
+      start(); feed(REFUSAL)
+      expect(ataxiaTemp.swarmLegRefusedAt).toBe(getEpoch())
+      s.onRipple()
+      expect(ataxiaTemp.swarmLegRefusedAt).toBeNil()
+      expect(s.moveVerb("s")).toBe("leap")
+    end)
+  end)
+
+  it("late Airborne disengage with no ground route returns false without spending cooldown", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      m.map.rooms[200].exits = {}
+      m.explore.fromRoom, m.explore.fromDir = nil, nil
+      s.state, s.flying = "funnel", true
+      local ok, why = s.disengage("Seasone phials")
+      expect(ok).toBeFalse()
+      expect(type(why)).toBe("string")
+      expect(s.state).toBe("funnel") -- no reset before the route check
+      expect(s._lastDisengageAt).toBeNil()
+      expect(s.flying).toBeNil()
+      expect(table.concat(wire, "|")).toBe("land")
+    end)
+  end)
+
+  it("late Airborne player ESCAPE preserves its order and spent-retreat exemption", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      s.state, s.flying = "funnel", true
+      s.retreatSpentAt = getEpoch()
+      local order = { stage = "leaving", from = 200, at = getEpoch(), ripple = m.run.ripple }
+      ataxiaTemp.mnemOut = order
+      local ok = s._outLeave()
+      expect(ok).toBeTrue()
+      expect(ataxiaTemp.mnemOut).toBe(order)
+      expect(order.hover).toBeNil()
+      expect(order.dir).toBe("s")
+      expect(s.flying).toBeNil()
+      expect(s._moveWatch.dir).toBe("s")
+      expect(table.concat(wire, "|"):find("land", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("late Airborne low-health tick takes the ground escape path", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      s.state, s.flying = "funnel", true
+      ataxia.vitals.hpp = 25
+      s.onTick()
+      expect(s.flying).toBeNil()
+      expect(s.state).toBe("pulling")
+      expect(s._moveWatch.dir).toBe("s")
+      expect(table.concat(wire, "|"):find("land", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("late Airborne low-health tick preserves a tactic when ground retreat is blocked", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" }, { name = "Prey" } })
+      s.state, s.flying = "funnel", true
+      ataxia.vitals.hpp = 25
+      expect(s.onTick()).toBeFalse()
+      expect(s.state).toBe("funnel") -- its own retreat check runs before any reset
+      expect(s.flying).toBeNil()
+      expect(table.concat(wire, "|")).toBe("land")
+    end)
+  end)
+
+  it("trigger 345 recognizes both crippled legs without a watched move", function()
+    scenario(function(m, s, wire, _, feed)
+      ataxia.afflictions = { crippledleftleg = true, crippledrightleg = true }
+      ataxiaTemp.rwBrPending = true
+      m.explore.moving = true
+      local refused
+      s.onMoveRefusedBound = function(why) refused = why end
+      feed(REFUSAL)
+      expect(ataxiaTemp.rwBrPending).toBeNil()
+      expect(refused).toBe("both legs broken")
+      expect(m.explore.moving).toBeFalse()
+      expect(#wire).toBe(0)
+    end)
+  end)
+
+  it("Airborne registry describes the shared flight gate", function()
+    scenario(function(m)
+      local messages = {}
+      m.echo = function(msg) messages[#messages + 1] = msg end
+      m.onAffixesSeen({ { name = "Airborne" } })
+      expect(m.AFFIX_REGISTRY.Airborne.does:find("009 S._canFly", 1, true) ~= nil).toBeTrue()
+      expect(table.concat(messages, "|"):find("no response", 1, true)).toBeNil()
+    end)
+  end)
+
+  it("route and Magi status queries do not consume the Airborne announcement", function()
+    scenario(function(m, s, _, decisions)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      ataxiaTemp.magiKite = { phase = "cast", fight = 200, cycles = 0, follows = 0, misses = 0 }
+      local before = #decisions
+      s._escapeRouteReady()
+      s._routeWhyNot()
+      expect(m.magiKite.status():find("airborne affix", 1, true) ~= nil).toBeTrue()
+      expect(#decisions).toBe(before)
+      expect(ataxiaTemp.swarmAirborneSaid).toBeNil()
+      s._canFly() -- an actual attempt still gets its once-per-ripple decision
+      expect(#decisions).toBe(before + 1)
+    end)
+  end)
+
+  it("fly off takes precedence over Airborne and emits no no-fly decision", function()
+    scenario(function(m, s, _, decisions)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      s._cfg().fly = false
+      local before = #decisions
+      local ok, why = s._canFly()
+      expect(ok).toBeFalse()
+      expect(why).toBe("swarm fly is off")
+      expect(#decisions).toBe(before)
+      expect(ataxiaTemp.swarmAirborneSaid).toBeNil()
+    end)
+  end)
+
+  it("a wall funnel does not announce a flight it would never take", function()
+    scenario(function(m, s)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      s.state, s.mode, s.funnelRoom = "funnel", "wall", 200
+      s.onTick()
+      expect(ataxiaTemp.swarmAirborneSaid).toBeNil()
     end)
   end)
 end)

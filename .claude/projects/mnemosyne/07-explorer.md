@@ -804,9 +804,11 @@ consumes the tick and opens the settle window like any landing. A stray flight n
 
 **When flight is not an option (`S._canFly` / `S._canHover`)**: the escape ladder's outdoor
 branch and the fly-kite both go UP, so both need to know when up is a trap. `S._canFly()` is
-`not mnemDeluge and not S.grounded and not S._bound()` — "we cannot get airborne at all";
+`fly ~= false`, no current-ripple Airborne affix, `not mnemDeluge`, `not S.grounded`, and
+`not S._bound()` — flight must be enabled, possible, and useful;
 `S._canHover()` is `_canFly()` plus `M.roomAblaze()` — "and even if we could, hanging there is no
-safer than the ground". Four things now feed them:
+safer than the ground". Airborne's handling is described in "Airborne and a refused leap" below.
+The other environmental and affliction checks are:
 
 - **Deluge** (affix, trigger 037, the whole ripple): all rooms are underwater, so FLY is simply
   rejected — the ladder and the kite take their grounded branches.
@@ -852,8 +854,8 @@ safer than the ground". Four things now feed them:
   the hover was measured to out-heal — same mechanism, smaller number.) The **kite is
   deliberately not gated**: it lands for every swing anyway, so it is not a way of avoiding the
   ground, and grounding a kite mid-swarm is worse. The gate is on *going up* — an
-  already-airborne kite still converts to a hover in place (`_convertToHover`), the cheaper of
-  the two evils.
+  already-airborne kite still converts to a hover in place (`_convertToHover`) unless Airborne
+  has since been learned; that affix requires landing and the ground escape path below.
 
 **The general rule** the drag cost us, worth carrying forward: *an optimistic state flag
 cleared only by a CONFIRMATION line becomes a livelock the moment something makes that
@@ -1100,43 +1102,59 @@ Our ring then takes us up, spends balance, and a magma elemental follows
 (`kb/raw/live/2026-12-10_airborne_leap_death.txt:26`, `:461`, `:465`, `:476`).
 `S._canFly` now calls `M.runHasAffix("Airborne")`, as `_preyAffix` does for Prey.
 The registry matches the whole name, without case, for the current ripple
-(`src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/017_Affix_Registry.lua:143`).
-The first denial says `airborne affix: every denizen flies -- no fly this ripple`.
-Its notice lives on `ataxiaTemp`, keyed by run and ripple (`009_Swarm_Tactics.lua:4167`).
+(`src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/017_Affix_Registry.lua`, `M.runHasAffix`).
+The first attempted flight denied by Airborne says
+`airborne affix: every denizen flies -- no fly this ripple`.
+Its notice lives on `ataxiaTemp`, keyed by run and ripple (`009 S._canFly`).
+The `fly == false` switch is checked first. Route/status queries pass the quiet argument
+(`S._canFly(true)`, propagated by `_canHover`) and neither log nor consume this notice.
+`017 M.AFFIX_REGISTRY` lists Airborne's response and names the shared flight gate.
 
 Flight path audit, in `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/`:
 
 | Path | Gate |
 |---|---|
-| Low-health hover and forced disengage | `_beginEscape` asks `_canHover`, which asks `_canFly` (`009:4324`, `009:4218`) |
-| Followers outdoors | The funnel already asks `_canFly` (`009:5341`) |
-| The kite's land/attack/fly wrapper | Previously used only `S.flying`; now asks `_canFly` before adding FLY (`009:3161`) |
-| Converting the kite to a healing hover | Previously trusted `S.flying`; now checks Airborne through `_canFly` and uses the ground ladder (`009:4432`) |
-| Unconfirmed hover flight sent again | Previously had no fresh flight gate; now asks `_canFly`. A newly learned Airborne affix also ends a confirmed hover (`009:5132`, `009:5233`) |
-| Magi cast exit, urgent exit, and flight retry | Already gated by `K.flyWhyNot` through `_canFly` (`018_Magi_Kite.lua:474`, `:967`, `:1010`, `:1281`). No sender change needed |
+| Low-health hover and forced disengage | `009 S._beginEscape` asks `_canHover`, which asks `_canFly` |
+| Followers outdoors | `009 S.onTick` asks `_canFly` after the outdoor, non-wall kite checks |
+| The kite's land/attack/fly wrapper | `009 S.decorate` asks `_canFly` before adding FLY |
+| Converting the kite to a healing hover | `009 S._convertToHover` checks Airborne and uses the ground ladder |
+| Late Airborne during `disengage`, `_outLeave`, or the low-health `onTick` branch | Land, then continue through that caller's ground path. Disengage checks the route before reset and spends cooldown only on success; player ESCAPE retains its order, SAFE door and one-retreat exemption |
+| Unconfirmed hover flight sent again | `009 S.onTick` asks `_canFly` before retrying. A newly learned Airborne affix also ends a confirmed hover |
+| Magi cast exit, urgent exit, and flight retry | `K.flyWhyNot` returns `_canFly`'s reason; these action sites request the announcement, while status/eligibility calls stay quiet (`018 K.flyWhyNot`, `K.onCast`, `K.leaveNow`, `K.step`) |
 
 The prompt's `ll1` means a level-one left-leg affliction. Both `crippledleftleg` and
 `brokenleftleg` print it (`src_new/scripts/levi_ataxia/levi/ataxia/008_Affliction_Colouring.lua:91`, `:96`).
-The old swarm lookup omitted the crippled family. `legOut` now includes it on both sides
-(`009_Swarm_Tactics.lua:599`). The SLC's damage accumulator is a separate measurement, not the
+The old swarm lookup omitted the crippled family. Both `legOut` copies now include it on both sides
+(`009_Swarm_Tactics.lua`, `345_Broken_Legs_Block.lua`). The SLC's damage accumulator is a separate measurement, not the
 prompt key (`.claude/projects/defense/README.md:143`); its level-one break handler resets damage
 before marking the threshold broken (`src_new/triggers/levi_ataxia/for_levi/leviticus/038_Limb_Broken_L1.lua:78`).
 It must not be used as proof that a leg can leap.
 
 The game's refusal is enough even with an empty affliction table. Trigger 345 feeds it before
-its old double-break gate. `onEscapeLegRefusal` requires a recent sent leap and its watched
-direction in the same room. It records hurt legs on `ataxiaTemp` until a leg-mend line or
-`LEG_REFUSAL_MAX = 10` seconds, then immediately replaces the move with
+its old double-break gate. The sent verb lives on `S._moveWatch`, with its direction, room and
+send time; stopping the watch, a room change or reset ends that evidence. A later plain walk
+cannot inherit an earlier leap. Hit-and-run arrival uses the out verb recorded with its queued
+chain; Magi retry callbacks update the watch with the verb they actually send.
+`onEscapeLegRefusal` requires that recent watch in the same room. It records hurt legs on
+`ataxiaTemp.swarmLegRefusedAt` until a leg-mend line, a new ripple, or `LEG_REFUSAL_MAX = 10`
+seconds. Only a refused LEAP out is immediately replaced, once, with
 `queue addclearfull free stand` and `queue add free tumble <dir>`, as separate sends
-(`009_Swarm_Tactics.lua:613`, `:2908`, `:2924`; `345_Broken_Legs_Block.lua:33`, `:44`).
-The replacement is watched like other escapes. A second refusal from the old leap or the
-tumble's STAND does not send another tumble. A known own icewall makes the watched move lost
-with a reason; it does not send a tumble through that wall (`009_Swarm_Tactics.lua:2924`).
-The existing panic door selection is unchanged (`009_Swarm_Tactics.lua:3465`).
+(`009 legRefusalActive`, `resendLegEscape`, `onEscapeLegRefusal`; trigger 345).
+The replacement is watched like other escapes. `w.legHandled` is set before any send.
+A watched TUMBLE's refusal is always the STAND: stamp it, log `stand refused`, and send nothing,
+including after the 8-second tumble arm expires while the 12-second watch is still active.
+A refused re-entry or any move toward the swarm becomes lost with a reason, never a tumble.
+A known own icewall on either side of the edge also makes the watched move lost and disarms
+the explorer; the retry sender checks the wall again. With the explorer off, a Magi escape's
+replacement never calls `M._tacticalArm` (`009 onEscapeLegRefusal`, `resendLegEscape`).
+The existing panic door selection is unchanged (`009 S.panicTumbleReady`).
 
-Tests are in `src_new/tests/test_mnemosyne.lua:11621`. Validation is pending: the requested
-runner could not import `lupa` before the source change (`.tmp/sw/air_head.log:1`,
-`.tmp/sw/air_regressions_head.log:1`). The changed-source run also could not start (`.tmp/sw/air_after.log:1`). The before/after failure comparison is UNVERIFIED.
+Tests are in `src_new/tests/test_mnemosyne.lua`, "Airborne and refused escape legs".
+They isolate confirmed-hover loss from a Deluge-blocked unconfirmed retry, count the new
+ripple's announcement, assert lost/disarmed wall refusals, and cover stale watches, delayed
+tumble refusals, re-entry, explorer-off retries and late-Airborne caller contracts.
+Lua tests: NOT RUN for AIR2, as instructed (no lupa); Claude runs them. Revert-to-fail behaviour
+has been checked by tracing the assertions, not by executing mutations.
 The in-game check is filed in `docs/live-checks.md`, `vNEXT (Airborne and escape legs)`.
 
 ### Wrath and Righteousness: def up and fight on (v4.7.372, changed v4.7.512)

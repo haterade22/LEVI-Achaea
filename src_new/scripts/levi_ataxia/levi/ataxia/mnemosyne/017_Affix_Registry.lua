@@ -58,6 +58,7 @@ M.AFFIX_REGISTRY = {
   ["Last Word"] = { does = "explorer waits for 90% HP after a room (008, triggers 056, 117); escape lines keep one explosion in reserve at 2+ denizens (009, trigger 118)" },
   ["Bravado"] = { does = "shields and barriers counted as useless; hit-and-run at 2 denizens (004, trigger 059)" },
   ["Deluge"] = { does = "no flying: the escape ladder stays on the ground (004, trigger 037)" },
+  ["Airborne"] = { does = "no flying: every denizen can follow; kite and escape use ground routes (009 S._canFly)" },
   ["Prey"] = { does = "no ground retreat unless Roll Hide, Terror of the Skies or Maklak's Promise cancels it (009 S._retreatBlock)" },
   ["Sanguine Restoration"] = { does = "Monk battlerage uses Inhibit to stop the pool heal (basher/001); other classes: none" },
   ["Necromantic"] = { does = "a rising thrall makes the explorer re-read the room (trigger 060)" },

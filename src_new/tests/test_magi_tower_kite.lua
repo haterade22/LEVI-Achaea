@@ -585,7 +585,7 @@ describe("the fly refused, and the stops while flying", function()
     deliver(STORM_FILE, STORM_LINE)
     c.fly = nil
     expect(ataxiaTemp.magiKite.phase).toBe("out")
-    expect(echoed("no fly: `mnem swarm fly` is off")).toBe(true)
+    expect(echoed("no fly: swarm fly is off")).toBe(true)
   end)
   it("a swarm reset while up lands us", function()
     world(3, 30); outdoors(); S.onVitals()

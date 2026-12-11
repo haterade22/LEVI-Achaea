@@ -471,18 +471,16 @@ end
 -- S.grounded (a dragger or a flyer lives here), bound (S._canFly), an ablaze room whose air burns
 -- (S._canHover), and a fly already refused in this kite (k.noFly: a refusal costs a whole
 -- S.FLY_CONFIRM_MAX on the ground, so it is not paid twice in one kite).
-function K.flyWhyNot(k)
+function K.flyWhyNot(k, quiet)
   local sw = S()
   if not sw then return "the swarm module is not loaded" end
   if sw._indoors and sw._indoors() then return "indoors" end
   if k and k.noFly then return "a fly was refused earlier in this kite" end
-  if sw._canFly and not sw._canFly() then
-    if sw._cfg and sw._cfg().fly == false then return "`mnem swarm fly` is off" end
-    if mnemDeluge then return "Deluge: every room is underwater" end
-    if sw.grounded then return "something on this ripple takes flyers out of the sky" end
-    return "bound"
+  if sw._canFly then
+    local ok, why = sw._canFly(quiet ~= false) -- status and eligibility queries never announce a flight decision
+    if not ok then return why or "bound" end
   end
-  if sw._canHover and not sw._canHover() then return "the room is ablaze (the air burns)" end
+  if sw._canHover and not sw._canHover(true) then return "the room is ablaze (the air burns)" end
   return nil
 end
 
@@ -854,16 +852,18 @@ local function go(dir, phase, why)
     local kk = st()
     if not kk then return end
     if kind == "tripped" then -- S.onMoveTripped writes the row and the echo
-      queueStep(dir, pick())
+      local v = queueStep(dir, pick())
+      if sw._moveWatch then sw._moveWatch.verb = v; sw._moveWatch.legHandled = nil end
       kk.phaseAt = now()
       if M._tacticalArm and ladderLive() then M._tacticalArm(dir, K.MOVE_MAX) end
       return
     end
     local v, c = queueStep(dir, phase == "back" and pick() or "tumble")
+    if sw._moveWatch then sw._moveWatch.verb = v; sw._moveWatch.legHandled = nil end
     echo("<indian_red>the " .. tostring(cmd) .. " did not start<reset> -- <cyan>" .. tostring(c) .. "<reset> again.")
     decide((v == "tumble" and "tumble " or "step ") .. tostring(dir), "the " .. tostring(cmd)
       .. " did not start once we could move: " .. tostring(c))
-  end)
+  end, verb, phase ~= "back")
   k.phase, k.phaseAt, k.dir, k.from = phase, now(), dir, from
   echo(why .. " -> <cyan>" .. tostring(cmd) .. "<reset>.")
 end
@@ -964,7 +964,7 @@ function K.onCast(kind)
   k.misses, k.eqSpentAt = 0, nil
   k.cycles = k.cycles + 1
   local label = tostring(kind or "cast") .. " is out (cycle " .. k.cycles .. ")"
-  local nofly = K.flyWhyNot(k)
+  local nofly = K.flyWhyNot(k, false)
   if not nofly then
     decide("fly", label .. ": outdoors, flight is possible")
     flyUp(label .. " -- flying up")
@@ -1007,7 +1007,7 @@ function K.leaveNow(k, why)
   local function counted()
     if inFight and not k.byRoom and sw and sw._expectReturn then sw._expectReturn(k.fight) end
   end
-  local nofly = K.flyWhyNot(k)
+  local nofly = K.flyWhyNot(k, false)
   if not nofly then
     counted()
     decide("fly", tostring(why) .. ": outdoors, flight is possible")
@@ -1278,7 +1278,7 @@ function K.step(hp)
     -- REFUSED: flight became impossible (bound, dragged, a flyer latched the ripple), or no
     -- airborne evidence in the hover's own budget. The queued fly is taken back, this kite flies no
     -- more, and the out is the step to a cleared room -- or the kite stops and says why.
-    local nofly = K.flyWhyNot(k)
+    local nofly = K.flyWhyNot(k, false)
     local budget = tonumber(sw.FLY_CONFIRM_MAX) or 10
     if nofly or (t - (tonumber(k.flyAt) or t)) > budget then
       local why = nofly or ("no airborne evidence " .. budget .. "s after the fly was queued")

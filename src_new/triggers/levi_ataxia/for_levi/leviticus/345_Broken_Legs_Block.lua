@@ -83,7 +83,7 @@ if type(text) == "string" and text:find("^Your ") then return "a mend is not an 
 local function legOut(side)
 	local a = ataxia and ataxia.afflictions
 	if not a then return false end
-	for _, k in ipairs({ "broken" .. side .. "leg", "damaged" .. side .. "leg", "mangled" .. side .. "leg" }) do
+	for _, k in ipairs({ "crippled" .. side .. "leg", "broken" .. side .. "leg", "damaged" .. side .. "leg", "mangled" .. side .. "leg" }) do
 		local v = a[k]
 		if v and v ~= 0 then return true end
 	end
