@@ -322,6 +322,7 @@ def hits_export(a):
     r = lambda v, d=3: None if v is None else round(v, d)
     off = {c: [{"from": x["from"], "n": x["n"], "w": x["w"], "atk": r(x["atk"], 1), "kills": r(x["kills"], 2), "apk": r(x["apk"], 2),
                 "p": r(x["p"]), "m": r(x["m"], 2), "a": r(x["a"]), "eq": r(x["eq"]), "f": r(x["f"]),
+                "crit_share": r(x.get("crit_share")),
                 "share": {t: r(s) for t, s in x["share"].items()},
                 "mix": {key: {"n": m["n"], "share": {t: r(s) for t, s in m["share"].items()}}
                         for key, m in x.get("mix", {}).items()}} for x in rows]
@@ -342,6 +343,7 @@ def hits_export(a):
     # `off` is always there, also empty: the screen tells "no ripple recorded" (and why: CONFIG SEEBALANCES) from "an analysis
     # older than our hits" (no key: the screen is as before).
     out = {"off": off}
+    out["boon_usage"] = a.get("boon_usage") or {}
     if a.get("armour"):
         out["armour"] = a["armour"]
     out.update({"abil": abil} if abil else {})

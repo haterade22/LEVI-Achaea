@@ -152,7 +152,7 @@ NAMED PARTS (each part is a printed reason; a new immunity counts 20 times (8 un
 the damage that we deal, for the class that we play, from 10 recorded ripples: `M.typeDamageGain`, 2026-12-04) built on the existing parsers (`_resistFrom`,
 `_immunitiesFrom`, `_statFrom`, `_dmgGenericFrom`, `_dmgBoostFrom`, `_procFrom` + Fae-Lapse's "chance you
 give the denizen you are attacking X", `_boonDrawbacks`, `_conflictsFor`, `_spiritGate`), relative to
-what we hold (`bonusTotals` resists/immunities, held categories). **Sohtanate's Suffering (2026-12-07, vNEXT)** scores from our FOCUS rate: `W.focusCure` 8 for each extra cure a ripple, and its stupidity cost is `W.focusStupidity` 15 x how often stupidity comes, not the flat permanent-affliction charge (`10-wade-log.md`, "Sohtanate's Suffering"). Stat-scaling damage boons (Brute Force / Mental Prowess / Deadly Finesse via `M.BOON_STAT_DAMAGE`, or "for each point of <stat>") get `statScalingDamage` +40 (v4.7.362, user: "These should be weighted high"). **Death's Demise and Gravedigger** get `topTier` +150 via `M.BOON_TOP_TIER` (v4.7.363, user: "should be highest in score"; **Star of Winter** -- an extra life every new ripple -- joined in v4.7.371) -- except while holding the other, since Death's Demise removes the death-cape life-steal Gravedigger builds on. **The number is the screen's (2026-12-07, user: "shows 133, but the real boon is now 177"):** `M.rankOffer` passes each offer row's own text to `M.scoreBoon`, which judges it before the catalogue and the seed; a top-tier row with `value`/`fmt`/`base` prints the screen's number (`max health up to 177%`) and an echo above `base` earns `topTier x (value - base) / base` more (Death's Demise 177%: +50). Evidence: `kb/raw/live/2026-12-07_deaths_demise_echo_screen.txt`. **Obligate Carnivore** gets `ownFood` +60, and `ownFoodShort` +60 more while the food banner has a sign, until we hold it (v4.7.621, the maintainer: "this is a critical boon to fight those higher wades ... just eat corpses to stay full"; the feed eats a corpse first while we hold it, misc_scripts/022). **Maklak's Promise** gets `escapeWall` +50 until we hold it, and only while the swarm could raise the wall: Bracers of Frost, the icewall and leap settings on, no Roll Hide or Terror of the Skies (the checks of `S._maklakWallable`) (v4.7.626, the maintainer 2026-12-07: "I know this says utility but to us it is a defensive boon for our system to be able to put up icewalls and escape when needed"). The game calls it Utility; with it our icewall stops non-boss denizens, so the swarm escape and the hit and run shed their followers (009 `S._maklakWalls`). Otherwise it scores as plain Utility and its row names the reason. A boon that says "gain no health" (Elixir Addict: no healing from moss or potash) is charged `herbHealingLost` 30, and `M.BOON_SYNERGY` pairs score `synergyHeld` +40 when the partner is held (v4.7.368; the one pair, Healing Metabolism <-> Obligate Carnivore, was removed in v4.7.454 because the satiation defence needs no food). Weights: `M.BOON_WEIGHTS` (defence
+what we hold (`bonusTotals` resists/immunities, held categories). **Sohtanate's Suffering (2026-12-07, vNEXT)** scores from our FOCUS rate: `W.focusCure` 8 for each extra cure a ripple, and its stupidity cost is `W.focusStupidity` 15 x how often stupidity comes, not the flat permanent-affliction charge (`10-wade-log.md`, "Sohtanate's Suffering"). Except for the current-value rules below, stat-scaling damage boons (Brute Force / Mental Prowess / Deadly Finesse via `M.BOON_STAT_DAMAGE`, or "for each point of <stat>") get `statScalingDamage` +40 (v4.7.362, user: "These should be weighted high"). **Death's Demise and Gravedigger** get `topTier` +150 via `M.BOON_TOP_TIER` (v4.7.363, user: "should be highest in score"; **Star of Winter** -- an extra life every new ripple -- joined in v4.7.371) -- except while holding the other, since Death's Demise removes the death-cape life-steal Gravedigger builds on. **The number is the screen's (2026-12-07, user: "shows 133, but the real boon is now 177"):** `M.rankOffer` passes each offer row's own text to `M.scoreBoon`, which judges it before the catalogue and the seed; a top-tier row with `value`/`fmt`/`base` prints the screen's number (`max health up to 177%`) and an echo above `base` earns `topTier x (value - base) / base` more (Death's Demise 177%: +50). Evidence: `kb/raw/live/2026-12-07_deaths_demise_echo_screen.txt`. **Obligate Carnivore** gets `ownFood` +60, and `ownFoodShort` +60 more while the food banner has a sign, until we hold it (v4.7.621, the maintainer: "this is a critical boon to fight those higher wades ... just eat corpses to stay full"; the feed eats a corpse first while we hold it, misc_scripts/022). **Maklak's Promise** gets `escapeWall` times measured walled exits per ripple times fewer followers per exit until we hold it, and only while the swarm could raise the wall: Bracers of Frost, the icewall and leap settings on, no Roll Hide or Terror of the Skies (the checks of `S._maklakWallable`) (v4.7.626, the maintainer 2026-12-07: "I know this says utility but to us it is a defensive boon for our system to be able to put up icewalls and escape when needed"). The game calls it Utility; with it our icewall stops non-boss denizens, so the swarm escape and the hit and run shed their followers (009 `S._maklakWalls`). Otherwise it scores as plain Utility and its row names the reason. A boon that says "gain no health" (Elixir Addict: no healing from moss or potash) is charged `herbHealingLost` 30, and `M.BOON_SYNERGY` pairs score `synergyHeld` +40 when the partner is held (v4.7.368; the one pair, Healing Metabolism <-> Obligate Carnivore, was removed in v4.7.454 because the satiation defence needs no food). Weights: `M.BOON_WEIGHTS` (defence
 first), `M.BOON_CLASS_WEIGHTS[<gmcp class lower>]` merged over it (deep; empty until play says).
 Reroll hint needs `M._rerollsLeft` > 0 (trigger 094; reset per screen). **A REFUSED CONTEMPLATE IS
 NOT ALWAYS A BAD NAME (v4.7.328, user: "I picked it before the skill had time to look"):** claiming
@@ -192,8 +192,108 @@ percent faster").** `M.offenceRows` prints short rows under an option, one fact 
 concise"): our attacks a kill, each number that the boon's effect acts on (crit rate, the share of a damage type or skill, the
 equilibrium share), what the boon's crit chance / crit damage / damage / speed does to them (`M.offenceEffect`, `M.offenceGain`; the
 `with it:` row, its assumptions in the brackets), how often we used the skill that the boon changes, and how often a proc boon fired.
-**Shown, never scored.** The recorder,
+**The DPS projection is display-only.** Type shares, critical damage, denial and the current-value rules below also feed scores. The recorder,
 the model and the limits: [10-wade-log.md](10-wade-log.md), "Our hits".
+### Class and usage scores, TASK B (2026-12-11)
+
+`014_Boon_Advisor.lua` reads the current class and the same attack-switch shares as
+TASK A. The first data line under a boon gives its deciding class fact. A type
+boost leads with our share and the resulting damage gain. A known zero says the
+damage half is worth nothing. A switched attack keeps its baseline comparison
+on a later line. A resistance leads with incoming damage share, a proc with its
+rate, a combo step with its offer chance, and a scaling boon with its current gain.
+The old category, rarity, conflict and cost rules still apply except where this
+section and the band correction explicitly replace them.
+
+`tools/wade_stats.py` writes `boon_usage` per class, and `tools/wade_report.py`
+passes it through to `insights.json`. The advisor reads it without changing the
+recorder or the saved character table. Missing measurements are named, not filled
+with zero. These comparisons use the current season. The outgoing damage share
+continues to use TASK A's `off` and attack profiles.
+
+| Boon or rule | Score and first fact |
+|---|---|
+| Haskor's Bravado | `tools/boon_battlerage.py` generates the supported consumers in 014. Blademaster's `STRIKE HEAD` and Magi's `CAST FIREFALL AT` earn the proc credit plus the strong class weight. Every other class gets the unused-recklessness cost and Costly band. The first line names the command, or says `no attack of ours uses recklessness`. |
+| Deliquesce | Costly, with `20 s phased each ripple`, from `010_Boon_Seed.lua:108`. No phase behaviour is changed. |
+| Fae-Lapse and Oracle | One point per percentage point of incoming hits denied, in the defence band. Both remove rarity credit from the denial value. At a 3% share the effect earns 3 points, below a constitution point's 5. Combo and echo credit can still apply. Oracle uses its stated chance. Fae uses measured procs per paired held ripple, including a measured zero; without a measured held ripple it estimates from this class's attacks, interval and incoming hits. |
+| Type damage and resistance | Offence points are boost percent times our outgoing share times `damagePerPct`. A measured zero earns zero. A mastery's resistance half scales with its incoming share and has no positive floor for a measured zero. Other resistance sample gates and bounds remain. New `boon_usage.damage` rows are per class; an older insights file retains the older resistance reader. The combo marker names its own points. |
+| Maklak's Promise | The wall must still be usable. Points are `escapeWall` times walled exits per ripple while held times the positive difference between followers per exit without and with it. No usable comparison gives no measured bonus. Its defence kind remains. The line gives both samples. The comparison is an association, not a causal estimate. |
+| Stat boons | `M.CLASS_MAIN_STATS` has only `serpent = { "dexterity" }`, sourced to the maintainer in `.tmp/am/fix_bra.md`, item 6. Main-stat points weigh 4. Strength and intelligence weigh `2 + 2 * share`, using physical and magical outgoing shares respectively. A zero share keeps 2. Constitution keeps 5. An immune drawback costs 0, with no second immunity bonus. |
+| Trainwreck and stat gains | A held Trainwreck or an active goal shows the stat gain times its stated 2% damage. Only holding Trainwreck scores that gain. The current Trainwreck offer uses the sum of the latest known strength, intelligence and dexterity from `ataxiaTemp.charStats`, the wade log's stat source. No flat scaling credit is added to it. |
+| Mana Powered | Current numeric `gmcp.Char.Vitals.maxmp`, full thousands times 4%. The fractional prediction is shown as UNVERIFIED. Without the value: `max mana not known yet`. The damage part uses the generic damage scale. |
+| Berserker's Edge | Current numeric GMCP rage, else the basher's `ataxia.vitals.rage`, capped at its stated 100. The damage part uses the generic damage scale. The wade log does not record mean fighting rage, so the line says `mean rage: not recorded`. |
+
+Fae's estimate is `attacks * p / (1 + p * blocked_swings)`, where
+`blocked_swings = max(0, ceil(cooldown / attack_interval) - 1)`.
+The interval is recorded fight time divided by attacks. Incoming hit counts use
+the same complete ripple cells. The source chance and cooldown are parsed from
+the boon description. This is a renewal estimate for regularly spaced attacks.
+The measured rate counts proc lines, not avoided hits. Treating one amnesia proc
+as one denied incoming hit remains UNVERIFIED. The captured amnesia description
+is `kb/raw/live/affliction_show/amnesia.txt:6`.
+
+The stat hit comparison uses complete ripples with actual `hits` rows. Claims
+apply from their recorded first held ripple. At least 10 held hit-record ripples
+are needed to print the with/without means. Before that, the line says
+`no measured effect yet (N ripples with hit records)`. Missing hit rows do not
+become zero-hit ripples. Neither the stat nor escape comparison controls for
+depth, gear, other boons or play style, and neither is labelled a proven effect.
+
+The escape count needs a wall-mode pull followed by a `funnel` arrival in the
+swarm decision log. A plain fallback clears the wall mode. A `trickle over
+(peak followers: N)` row supplies the follower count once per arrival; retries
+do not supply more exits. Rates divide by complete ripples with swarm decision
+coverage. This narrower sample need not match totals over every historical wade.
+
+Combo chances use distinct `(wade, ripple, screen)` offer screens. Below 500
+screens for the class, the offer rate uses all classes. Otherwise it uses the
+class's own screens. Remaining ripples are the mean final depth minus the current
+ripple among closed wades of this class that reached it. For each missing part,
+the chance is `1 - (1 - offer_rate)^remaining`; multiple parts multiply. A zero
+offer count says `never offered in our wades`. A locked part gives no chance
+credit. The step is `comboStep + min(comboStep * 5, chance * final_score)`.
+The final is scored for this class, without another chain's credit. Critical
+damage uses the recorded share of our damage that came from critical attacks.
+The best chain alone earns points. Chance does not change the band. Independence,
+stationary offers, and one opportunity per remaining ripple are model assumptions,
+not game guarantees. Unlock-only recipes also need the final to be offered.
+
+The main-stat rows left empty are alchemist, apostate, bard, blademaster,
+depthswalker, dragon, druid, infernal, jester, magi, monk, occultist, paladin,
+pariah, priest, psion, runewarden, sentinel, shaman, sylvan, unnamable, airlord,
+earthlord, firelord and waterlord. No primary stat is guessed for them.
+HELP 4.20 supports the general stat relationships, not new class assignments:
+`kb/raw/help/4.20_character-statistics.txt:10-14`.
+
+The generated recklessness census has one ability per listed class:
+
+| Class | Ability | Other affliction | Our basher sends it | Captured source |
+|---|---|---|---|---|
+| Blademaster | Headstrike | Fear | yes | `kb/raw/abadmin/attainment_headstrike_2267.txt:6` |
+| Blue Dragon | Frostwave | Amnesia | no | `kb/raw/abadmin/attainment_frostwave_2307.txt:6` |
+| Druid | Sear | Stun | no | `kb/raw/abadmin/attainment_sear_446.txt:6` |
+| Earth Lord | Magmaburst | clumsiness | no | `kb/raw/abadmin/attainment_magmaburst_2636.txt:6` |
+| Fire Lord | Cataclysm | stunned | no | `kb/raw/abadmin/attainment_cataclysm_2642.txt:6` |
+| Infernal | Hellstrike | Fear | no | `kb/raw/abadmin/attainment_hellstrike_2272.txt:6` |
+| Magi | Firefall | Clumsiness | yes | `kb/raw/abadmin/attainment_firefall_2232.txt:6` |
+| Serpent | Snare | Inhibit | no | `kb/raw/abadmin/attainment_snare_2113.txt:6` |
+
+`kb/classes/abilities.json` has no Attainment skill. Its same-named Sear, Snare
+and Cataclysm abilities belong to different skills. The generator therefore uses
+the captured `Skill specialisation: br_<class>` for this class mapping. It checks
+the configured command and the basher's live `br.specialuse` return, not comments.
+All other classes have no matching recorded recklessness consumer. Regenerate
+with `python -B tools/boon_battlerage.py --write`; verify with `--check`.
+
+A possible later Deliquesce change is a session deadline from the confirmed
+ripple start, checked by the explorer and basher before moving or marking rooms
+clear. Existing recovery could run during that hold. Cost: the same stated phase
+time, a session field and gates at both owners. Undo: remove those gates and the
+deadline. This was not built. No captured phase-end or phase-healing evidence was
+found, so safe healing during that interval and reclaiming any of its time are
+UNVERIFIED. The current explorer already has recovery holds (`008` `_engageHold`),
+but it has no Deliquesce hold. See `docs/live-checks.md`, TASK B.
+
 **A NUMBER TRADED AWAY IS NOT A PRICE** (v4.7.332, user: "Ogre is a bit different... losing a stat
 but gaining X is a lot better"): `M._costLosses` reads "lose N% <thing>" / "lose N <stat>" (never
 "reduced by", and since v4.7.605 never "lose N% <type> resistance": `_resistFrom` reads both as a negative
@@ -206,7 +306,7 @@ block "should be scored significantly lower as the cost isn't worth it for the b
 affliction `_boonDrawbacks` finds (by the game's name; a cost named by a noun, "permanent phlogistication", is mapped by `COST_NOUNS` in 004 since v4.7.637) is checked against `ctx.immune`; an un-immune one takes
 `drawbackKeep` (half the boon's own score) plus `drawbackAffFlat` (35) per affliction, charged AFTER
 the rest of the scoring and never as a gain on a negative score; an immune one is `drawbackImmune`
-(-2) and is listed as an effect, not a flag.
+(0) and is listed as an effect, not a flag.
 
 **IMMUNITY + COST PAIRS (vNEXT, 2026-12-09).** `014` `M.offerPicks` starts with two picks at ripple 1 and each fifth ripple in a run. `Claim another boon.` confirms only one remaining pick; it never starts a fresh two-pick lift. Negotiator is not predicted. `M.costPairs` requires a fresh immunity covering every open affliction cost of another usable option. Neither member may remain in Costly after re-scoring the partner on a copied context. The best combined pair gets one band above its better member, capped at band 4 with the existing `BAND_CAP_INNER` bonus there, or the combined score on each member with bands off. The immunity comes first. On a one-pick screen the `PAIR` line is information only and scores stay unchanged. Both trial orders apply the same rule. `M.onAnotherPick` removes confirmed claims and refreshes advice before the cape reads it. The latest confirmed immunity claim keeps its partner's lift, including a pair started on pick two; the line says `PAIR (remaining pick)`. Screen state lives on `ataxiaTemp` and clears at the next offer header.
 

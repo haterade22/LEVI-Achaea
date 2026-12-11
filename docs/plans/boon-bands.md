@@ -28,6 +28,29 @@ Sort by `(band, inner)`, highest first; ties by name. Test in this order; the fi
 | 2 | Immunity | grants an immunity to an affliction that we do not have now |
 | 1 | Other | Offence, Utility, AOE, unknown, not in the library |
 
+### Correction, 2026-12-11: resistance gains have a defence effect
+
+`014` `bandTag` now marks a positive `+N% <type> resistance` or
+`+N% resistance to all damage` score part as a defence gain. Kind 3 applies even
+when the library calls the boon Utility. A resistance loss alone has no such tag.
+The earlier Dead, Health, Costly and Legendary rules, and the verdict moves, still apply.
+Ogre's Defence and Earthen Will therefore share kind 3. Combo chance adds inner
+points and never moves a band. See `src_new/tests/test_boon_maintainer.lua`.
+
+The original replay fixture stays intact. This correction changes its selections
+on `w139 r9 s0` to Asphyxiation Mastery and `w3 r1 s0` to Stout.
+`src_new/tests/test_boon_bands.lua` names both corrections beside the parity check.
+The trial continues with its existing arm draws, counters and stop rules. No old
+screen, arm or result is rewritten. Future screens use the corrected band rule;
+both arms use the new class and usage scores. The pooled trial now spans scoring
+policies, so its old replay agreement is not evidence for the corrected policy.
+
+TASK B also makes Deliquesce and unused Haskor's Bravado Costly. Maklak retains
+its defence kind when its wall is usable, even if its measured benefit is zero.
+Oracle and Fae-Lapse use kind 3 for their denial effect. Their inner denial value
+comes from the share of hits denied; their rarity credit is removed from that
+value so a small proc share does not outrank constitution on rarity alone.
+
 Inner = today's `M.scoreBoon` score minus the category part and the Death's Demise/Gravedigger top tier; in band 4
 also minus a legendary or mythical rarity and its "rarity does not buy a cost" cancel. Every other part stays.
 

@@ -48,7 +48,7 @@ describe("the bands, tested in order", function()
 
   it("a redundant immunity with another benefit (Defence, a resistance, a stat, a proc) is not dead", function()
     expect((band(opt("A", { { 30, "Defence" }, { -20, "nothing new" } })))).toBe(3)
-    expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { 10, "+10% Fire resistance" } })))).toBe(1)
+    expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { 10, "+10% Fire resistance" } })))).toBe(3)
     expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { 2, "+1 strength" } })))).toBe(1)
     expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { 10, "5% recklessness on hit" } })))).toBe(1)
   end)
@@ -131,7 +131,7 @@ describe("the inner points", function()
 
   it("a weakness is no benefit: a redundant immunity with only a weakness is dead", function()
     expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { -15, "-10% Magical weakness" } })))).toBe(0)
-    expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { 15, "+10% Magical resistance" } })))).toBe(1)
+    expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { 15, "+10% Magical resistance" } })))).toBe(3)
   end)
 end)
 
@@ -213,12 +213,12 @@ describe("the real scorer on real boons gives each band", function()
     end)
   end)
 
-  it("1 Power Up, Stout (category \"\") and Timequake (AOE), with no category points inside", function()
+  it("1 Power Up and Timequake; 3 Stout by its resistance effect, with no category points inside", function()
     check(function()
       local b, inner = band(scored("Power Up"))
       expect(b).toBe(1); expect(inner).toBe(8)
       b, inner = band(scored("Stout"))
-      expect(b).toBe(1); expect(inner).toBe(40)
+      expect(b).toBe(3); expect(inner).toBe(40)
       b, inner = band(scored("Timequake"))
       expect(b).toBe(1); expect(inner).toBe(12)
     end)
@@ -964,7 +964,11 @@ describe("parity with the Python reference (v6) on real screens", function()
       ataxiaWades = { boonStat = function(n) return stats[n] end }
       local ok, err = pcall(M.applyBands, list, { held = held }, W)
       if not ok then ataxiaWades = realStats; error(err, 0) end
-      if list[1].name ~= s.top then bad[#bad + 1] = s.id .. ": " .. list[1].name .. " (expected: " .. s.top .. ")" end
+      -- TASK B: resistance gains are Defence regardless of the original category.
+      -- Keep the recorded trial fixture intact; name the changed selections explicitly.
+      local corrected = { ["w139 r9 s0"] = "Asphyxiation Mastery", ["w3 r1 s0"] = "Stout" }
+      local expected = corrected[s.id] or s.top
+      if list[1].name ~= expected then bad[#bad + 1] = s.id .. ": " .. list[1].name .. " (expected: " .. expected .. ")" end
     end
     ataxiaWades = realStats
     expect(table.concat(bad, "; ")).toBe("")

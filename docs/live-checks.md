@@ -109,6 +109,8 @@ Evidence for a done row is a quoted game line or log path, never "it looked fine
 | 92 | HONOURS a member of the Guardians of Moghedu (and a house or order enemy, if one is known) with `an honours <name>`. | Copy the exact Moghedu line and each new enemy form into `kb/raw/live/`; `an who <name>` shows `Clan :` and `Enemy:`. Tighten trigger 010 to the exact line. | v4.7.656 (NDB HONOURS lines) | Claude, 2026-12-11 |
 | 93 | Look at the Limb Counter panel in the tower: each table head has its own hue (DPS blue, TAKEN red, SESSION green, MOB DAMAGE amber, WADE violet, EFFECTS teal) and the titles read well. Each effect shows the game's sentence and an `us:` line; a damage cut (Fireproof, Snakeblood ...) names our share of that type and the loss. | a screenshot of the panel in a ripple with a damage cut | v4.7.657 (section heads, effect context) | Claude, 2026-12-11 |
 
+| 91 | TASK B: compare Fae-Lapse proc lines with the denizen actions that disappear. Check whether Mana Powered counts a partial thousand of maximum mana. While Deliquesce is active, capture denizen visibility, phase end, and whether healing is allowed. | Proc counts are measured; one proc replacing one incoming hit is UNVERIFIED. Compare full and fractional mana predictions. No phase hold or healing change is built. | Unreleased (TASK B class and usage scores) | Codex, 2026-12-11 |
+
 ## Done
 
 | # | Check | Evidence | Release |

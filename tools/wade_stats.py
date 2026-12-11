@@ -716,6 +716,7 @@ def offence(data):
                 "p": crit / atk if atk else 0.0, "tiers": tiers, "m": sum(TIER_MULT[t] * v for t, v in tiers.items()) / ncrit if ncrit else None,
                 "ratio": (cdmg / crit) / (pdmg / (atk - crit)) if crit and atk > crit and pdmg else None,
                 "a": (cdmg + pdmg) / dealt if dealt else 1.0, "dealt": dealt, "passive": passive,
+                "crit_share": cdmg / dealt if dealt else None,
                 "pcrit": sum(x["pcrit"] for x in o), "eq": eq / (eq + bal) if eq + bal else 1.0,
                 "f": sum(x["fight"] or 0 for x in o) / sec if sec else 0.0,
                 "share": {t: types[t] / dealt if dealt else 0.0 for t in sorted(set(DEALT_KIND.values()))},
@@ -1366,6 +1367,95 @@ def stat_pool_claims(data):
     return out
 
 
+def advisor_usage(data):
+    """Class-specific inputs for 014. No causal effect is claimed by a held/unheld comparison.
+
+    A hit record is required for hit means (absence is unknown, never zero). Denial pairs
+    those cells with complete outgoing records. Wall exits require an arrival in the funnel
+    after a wall-mode pull; a retry of the same re-entry is not another follower sample.
+    Escape denominators are complete ripples with swarm decision coverage, not all historical
+    ripples. Offer rates count distinct screens, not rows or picks. Open wades cannot supply
+    a final depth, so remaining-ripple means use closed wades that reached that ripple.
+    """
+    classes = {w["id"]: w.get("class") for w in data["wades"]}
+    cells = boon_cells(data)
+    outs, ripples = recorded(data)
+    hits = collections.Counter()
+    for h in data["hits"]:
+        key = h["wade"], h["ripple"]
+        if key in ripples and h.get("n") is not None:
+            hits[key] += h["n"]
+    screens = collections.defaultdict(set)
+    for offer in data["offers"]:
+        screens[offer["wade"], offer["ripple"], offer["screen"]].add(offer["boon"])
+    decisions = sorted((d for d in data.get("decisions", []) if d["sys"] == "swarm"
+                        and (d["wade"], d["ripple"]) in ripples), key=lambda d: (d["wade"], d["ripple"], d["t"]))
+    coverage = {(d["wade"], d["ripple"]) for d in decisions}
+    walls, followers = collections.Counter(), collections.defaultdict(list)
+    pending, arrived = {}, {}
+    for d in decisions:
+        if d["kind"] != "pick":
+            continue
+        key = d["wade"], d["ripple"]
+        what, why = d["what"], d.get("why") or ""
+        if what in ("pull", "pull and wall", "hit and run"):
+            pending[key] = what == "pull and wall" or "wall the door" in why.lower()
+            arrived.pop(key, None)
+        elif what == "escape plain":
+            pending[key] = False
+        elif what == "funnel":
+            if key in pending:
+                walls[key] += int(pending.pop(key))
+            arrived[key] = True
+        match = re.search(r"trickle over \(peak followers: (\d+)\)", why)
+        if match and arrived.pop(key, False):
+            followers[key].append(int(match[1]))
+    stat_names = stat_boons()
+    out = {}
+    for cls in sorted({c for c in classes.values() if c}):
+        own = lambda k: classes.get(k[0]) == cls
+        paired = [k for k in outs if own(k) and k in hits]
+        atk = sum(outs[k]["atk"] for k in paired)
+        fight_keys = [k for k in paired if outs[k].get("fight") is not None and outs[k]["fight"] > 0 and outs[k]["atk"] > 0]
+        timed_atk = sum(outs[k]["atk"] for k in fight_keys)
+        held = [k for k in paired if k in cells.get("Fae-Lapse", set()) and outs[k].get("procs") is not None]
+        denial = {"n": len(paired), "atk": atk / len(paired) if paired else None,
+                  "hits": sum(hits[k] for k in paired) / len(paired) if paired else None,
+                  "interval": sum(outs[k]["fight"] for k in fight_keys) / timed_atk if timed_atk else None,
+                  "held_n": len(held), "held_atk": sum(outs[k]["atk"] for k in held),
+                  "held_hits": sum(hits[k] for k in held),
+                  "held_procs": sum(json.loads(outs[k]["procs"] or "{}").get("Fae-Lapse", 0) for k in held)}
+        stat_hits = {}
+        for name in stat_names:
+            groups = {}
+            for flag, label in ((True, "with"), (False, "without")):
+                keys = [k for k in hits if own(k) and (k in cells.get(name, set())) == flag]
+                groups[label] = {"n": len(keys), "hits": sum(hits[k] for k in keys)}
+            stat_hits[name] = groups
+        escape = {}
+        for flag, label in ((True, "with"), (False, "without")):
+            keys = [k for k in coverage if own(k) and (k in cells.get("Maklak's Promise", set())) == flag]
+            peaks = [n for k in keys for n in followers[k]]
+            escape[label] = {"n": len(keys), "walls": sum(walls[k] for k in keys),
+                             "exits": len(peaks), "followers": sum(peaks)}
+        own_screens = {k: v for k, v in screens.items() if own(k)}
+        selected = own_screens if len(own_screens) >= 500 else screens
+        offers = collections.Counter(name for names in selected.values() for name in names)
+        remaining = collections.defaultdict(list)
+        for w in data["wades"]:
+            if w.get("class") == cls and closed(w):
+                for ripple in range(max(1, w.get("first_ripple") or 1), w["last_ripple"] + 1):
+                    remaining[str(ripple)].append(w["last_ripple"] - ripple)
+        combo = {"screens": len(selected), "offers": dict(offers), "basis": cls if len(own_screens) >= 500 else "all classes",
+                 "remaining": {r: sum(ns) / len(ns) for r, ns in remaining.items()}}
+        damage_data = {"wades": [dict(w, maxhp=w.get("maxhp")) for w in data["wades"] if w.get("class") == cls],
+                       "hits": [h for h in data["hits"] if own((h["wade"], h["ripple"]))
+                                and (h["wade"], h["ripple"]) in ripples and h.get("total") is not None and h.get("kind")]}
+        out[cls] = {"denial": denial, "stat_hits": stat_hits, "escape": escape, "combo": combo,
+                    "damage": damage_types(damage_data)}
+    return out
+
+
 def analyse(path):
     data = load(path)
     classes, fit = class_table(data["wades"])
@@ -1386,4 +1476,5 @@ def analyse(path):
             "procs": procs(data), "boon_lines": boon_lines(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data),
             "revel": revel_rates(sd),
             "resources": resource_pools(sd), "stat_pools": stat_pool_claims(sd),
+            "boon_usage": advisor_usage(sd),
             "band_trial": band_trial(data)}

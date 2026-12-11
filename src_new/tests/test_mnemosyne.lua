@@ -10017,8 +10017,8 @@ describe("the boon advisor", function()
     expect(ranked[1].name).toBe("Ashaxei's Mirror")
     expect(out:find("RECOMMEND<reset> <gold>Ashaxei's Mirror", 1, true) ~= nil).toBeTrue()
     expect(out:find("Defence", 1, true) ~= nil).toBeTrue()
-    expect(out:find("5% recklessness on hit", 1, true) ~= nil).toBeTrue() -- what Bravado does, in short
-    expect(out:find("5% amnesia on hit", 1, true) ~= nil).toBeTrue() -- Fae-Lapse's other wording
+    expect(out:find("no attack of ours uses recklessness", 1, true) ~= nil).toBeTrue() -- no known current class
+    expect(out:find("estimate:", 1, true) ~= nil).toBeTrue() -- denial uses the class's attack/hit sample
     expect(out:find("<pale_green>combo", 1, true) ~= nil).toBeTrue()
     expect(#ranked).toBe(4)
   end)
@@ -10478,7 +10478,7 @@ describe("boon combos", function()
 
   -- The maintainer, 2026-12-07, on Maklak's Promise at score 28: "I know this says utility but to us it is a defensive boon
   -- for our system to be able to put up icewalls and escape when needed to".
-  it("Maklak's Promise: an escape wall scores 50 more with Bracers of Frost, nothing without them or once held", function()
+  it("Maklak's Promise: no measured escape value yet; wall prerequisites and held checks still apply", function()
     local TEXT = "Non-boss denizens can now be impeded by icewalls." -- the boon screen, 2026-12-07
     local lib = { ["Maklak's Promise"] = { description = TEXT, category = "Utility", rarity = "rare" },
                   ["Plain Utility"] = { description = "Your steps are lighter.", category = "Utility", rarity = "rare" } }
@@ -10494,7 +10494,7 @@ describe("boon combos", function()
         local function says(r, text) return table.concat(r.effects, " "):find(text, 1, true) ~= nil end
         local plain = holding({}, function() return M.scoreBoon("Plain Utility") end)
         local mk = score()
-        expect(mk.score - plain.score).toBe(50)
+        expect(mk.score - plain.score).toBe(0) -- no measured class exits/followers in this fixture
         expect(says(mk, "icewall escape")).toBeTrue()
         wallOn = false                                   -- mnem swarm leap off (or icewall off): no wall
         local off = score()
@@ -10513,7 +10513,7 @@ describe("boon combos", function()
         -- Before 009 loads: the plain bracers check alone.
         M.swarm = nil
         ataxia_bracers = function(kind) return kind == "frost" and "bracers417868" or nil end
-        expect(score().score - plain.score).toBe(50)
+        expect(score().score - plain.score).toBe(0)
         ataxia_bracers = function() return nil end
         expect(score().score).toBe(plain.score - 12)
       end)

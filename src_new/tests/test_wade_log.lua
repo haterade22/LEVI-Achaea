@@ -1071,7 +1071,7 @@ describe("boon advisor: legendary and immunity boons weigh more (the maintainer,
   it("a legendary with a cost we are not immune to keeps no rarity: Trainwreck scores below Restoration", function()
     local by = rank({ Restoration = {}, Trainwreck = { description = "You gain 2% bonus damage for each point of strength, "
       .. "intelligence and dexterity you have, but you suffer from permanent stuttering.", rarity = "legendary", category = "Offence" } }, tower)
-    expect(by.Trainwreck).toBe(-8)   -- offence 15 + legendary 40 + stat damage 40 = 95; rarity back: 55; cut 28; flat 35
+    expect(by.Trainwreck).toBe(-28)  -- stats unknown: no flat damage credit; 15 - round(15/2) - 35
     expect(by.Restoration).toBe(8)
   end)
 
@@ -1671,7 +1671,8 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     local shown = offer(ins, text)
     expect(find(shown, "Fae-Lapse: 4.8% of our attacks (42)")).toBeTrue()
     expect(find(shown, "Oracle: dodged 4 of 212 hits and dodges (1.9%, 12 ripples)")).toBeTrue()
-    for _, t in ipairs(shown) do if #t > 60 then error("not short: " .. t, 0) end end
+    expect(find(shown, "estimate: no paired attack and incoming-hit records for this class")).toBeTrue()
+    expect(find(shown, "denial model: one proc replaces one incoming hit (UNVERIFIED)")).toBeTrue()
     ins.procs.Magi = {}
     shown = offer(ins, text)
     expect(find(shown, "Fae-Lapse: no count yet (never held in a recorded ripple)")).toBeTrue()
@@ -1843,7 +1844,8 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
       ["Fire Mastery"] = "Your fire damage dealt is increased by 15% and you gain 10% fire resistance." }, "Runewarden")
     expect(find(shown, "our hits: not recorded (aconfig seebalances on)")).toBeTrue()
     for _, t in ipairs(shown) do
-      if t:find("with it:", 1, true) or t:lower():find("fire", 1, true) then error("a number the text cannot give: " .. t, 0) end
+      if t:find("with it:", 1, true) or (t:lower():find("fire", 1, true)
+          and t ~= "fire: no damage share for this class yet") then error("a number the text cannot give: " .. t, 0) end
     end
   end)
 
@@ -1888,7 +1890,7 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     local shown, score = offer(file(6))
     expect(find(shown, "our hits: 6 ripples recorded (10 needed)")).toBeTrue()
     local none, base = offer({ boons = {} })
-    expect(#none).toBe(0)
+    expect(find(none, "uses recklessness: CAST FIREFALL AT (our battlerage)")).toBeTrue()
     for name, s in pairs(base) do expect(score[name]).toBe(s) end
     local _, full = offer(file(45))
     for name, s in pairs(base) do expect(full[name]).toBe(s) end
@@ -1911,12 +1913,12 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
   it("a mastery: its damage half is read, shown and scored by our share of that type for this class", function()
     local shown, _, parts, grey = offer(file(45), MASTERY)
     -- +15% of 8% = 1.2% dps; fights 1 - 1/1.012 = 1.2% shorter; x 0.48 = 0.6%. Scored as 1.2% always-on damage: 1.2 x 0.8 = 1.
-    expect(find(shown, "magical: 8% of our damage (45 ripples)")).toBeTrue()
+    expect(find(shown, "magical: 8% of our damage (45 ripples): +1.2% damage for magi")).toBeTrue()
     expect(find(shown, "with it: ripples 1% faster (+1.2% dps: 15% of 8%)")).toBeTrue()
     expect(parts["Arcane Mastery"]["+15% Magical damage, 8% of the damage that we deal"]).toBe(1)
     expect(parts["Arcane Mastery"]["+10% Magical resistance"]).toBe(10)          -- the resistance half, as before
     -- +15% of 20% = 3.0% dps: 3.0 x 0.8 = 2.4 -> 2
-    expect(find(shown, "fire: 20% of our damage (45 ripples)")).toBeTrue()
+    expect(find(shown, "fire: 20% of our damage (45 ripples): +3.0% damage for magi")).toBeTrue()
     expect(find(shown, "with it: ripples 1% faster (+3.0% dps: 15% of 20%)")).toBeTrue()
     expect(parts["Fire Mastery"]["+15% Fire damage, 20% of the damage that we deal"]).toBe(2)
     local said = table.concat(grey, " | ")
@@ -1961,7 +1963,7 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(parts["Venom Mastery"]["+15% Poison damage, 92% of the damage that we deal with BITE (2 ripples)"]).toBe(11)
     expect(table.concat(shown, " | "):find("+14% dps", 1, true) ~= nil).toBeTrue()
     local noSwitch = offer(serpentMix(), VENOM, "Serpent")
-    expect(find(noSwitch, "poison: 5% of our damage (14 ripples)")).toBeTrue()
+    expect(find(noSwitch, "poison: 5% of our damage (14 ripples): +0.8% damage for serpent")).toBeTrue()
   end)
 
   it("Maw's unblockable bite never borrows Toxicologist's poison mix", function()

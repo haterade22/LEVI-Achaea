@@ -42,6 +42,13 @@ packageName: ''
 
 local M = ataxia.mnemosyne
 
+-- RECKLESSNESS GENERATED BEGIN by tools/boon_battlerage.py
+local RECKLESSNESS_CONSUMERS = {
+  blademaster = "STRIKE HEAD", -- kb/raw/abadmin/attainment_headstrike_2267.txt:6; basher/001:3864
+  magi = "CAST FIREFALL AT", -- kb/raw/abadmin/attainment_firefall_2232.txt:6; basher/001:4017
+}
+-- RECKLESSNESS GENERATED END
+
 -- The defence-first default. Each number is "points per unit" of one fact the parsers can read.
 M.BOON_WEIGHTS = {
   category = { defence = 30, offence = 15, utility = 12 }, -- the user's "defensive boons are a priority"
@@ -86,6 +93,10 @@ M.BOON_WEIGHTS = {
   immunityEndsPermanent = 35,
   constitutionPerPoint = 5, -- health is survival
   statPerPoint = 2,
+  mainStatPerPoint = 4,     -- sourced main stat, or base + (main-base) x our damage share
+  denialPerPct = 1,        -- Oracle and Fae-Lapse: points per percent of incoming hits denied
+  phaseCost = 35,          -- Deliquesce: a lost opening each ripple, Costly
+  recklessnessUnused = 35, -- no battlerage of ours spends it, Costly
   damagePerPct = 0.8,       -- always-on generic damage
   damageConditionalPerPct = 0.3,
   damageTypePerPct = 0.3,   -- one damage type only, until the wade log has our share of it (M.typeDamageGain): 0.8 x a share of 3/8
@@ -156,7 +167,7 @@ M.BOON_WEIGHTS = {
   -- next to nothing when we are already immune to exactly that affliction.
   drawbackKeep = 0.5,       -- how much of the boon's own score survives an un-immune cost
   drawbackAffFlat = 35,     -- ...and a flat charge on top, per affliction
-  drawbackImmune = -2,      -- we are immune to it: all but free, and still worth naming
+  drawbackImmune = 0,       -- no cost and no second bonus for an immunity already scored
   drawback = -12,           -- a cost we cannot classify (kept for callers outside this file)
   -- A STAT TRADED AWAY IS NOT AN AFFLICTION (v4.7.332, user: "Ogre is a bit different. Because it
   -- is giving us something for removing a stat. I would rate those higher than corrupted breath
@@ -185,6 +196,9 @@ M.BOON_WEIGHTS = {
 -- Per class, only what DIFFERS from the default (merged over it). Empty until play says otherwise;
 -- e.g. `M.BOON_CLASS_WEIGHTS.bard = { category = { offence = 20 } }`.
 M.BOON_CLASS_WEIGHTS = M.BOON_CLASS_WEIGHTS or {}
+-- Only sourced rows. Maintainer, 2026-12-10 (.tmp/am/fix_bra.md item 6).
+M.CLASS_MAIN_STATS = M.CLASS_MAIN_STATS or {}
+M.CLASS_MAIN_STATS.serpent = { "dexterity" }
 
 -- The stat-scaling damage boons by NAME (v4.7.362), so they score high even before they have been
 -- contemplated -- all three are in M.BOON_UNDESCRIBED, and an undescribed boon otherwise earns only
@@ -483,9 +497,153 @@ end
 
 local function add(r, pts, why)
   pts = math.floor(pts + 0.5)
-  if pts == 0 then return end
+  if pts == 0 then return nil, "zero points" end
   r.score = r.score + pts
   r.parts[#r.parts + 1] = { pts = pts, why = why }
+end
+
+local function classInsight(key, class)
+  local R = ataxiaWades
+  local ins = R and R.insights and R.insights() or {}
+  local rows = type(ins[key]) == "table" and ins[key] or {}
+  local wanted = M.synergyClass(class)
+  if not wanted then return nil, "unknown class" end
+  for name, row in pairs(rows) do
+    if M.synergyClass(name) == wanted and type(row) == "table" then return row end
+  end
+  return nil, "no measurements for this class"
+end
+
+local function usageOf(ctx)
+  return classInsight("boon_usage", ctx.class) or {}
+end
+
+local function currentDamage(name)
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals or {}
+  if name == "Mana Powered" then
+    local mana = tonumber(v.maxmp)
+    if not mana or mana <= 0 then return nil, { "max mana not known yet" } end
+    local whole = math.floor(mana / 1000)
+    local formatted = string.format("%.0f", mana):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+    return whole * 4, { string.format("now: +%d%% damage (%s max mana: %d x 4%%; +%.0f%% if part thousands count, UNVERIFIED)",
+      whole * 4, formatted, whole, mana / 1000 * 4) }
+  elseif name == "Berserker's Edge" then
+    local rage = tonumber(v.rage) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.rage)
+    if not rage then return nil, { "rage not known yet", "mean rage: not recorded" } end
+    local pct = math.max(0, math.min(100, rage))
+    return pct, { string.format("now: +%.0f%% damage (%.0f rage; cap 100)", pct, rage), "mean rage: not recorded" }
+  elseif name == "Trainwreck" then
+    local s = ataxiaTemp and ataxiaTemp.charStats or {}
+    local str, int, dex = tonumber(s.strength), tonumber(s.intelligence), tonumber(s.dexterity)
+    if not (str and int and dex) then return nil, { "stats not known yet (str, int, dex)" } end
+    local pct = (str + int + dex) * 2
+    return pct, { string.format("now: +%d%% damage (str %d, int %d, dex %d)", pct, str, int, dex) }
+  end
+  return nil, nil, "not a current-value boon"
+end
+
+local function denialFacts(name, desc, ctx)
+  if name == "Oracle" then
+    local chance = tonumber((desc or ""):match("(%d+)%% chance to fully miss"))
+    if not chance then return nil, "miss chance not known yet" end
+    return chance / 100, chance .. "% of incoming attacks fully miss (stated chance)"
+  end
+  local d = usageOf(ctx).denial
+  if type(d) ~= "table" then return nil, "estimate: no paired attack and incoming-hit records for this class" end
+  local n = tonumber(d.held_n) or 0
+  local procs, hits, atk, how
+  if n > 0 then
+    procs, hits, atk, how = (tonumber(d.held_procs) or 0) / n, (tonumber(d.held_hits) or 0) / n,
+      (tonumber(d.held_atk) or 0) / n, "measured"
+  else
+    atk, hits = tonumber(d.atk), tonumber(d.hits)
+    local interval = tonumber(d.interval)
+    local chance = tonumber((desc or ""):match("(%d+)%% chance"))
+    local cooldown = tonumber((desc or ""):match("every (%d+) seconds"))
+    if not (atk and hits and interval and interval > 0 and chance and cooldown) then
+      return nil, "estimate: attack interval or incoming hits not known yet"
+    end
+    -- A proc blocks ceil(cooldown/interval)-1 later swings. Renewal estimate, not observed denial.
+    local p = chance / 100
+    procs, how = atk * p / (1 + p * math.max(0, math.ceil(cooldown / interval) - 1)), "estimate"
+    n = tonumber(d.n) or 0
+  end
+  if hits <= 0 then return nil, how .. ": no incoming hits recorded" end
+  local share = math.min(1, procs / hits)
+  return share, string.format("%s: %.1f procs a ripple = %d%% of the hits we take (%.0f attacks, %.0f hits a ripple; %d ripples)",
+    how, procs, math.floor(share * 100 + 0.5), atk, hits, n)
+end
+
+local function escapeFacts(ctx)
+  local e = usageOf(ctx).escape
+  local yes, no = type(e) == "table" and e.with, type(e) == "table" and e.without
+  if not (type(yes) == "table" and type(no) == "table" and (tonumber(yes.n) or 0) > 0
+      and (tonumber(yes.exits) or 0) > 0 and (tonumber(no.exits) or 0) > 0) then
+    return nil, "walled exits: no measured comparison for this class yet"
+  end
+  local rate = (tonumber(yes.walls) or 0) / yes.n
+  local after, before = (tonumber(yes.followers) or 0) / yes.exits, (tonumber(no.followers) or 0) / no.exits
+  return rate * math.max(0, before - after), string.format(
+    "walled exits: %.1f a ripple; followers after an exit %.2f with it, %.2f without (%d and %d exits)",
+    rate, after, before, yes.exits, no.exits)
+end
+
+local function statWeight(stat, ctx, W)
+  local key = M.synergyClass(ctx.class)
+  for _, s in ipairs(M.CLASS_MAIN_STATS[key] or {}) do
+    if s == stat then return W.mainStatPerPoint, "a main stat for " .. key .. " (avoid hits, speed of some actions; HELP 4.20)" end
+  end
+  local kind = stat == "strength" and "Physical" or stat == "intelligence" and "Magical"
+  if kind then
+    local dealt, mix = M.dealtShares(ctx.class, ctx.ripple, ctx.held)
+    if dealt then
+      local share = math.max(0, math.min(1, tonumber(dealt[kind]) or 0))
+      return W.statPerPoint + (W.mainStatPerPoint - W.statPerPoint) * share,
+        string.format("%d%% %s damage for %s%s", math.floor(share * 100 + 0.5), kind:lower(), key or "unknown class",
+          share == 0 and ("; base " .. W.statPerPoint .. " points per stat point") or "")
+    end
+    return W.statPerPoint, (mix and mix.reason) or "no damage share yet; base stat weight"
+  end
+  return W.statPerPoint, "no sourced main-stat row for " .. (key or "unknown class")
+end
+
+local function trainwreckGoal(ctx)
+  if ctx.held.Trainwreck then return true, true end
+  for _, goal in ipairs(M.comboGoals and M.comboGoals(ctx.held) or {}) do
+    if goal.reward == "Trainwreck" and not goal.lockedBy then return true, false end
+  end
+  -- Trainwreck is an unlock (one part); comboGoals deliberately omits unlocks.
+  local rec = M.boonInfo and M.boonInfo("Trainwreck") or {}
+  for _, name in ipairs(rec.unlocksFrom or {}) do if ctx.held[name] then return true, false end end
+  return false, false, "Trainwreck neither held nor an active goal"
+end
+
+local function comboChance(reward, offered, prog, ctx)
+  local data = usageOf(ctx).combo
+  if type(data) ~= "table" or (tonumber(data.screens) or 0) <= 0 then return nil, reward .. ": offer rate not known yet" end
+  local remaining = type(data.remaining) == "table" and tonumber(data.remaining[tostring(ctx.ripple or 1)])
+  if not remaining then return nil, reward .. ": ripples left not known yet" end
+  local chance, lines, missing = 1, {}, {}
+  for _, name in ipairs(prog.missing or {}) do if name ~= offered then missing[#missing + 1] = name end end
+  if M.comboIsUnlock and M.comboIsUnlock(reward) then missing = { reward } end
+  if #missing == 0 then return 1, reward .. ": this pick completes it" end
+  for _, name in ipairs(missing) do
+    for _, conflict in ipairs(M._conflictsFor and M._conflictsFor(name, ctx.held) or {}) do
+      if ctx.held[conflict] then return 0, reward .. ": " .. name .. " locked out by " .. conflict end
+    end
+    local n = type(data.offers) == "table" and tonumber(data.offers[name]) or 0
+    n = n or 0
+    local rate = math.min(1, n / data.screens)
+    chance = chance * (1 - (1 - rate)^remaining)
+    lines[#lines + 1] = n == 0 and (name .. ", never offered in our wades")
+      or string.format("%s, offered on %.1f%% of screens (%d of %d)", name, rate * 100, n, data.screens)
+  end
+  if #lines > 1 then
+    return chance, string.format("%s: needs %d parts; about %d%% to see them in the %.0f ripples left", reward,
+      #lines, math.floor(chance * 100 + 0.5), remaining), lines
+  end
+  return chance, string.format("%s: needs %s: about %d%% to see it in the %.0f ripples left", reward,
+    table.concat(lines, "; "), math.floor(chance * 100 + 0.5), remaining)
 end
 
 -- One offered boon, scored against what we hold. Returns
@@ -502,7 +660,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   local rec = (M.boonInfo and M.boonInfo(name)) or {}
   local cat = type(rec.category) == "string" and rec.category:lower() or nil
   local r = { name = name, echo = isEcho, rec = rec, category = cat, score = 0, parts = {},
-              effects = {}, flags = {}, rates = {} }
+              effects = {}, flags = {}, rates = {}, primary = {} }
   local desc = descFor(name, isEcho)
   local topDesc = (type(screenDesc) == "string" and screenDesc ~= "") and screenDesc or desc
   r.desc = desc                -- for the rows of our hits (M.offenceRows), which change no score
@@ -525,7 +683,10 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   if cat and isShort(ctx, cat) then add(r, W.categoryShort, "you hold fewer " .. rec.category .. " boons") end
   local rar = type(rec.rarity) == "string" and rec.rarity:lower() or nil
   if rar and W.rarity[rar] then add(r, W.rarity[rar], rar) end
-  if rec.comboBoon == true then add(r, W.combo, "combo") end
+  if rec.comboBoon == true then
+    add(r, W.combo, "combo: +" .. W.combo .. " points")
+    r.effects[#r.effects + 1] = "combo: +" .. W.combo .. " points"
+  end
   if isEcho and ctx.held[name] then add(r, W.echoHeld, "strengthens a boon you hold") end
 
   -- COMBO CREDIT DOES NOT NEED A DESCRIPTION (v4.7.329). A recipe names its components, and most of
@@ -538,24 +699,43 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   -- unbounded -- two near-complete chains paid 35 + 35, enough to outweigh the -100 for a boon we
   -- cannot even hold beside one we have. You can only claim the boon once, so it earns one
   -- chain's worth; the rest are named in the summary without adding to the score.
-  local bestCombo, bestPts = nil, 0
-  for _, reward in ipairs((M.comboFeeds and M.comboFeeds(name)) or {}) do
+  local bestCombo, bestPts, bestPrimary = nil, 0, {}
+  for _, reward in ipairs((not ctx.comboValuing and M.comboFeeds and M.comboFeeds(name)) or {}) do
     local prog = M.comboProgress and M.comboProgress(reward, ctx.held)
     if prog and not prog.complete and not ctx.held[name] then
       -- A one-part recipe gives nothing: it only lets later screens offer the reward (v4.7.564).
       local opens = M.comboIsUnlock and M.comboIsUnlock(reward)
       local completes = not opens and (prog.have + 1 >= prog.need)
       local pts = completes and W.comboCompletes or W.comboStep
+      local primary = {}
       local text = opens and ("opens " .. reward .. " (offered later)")
         or completes and ("completes " .. reward)
         or ((prog.have + 1) .. "/" .. prog.need .. " toward " .. reward)
+      if not completes then
+        local chance, line, details = comboChance(reward, name, prog, ctx)
+        primary[#primary + 1] = line
+        for _, detail in ipairs(details or {}) do primary[#primary + 1] = detail end
+        if chance then
+          local finalCtx = {}
+          for k, v in pairs(ctx) do finalCtx[k] = v end
+          finalCtx.comboValuing = true -- value the reward itself, without another chain's credit
+          local worth = math.max(0, M.scoreBoon(reward, finalCtx, W).score)
+          local extra = math.min(W.comboStep * 5, chance * worth)
+          pts = W.comboStep + extra
+          local final = M.boonInfo and M.boonInfo(reward) or {}
+          text = string.format("toward %s (%s): %d%% x %d = +%d; base +%d%s", reward, final.rarity or "unknown rarity",
+            math.floor(chance * 100 + 0.5), worth, math.floor(extra + 0.5), W.comboStep,
+            chance * worth > W.comboStep * 5 and " (capped)" or "")
+        end
+      end
       r.effects[#r.effects + 1] = text
       if pts > bestPts then
         bestPts, bestCombo = pts, (completes and ("COMPLETES the " .. reward .. " combo") or text)
+        bestPrimary = primary
       end
     end
   end
-  if bestCombo then add(r, bestPts, bestCombo) end
+  if bestCombo then add(r, bestPts, bestCombo); r.primary = bestPrimary end
 
   -- The best boons (v4.7.363) -- by name, before the description check.
   local top = M.BOON_TOP_TIER[name]
@@ -607,7 +787,11 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
       r.effects[#r.effects + 1] = "Roll Hide or Terror of the Skies already sheds the followers"
       nothing()
     else
-      add(r, W.escapeWall, "a defence for us: our icewall stops the followers when we escape")
+      local value, line = escapeFacts(ctx)
+      r.escapeUsable = true -- preserve the band even when evidence gives zero points
+      r.primary = { line }
+      add(r, (value or 0) * W.escapeWall, "a defence for us: our icewall, exits x fewer followers = "
+        .. string.format("%.2f", value or 0) .. " a ripple (observed association)")
       r.effects[#r.effects + 1] = "icewall escape: non-boss denizens cannot follow"
     end
   end
@@ -631,7 +815,12 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   local statDmg = M.BOON_STAT_DAMAGE[name]
     or (desc and desc:lower():match("for each point of ([%a, ]-%a)%s+you have"))
     or (desc and desc:lower():match("for each point of (%a+)"))
-  if statDmg then
+  local nowPct, nowRows = currentDamage(name)
+  if nowRows then
+    r.primary = nowRows
+    if nowPct then add(r, nowPct * W.damagePerPct, "+" .. nowPct .. "% damage now") end
+  end
+  if statDmg and not nowRows then
     add(r, W.statScalingDamage, "damage scales with your " .. statDmg)
     r.effects[#r.effects + 1] = "damage scales with " .. statDmg
   end
@@ -642,8 +831,23 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     return r
   end
 
+  if name == "Deliquesce" then
+    r.primary, r.lowValue = { "20 s phased each ripple" }, "phase cost"
+    add(r, -W.phaseCost, "cost: 20 s phased each ripple")
+  end
+  if name == "Fae-Lapse" or name == "Oracle" then
+    local share, line = denialFacts(name, desc, ctx)
+    r.primary, r.denial = { line }, true
+    if name == "Fae-Lapse" then r.primary[#r.primary + 1] = "denial model: one proc replaces one incoming hit (UNVERIFIED)" end
+    -- Both denial boons use their denied-hit share as their inner value. Rarity alone
+    -- must not put a tiny on-hit denial above +1 constitution (maintainer, TASK B).
+    if rar and W.rarity[rar] then add(r, -W.rarity[rar], "denial valued by hit share: rarity credit removed") end
+    if share then add(r, share * 100 * W.denialPerPct, string.format("%.1f%% hits denied", share * 100)) end
+  end
+
   -- Resistances, relative to what we already resist.
-  local all = desc:match("(%d+)%%%s+resistance to all")
+  local allText = desc:gsub("[Ll]ose%s+%d+%%%s+resistance to all", "")
+  local all = allText:match("(%d+)%%%s+resistance to all")
   if all then
     -- It covers our top types too, so it takes the same x3 (review 2026-12-07: else 10% physical alone outscored 10% to all).
     local base = tonumber(all) * W.resistAllPerPct
@@ -652,19 +856,41 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     r.effects[#r.effects + 1] = "+" .. all .. "% all resistance"
   else
     local share = ataxiaWades and ataxiaWades.dmgShare
+    local mastery = M._dmgBoostFrom and M._dmgBoostFrom(desc) ~= nil
+    local ownDamage = usageOf(ctx).damage
+    local ownRow, ownFallback
+    for _, row in ipairs(type(ownDamage) == "table" and ownDamage or {}) do
+      if (tonumber(row.from) or 1) <= (tonumber(ctx.ripple) or 1) then
+        ownFallback = row
+        if mastery or ((tonumber(row.n) or 0) >= W.resistRipples and (tonumber(row.w) or 0) >= W.resistWades) then ownRow = row end
+      end
+    end
+    ownRow = ownRow or ownFallback -- a small sample is shown; the score gate below still applies
     for t, v in pairs((M._resistFrom and M._resistFrom(desc)) or {}) do
       -- Our share of this type's damage (above): shown from 10 recorded ripples on, scored from resistRipples on.
       local times, of, top = 1, "", 0
       local text, s, n, w, from
-      if share then text, s, n, w, from = share(t, ctx.ripple, W.resistRipples, W.resistWades) end
+      if ownRow and type(ownRow.share) == "table" then
+        s, n, w, from = tonumber(ownRow.share[t]) or 0, ownRow.n, ownRow.w, ownRow.from
+        text = "our class's recorded damage"
+      elseif type(ownDamage) ~= "table" and share then
+        text, s, n, w, from = share(t, ctx.ripple, W.resistRipples, W.resistWades)
+      end
       if text then
         -- Short (the maintainer, 2026-12-04): the name, the one number, its base. The long text stays in the file and the report.
         r.rates[#r.rates + 1] = string.format("%s: %d%% of damage taken (%d ripples%s)", t:lower(), math.floor(s * 100 + 0.5), n,
           (tonumber(from) or 1) > 1 and (" from ripple " .. from) or "")
-        if n >= W.resistRipples and w >= W.resistWades then
-          times = math.max(W.resistLeast, math.min(W.resistMost, s / W.resistShare))
+        -- A mastery's measured zero is zero for that half. Other resist rules keep their sample gates and bounds.
+        if (mastery and v > 0) or (n >= W.resistRipples and w >= W.resistWades) then
+          times = math.max(mastery and v > 0 and 0 or W.resistLeast, math.min(W.resistMost, s / W.resistShare))
           of = string.format(", %d%% of our damage", math.floor(s * 100 + 0.5))
-          local rank = ataxiaWades.dmgRank and ataxiaWades.dmgRank(t, ctx.ripple, W.resistRipples, W.resistWades)
+          local rank
+          if ownRow then
+            rank = 1
+            for _, value in pairs(ownRow.share) do if value > s then rank = rank + 1 end end
+          else
+            rank = ataxiaWades.dmgRank and ataxiaWades.dmgRank(t, ctx.ripple, W.resistRipples, W.resistWades)
+          end
           if rank and rank <= W.resistTopN and s >= W.resistTopLeast then
             top = times * (W.resistTop - 1)
             times = times * W.resistTop
@@ -731,18 +957,38 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   local st = (M._statFrom and M._statFrom(desc)) or {}
   for s, n in pairs(st) do
     if s == "Constitution" then add(r, n * W.constitutionPerPoint, "+" .. n .. " constitution")
-    else add(r, n * W.statPerPoint, "+" .. n .. " " .. s:lower()) end
+    else
+      local per, why = statWeight(s:lower(), ctx, W)
+      add(r, n * per, "+" .. n .. " " .. s:lower() .. ": " .. why)
+      table.insert(r.primary, 1, "+" .. n .. " " .. s:lower() .. ": " .. why)
+    end
+    local goal, held = trainwreckGoal(ctx)
+    if goal and s ~= "Constitution" then
+      local line = string.format("+%d %s = +%d%% damage with Trainwreck", n, s:lower(), n * 2)
+      r.primary[#r.primary + 1] = line .. (held and "" or " (goal, not scored)")
+      if held then add(r, n * 2 * W.damagePerPct, line) end
+    end
     r.effects[#r.effects + 1] = "+" .. n .. " " .. s:lower()
   end
 
   local g = M._dmgGenericFrom and M._dmgGenericFrom(desc)
-  if g then
+  if g and not nowRows then
     if g.cond then
       add(r, g.pct * W.damageConditionalPerPct, "+" .. g.pct .. "% damage " .. g.cond)
       r.effects[#r.effects + 1] = "+" .. g.pct .. "% damage " .. g.cond
     else
       add(r, g.pct * W.damagePerPct, "+" .. g.pct .. "% damage")
       r.effects[#r.effects + 1] = "+" .. g.pct .. "% damage"
+    end
+  end
+  local oe = M.offenceEffect(desc)
+  if oe and oe.critDmg then
+    local R = ataxiaWades
+    local row = R and R.offence and R.offence(ctx.class, ctx.ripple, 1)
+    local share = type(row) == "table" and tonumber(row.crit_share)
+    if share then
+      add(r, oe.critDmg * share * W.damagePerPct, string.format("+%d%% critical damage, %d%% of our damage is critical", oe.critDmg,
+        math.floor(share * 100 + 0.5)))
     end
   end
   -- A boost to one damage type (the masteries): by our share of that type in the damage that we deal, for the class that we
@@ -769,7 +1015,16 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     local n, aff = desc:match("(%d+)%%%s+chance you give the denizen you are attacking%s+(%a+)")
     return n and { chance = tonumber(n), aff = aff:lower() } or nil
   end)()
-  if p then
+  if p and name == "Haskor's Bravado" then
+    local command = RECKLESSNESS_CONSUMERS[M.synergyClass(ctx.class)]
+    if command then
+      r.primary = { "uses recklessness: " .. command .. " (our battlerage)" }
+      add(r, p.chance * W.procPerPct + W.classSynergy.strong, r.primary[1])
+    else
+      r.primary, r.lowValue = { "no attack of ours uses recklessness" }, "unused recklessness"
+      add(r, -W.recklessnessUnused, r.primary[1])
+    end
+  elseif p and name ~= "Fae-Lapse" then
     add(r, p.chance * W.procPerPct, p.chance .. "% " .. p.aff .. " on hit")
     r.effects[#r.effects + 1] = p.chance .. "% " .. p.aff .. " on hit"
   end
@@ -1544,9 +1799,59 @@ function M.offenceRows(r, ctx, class)
   local measured = resources or statPoolRows(r, ctx, class, ins)
   if measured then
     for _, line in ipairs(out) do measured[#measured + 1] = line end
-    return measured
+    out = measured
   end
-  return out, reason
+  local first, used = {}, {}
+  local boosts = M._dmgBoostFrom and M._dmgBoostFrom(r.desc) or {}
+  local types = {}
+  for kind in pairs(boosts or {}) do types[#types + 1] = kind end
+  table.sort(types)
+  for _, kind in ipairs(types) do
+    local share, mix = M.dealtShares(class, ctx.ripple, ctx.held, r.name)
+    local row = R and R.offence and R.offence(class, ctx.ripple, 1)
+    local base = mix and mix.used or liveMix(class, nil) or historyMix(class, ctx.ripple, nil) or row
+    local line
+    if share then
+      local s = tonumber(share[kind]) or 0
+      line = string.format("%s: %d%% of our damage (%d ripples)%s: %s", kind:lower(), math.floor(s * 100 + 0.5),
+        base and tonumber(base.n) or 0, mix and mix.profile and (" with " .. mix.profile.attack:upper()) or "",
+        s == 0 and ("the damage half is worth nothing for " .. (M.synergyClass(class) or "unknown class"))
+          or string.format("+%.1f%% damage for %s", boosts[kind] * s, M.synergyClass(class) or "unknown class"))
+    else
+      line = kind:lower() .. ": " .. (mix and mix.reason or "no damage share for this class yet")
+    end
+    first[#first + 1], used[kind:lower() .. ":"] = line, not (mix and mix.profile)
+  end
+  for _, line in ipairs(r.primary or {}) do first[#first + 1] = line end
+  if #first == 0 and M.procLike(r.desc) then
+    local line = procRow(R or {}, class, r)
+    if line then first[#first + 1] = line end
+  end
+  if #first == 0 then
+    for _, line in ipairs(r.rates or {}) do first[#first + 1] = line end
+  end
+  local stats = measuredStats(r.desc)
+  if next(stats) then
+    local by = usageOf(ctx).stat_hits or {}
+    local b = type(by[r.name]) == "table" and by[r.name] or {}
+    local yes, no = b.with or {}, b.without or {}
+    local n, nn = tonumber(yes.n) or 0, tonumber(no.n) or 0
+    if n >= 10 and nn > 0 then
+      first[#first + 1] = string.format("hits taken a ripple: %.1f with it, %.1f without (%d and %d ripples; association, not proof)",
+        (tonumber(yes.hits) or 0) / n, (tonumber(no.hits) or 0) / nn, n, nn)
+    else
+      first[#first + 1] = string.format("no measured effect yet (%d ripples with hit records)", n)
+    end
+  end
+  local seen = {}
+  for _, line in ipairs(first) do seen[line] = true end
+  for _, line in ipairs(out) do
+    local prefix = line:match("^(%a+:)")
+    if not seen[line] and not used[prefix] then
+      first[#first + 1], seen[line] = line, true
+    end
+  end
+  return first, reason
 end
 
 -- THE RECOMMENDATION of a ranked offer: the best option that nothing blocks, and the next one.
@@ -1607,6 +1912,7 @@ local function bandTag(pts, why, category)
   if why:find("^conflicts with ") or why:find("^inert without ") then return "dead" end
   if why:find("^food from corpses") then return "ownFood" end
   if why:find("^a defence for us: our icewall") then return "escapeWall" end
+  if pts > 0 and (why:find("^%+%d+%% [%a]+ resistance") or why:find("^%+%d+%% resistance to all")) then return "resistanceGain" end
   if why:find("^worse for [%w_]+: ") then return "classSynergyBad" end
   if why:find("^costs .* and you are not immune$") then return "drawbackKeep" end
   if why:find("^no shields: ") then return "shieldsLost" end
@@ -1674,18 +1980,18 @@ function M.bandOf(r, ctx, W, stat)
   -- BAND 0, DEAD: a conflict with a boon we hold, inert, Death's Demise or Gravedigger beside the other one, or an immunity we
   -- already have that brings nothing else (not Defence, no resistance, damage, stat or proc).
   local pair = BAND_HEALTH[r.name]
-  local otherBenefit = has.pct or has.stat or has.proc or has.defence
+  local otherBenefit = has.pct or has.stat or has.proc or has.defence or has.resistanceGain or r.denial
   if has.dead or r.blocked then info.dead = r.blocked or "conflicts or inert"
   elseif pair and held[pair] then info.dead = "pointless beside " .. pair .. " (you have it)"
   elseif has.immunityAllRedundant and not otherBenefit then info.dead = "an immunity that you already have, and nothing else" end
   if info.dead then return 0, r.score, info end
   -- The kind.
   local rar = r.rec and type(r.rec.rarity) == "string" and r.rec.rarity:lower() or nil
-  local defence = has.defence
+  local defence = has.defence or has.resistanceGain or r.denial
   local kind
   if pair then kind = 5
   elseif rar == "legendary" or has.legendary then kind = 4
-  elseif defence or (r.name == "Maklak's Promise" and has.escapeWall) then kind = 3
+  elseif defence or (r.name == "Maklak's Promise" and (has.escapeWall or r.escapeUsable)) then kind = 3
   elseif has.immunityNew or has.endsPermanent then kind = 2
   else kind = 1 end
   info.kind = kind
@@ -1693,6 +1999,7 @@ function M.bandOf(r, ctx, W, stat)
   -- mythical rarity and its "rarity does not buy a cost" cancel). No clamp.
   -- Only band 4 strips them (docs/plans/boon-bands.md v6): a costly legendary goes to band 0.5 with its rarity points in the inner.
   local costlyT
+  costlyT = r.lowValue
   for t in pairs(BAND_COST) do
     if has[t] then costlyT = t; break end
   end
@@ -2275,6 +2582,12 @@ offerSummaryBody = function(list, opts)
     end
     cecho("\n  <grey>" .. i .. ". " .. badge .. "<gold>" .. r.name .. "<reset>  " .. table.concat(tags, " ")
       .. "  <grey>score <white>" .. r.score .. "<reset>" .. (bandText ~= "" and (bandText .. "<reset>") or ""))
+    -- The fact that decides this offer for our current class goes directly below its name.
+    local shown = {}
+    local okRows, hits = pcall(M.offenceRows, r, ctx, ctx.class)
+    if okRows then
+      for _, t in ipairs(hits) do cecho("\n      <cadet_blue>" .. t .. "<reset>"); shown[t] = true end
+    end
     local effects = table.concat(r.effects, ", ")
     if #effects > 160 then effects = effects:sub(1, 157) .. "..." end
     if effects ~= "" then cecho("\n      <grey>" .. effects .. "<reset>") end
@@ -2282,12 +2595,10 @@ offerSummaryBody = function(list, opts)
     if lock then cecho("\n      " .. lock .. "<reset>") end
     -- What our own wades say about it (the wade log, 020), in cadet blue, one short line a fact. The rate of an affliction and
     -- the share of a damage type are scored (from 30 ripples of 3 wades); the boon line is not.
-    for _, t in ipairs(r.rates) do cecho("\n      <cadet_blue>" .. t .. "<reset>") end
+    for _, t in ipairs(r.rates) do if not shown[t] then cecho("\n      <cadet_blue>" .. t .. "<reset>") end end
     local ev = ataxiaWades and ataxiaWades.boonLine and ataxiaWades.boonLine(r.name)
     if ev then cecho("\n      <cadet_blue>" .. ev .. "<reset>") end
     -- Our hits and what this boon does to them (above, M.offenceRows): shown, never scored. A fault costs these rows only.
-    local okRows, hits = pcall(M.offenceRows, r, ctx, ctx.class)
-    if okRows then for _, t in ipairs(hits) do cecho("\n      <cadet_blue>" .. t .. "<reset>") end end
     if #r.flags > 0 then
       cecho("\n      <indian_red>" .. table.concat(r.flags, "; ") .. "<reset>")
     end

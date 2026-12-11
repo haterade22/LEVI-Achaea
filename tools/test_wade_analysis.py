@@ -422,7 +422,7 @@ class Analysis(unittest.TestCase):
 
     def test_the_insights_are_what_the_client_reads(self):
         out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
-        self.assertEqual(set(out), {"made", "head", "top", "boons", "bstat", "waves", "dmg", "off", "armour", "resources", "stat_pools"},
+        self.assertEqual(set(out), {"made", "head", "top", "boons", "bstat", "waves", "dmg", "off", "armour", "resources", "stat_pools", "boon_usage"},
                          "`off` always; armour is per class with recorded incoming hits")
         # the boon bands (014) read each boon's verdict and pick count as data: [verdict or "", wades held, offered, taken]
         self.assertEqual(out["bstat"]["Bad"][0], "bad")
@@ -1884,7 +1884,7 @@ class OurHits(unittest.TestCase):
             self.assertIn(text, html)
         a["offence"], a["abilities"] = {}, {}
         self.assertIn("No ripple with our hits yet", report.hits_section(a))
-        self.assertEqual(report.hits_export({}), {"off": {}}, "none recorded is said too: the screen tells it from an old file")
+        self.assertEqual(report.hits_export({}), {"off": {}, "boon_usage": {}}, "none recorded is said too: the screen tells it from an old file")
 
 
 class CritAndProcs(unittest.TestCase):
@@ -2525,6 +2525,93 @@ class StatPoolClaims(unittest.TestCase):
         self.assertEqual(set(catalogue), expected)
         self.assertEqual(catalogue["Good Jera"]["stats"], {"strength": 1, "constitution": 1})
         self.assertEqual(catalogue["Wisdom of Aeloratha"]["stats"], {"constitution": 2, "intelligence": 2})
+
+
+class AdvisorUsage(unittest.TestCase):
+    def data(self):
+        return {"wades": [dict(id=1, **{"class": "Serpent"}, first_ripple=1, last_ripple=3, end_reason="death"),
+                          dict(id=2, **{"class": "Magi"}, first_ripple=1, last_ripple=2, end_reason="death")],
+                "ripples": [dict(wade=1, ripple=n, sec=120, partial=0) for n in range(1, 4)]
+                           + [dict(wade=2, ripple=1, sec=120, partial=0)],
+                "boons": [{"wade": 1, "ripple": 2, "boon": "Fae-Lapse"},
+                          {"wade": 1, "ripple": 2, "boon": "Sprightly"},
+                          {"wade": 1, "ripple": 2, "boon": "Maklak's Promise"}],
+                "offence": [dict(wade=1, ripple=n, atk=72, passive=0, fight=108,
+                                 procs=json.dumps({"Fae-Lapse": 3 if n == 2 else 0})) for n in range(1, 4)],
+                "hits": [dict(wade=1, ripple=n, n=107) for n in range(1, 4)]
+                        + [dict(wade=2, ripple=1, n=20)],
+                "offers": [dict(wade=1, ripple=1, screen=0, boon="Ogre's Strike"),
+                           dict(wade=1, ripple=1, screen=0, boon="Ogre's Speed"),
+                           dict(wade=2, ripple=1, screen=0, boon="Ogre's Strike")],
+                "decisions": []}
+
+    def test_denial_pairs_hits_and_attacks_and_starts_at_the_claim(self):
+        data = self.data()
+        row = stats.advisor_usage(data)["Serpent"]["denial"]
+        self.assertEqual((row["n"], row["atk"], row["hits"], row["interval"]), (3, 72, 107, 1.5))
+        self.assertEqual((row["held_n"], row["held_procs"], row["held_hits"]), (2, 3, 214))
+        data["ripples"][2]["partial"] = 1
+        data["offence"][1]["procs"] = None
+        self.assertEqual(stats.advisor_usage(data)["Serpent"]["denial"]["held_n"], 0)
+
+    def test_stat_hits_use_recorded_hit_cells_by_class_and_do_not_fill_missing_cells_with_zero(self):
+        data = self.data()
+        data["hits"] = [r for r in data["hits"] if (r["wade"], r["ripple"]) != (1, 3)]
+        row = stats.advisor_usage(data)["Serpent"]["stat_hits"]["Sprightly"]
+        self.assertEqual(row, {"with": {"n": 1, "hits": 107}, "without": {"n": 1, "hits": 107}})
+        self.assertEqual(stats.advisor_usage(data)["Magi"]["stat_hits"]["Sprightly"]["with"]["n"], 0)
+
+    def test_offer_denominator_is_screens_and_class_rate_starts_at_500(self):
+        data = self.data()
+        row = stats.advisor_usage(data)["Serpent"]["combo"]
+        self.assertEqual((row["screens"], row["offers"]["Ogre's Strike"], row["basis"]), (2, 2, "all classes"))
+        self.assertEqual(row["remaining"], {"1": 2, "2": 1, "3": 0})
+        # Duplicate offer rows do not become more screens or a rate above one.
+        data["offers"].append(data["offers"][0].copy())
+        for screen in range(1, 500):
+            data["offers"].append(dict(wade=1, ripple=1, screen=screen, boon="Ogre's Speed"))
+        row = stats.advisor_usage(data)["Serpent"]["combo"]
+        self.assertEqual((row["screens"], row["offers"]["Ogre's Strike"], row["basis"]), (500, 1, "Serpent"))
+
+    def test_wall_exit_requires_arrival_and_follower_retries_count_once(self):
+        data = self.data()
+        def decision(ripple, t, what, why="", kind="pick"):
+            return dict(wade=1, ripple=ripple, t=t, sys="swarm", kind=kind, what=what, why=why, n=1)
+        data["decisions"] = [decision(1, 1, "pull"), decision(1, 2, "funnel"),
+            decision(1, 3, "leap", "trickle over (peak followers: 2) -- re-entering"),
+            decision(1, 4, "leap", "trickle over (peak followers: 2) -- re-entering"),
+            decision(2, 5, "pull and wall"), decision(2, 6, "funnel"),
+            decision(2, 7, "reenter", "trickle over (peak followers: 0) -- leaping our wall back in"),
+            decision(3, 8, "pull and wall")]  # no arrival: not an exit
+        row = stats.advisor_usage(data)["Serpent"]["escape"]
+        self.assertEqual(row["with"], {"n": 2, "walls": 1, "exits": 1, "followers": 0})
+        self.assertEqual(row["without"], {"n": 1, "walls": 0, "exits": 1, "followers": 2})
+
+    def test_structured_usage_survives_the_report_export(self):
+        usage = stats.advisor_usage(self.data())
+        self.assertEqual(report.hits_export({"boon_usage": usage})["boon_usage"], usage)
+
+    def test_incoming_damage_stays_in_its_class_and_open_wades_do_not_predict_an_end(self):
+        data = self.data()
+        for hit in data["hits"]:
+            hit.update(total=100, kind="physical" if hit["wade"] == 1 else "magical")
+        row = stats.advisor_usage(data)
+        self.assertEqual(row["Serpent"]["damage"][0]["share"]["Magical"], 0)
+        self.assertEqual(row["Magi"]["damage"][0]["share"]["Magical"], 1)
+        data["wades"][0]["end_reason"] = "open"
+        self.assertEqual(stats.advisor_usage(data)["Serpent"]["combo"]["remaining"], {})
+
+    def test_recklessness_census_is_generated_from_captured_records_and_actual_send_paths(self):
+        import boon_battlerage
+        rows = boon_battlerage.census()
+        self.assertEqual(len(rows), 8)
+        self.assertEqual({r["class"] for r in rows if r["used"]}, {"blademaster", "magi"})
+        self.assertTrue(all(r["other"] and r["source"] and r["line"] for r in rows))
+        self.assertIn(boon_battlerage.lua_table(rows), boon_battlerage.ADVISOR.read_text(encoding="utf-8"))
+        import boon_synergy
+        data = json.loads(Path(boon_synergy.DATA).read_text(encoding="utf-8"))
+        text = boon_battlerage.ADVISOR.read_text(encoding="utf-8")
+        self.assertEqual(boon_synergy.build(data, text)[0], text, "the two generated tables must coexist")
 
 
 if __name__ == "__main__":
