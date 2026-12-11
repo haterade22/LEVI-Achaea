@@ -615,8 +615,10 @@ function M.bonusTotals()
     -- in the one branch that was not reading its number positionally. Live panel showed +22% where
     -- the truth was +30%.
     if desc then
+      -- Legacy of Giacinto names no type: "your body to iron that resists an additional 5% damage" (010).
       local all = desc:match("(%d+)%%%s+resistance to all damage")
         or desc:match("(%d+)%%%s+resistance to all")
+        or desc:match("resists an additional (%d+)%% damage")
       if all then allResist = allResist + tonumber(all) end
     end
 

@@ -14,6 +14,7 @@ local _saved = {
   send = send, getEpoch = getEpoch, ataxiaEcho = ataxiaEcho,
   tempRegexTrigger = tempRegexTrigger, tempTimer = tempTimer,
   killTrigger = killTrigger, killTimer = killTimer, matches = matches,
+  mnemosyne = ataxia and ataxia.mnemosyne,
 }
 
 ataxia = ataxia or {}
@@ -36,6 +37,12 @@ local function reset()
   sent, NOW, armed = {}, 1000, nil
   ataxiaTemp = {}
   mnemObligateCarnivore, mnemHealingMetabolism, mnemFamine = false, false, false
+end
+
+local function sentCount(needle)
+  local n = 0
+  for _, c in ipairs(sent) do if c:find(needle, 1, true) then n = n + 1 end end
+  return n
 end
 
 local function sentAny(needle)
@@ -300,47 +307,98 @@ end)
 
 -- The emergency keeps one way to the horn: when the corpse probe ends and no corpse went down.
 describe("Obligate Carnivore: starving with no edible corpse", function()
-  local timers, realTimer
-  local function withTimers()
-    timers, realTimer = {}, tempTimer
+  -- Timers are captured and fired by delay; a killed timer is removed, as in Mudlet. The body runs
+  -- under pcall so tempTimer and killTimer are restored even when an expect fails.
+  local timers
+  local function withTimers(body)
+    local realTimer, realKill = tempTimer, killTimer
+    timers = {}
     tempTimer = function(delay, fn) timers[#timers + 1] = { delay = delay, fn = fn }; return #timers end
+    killTimer = function(id) if timers[id] then timers[id].fn = nil end end
+    local ok, err = pcall(body)
+    tempTimer, killTimer = realTimer, realKill
+    if not ok then error(err, 0) end
   end
   local function fire(delay)
     local due = {}
-    for i, t in ipairs(timers) do if t.delay == delay and t.fn then due[#due + 1] = t; timers[i] = { delay = -1 } end end
-    for _, t in ipairs(due) do t.fn() end
+    for _, t in ipairs(timers) do if t.delay == delay and t.fn then due[#due + 1] = t.fn; t.fn = nil end end
+    for _, fn in ipairs(due) do fn() end
   end
 
   it("falls back to the horn when the probe lists no corpse", function()
-    reset(); mnemObligateCarnivore = true; withTimers()
-    expect(ataxia_hornOnHungry("starving to death")).toBeTrue()
-    expect(sent[1]).toBe("ii corpse")
-    expect(sentAny("probe horn")).toBeFalse()
-    fire(3)                                   -- the probe's backstop: nothing was listed
-    tempTimer = realTimer
-    expect(sentAny("probe horn")).toBeTrue()
+    reset(); mnemObligateCarnivore = true
+    withTimers(function()
+      expect(ataxia_hornOnHungry("starving to death")).toBeTrue()
+      expect(sent[1]).toBe("ii corpse")
+      expect(sentAny("probe horn")).toBeFalse()
+      fire(3)                                   -- the probe's backstop: nothing was listed
+      expect(sentAny("probe horn")).toBeTrue()
+    end)
   end)
 
   it("falls back to the horn when every corpse listed is inedible", function()
-    reset(); mnemObligateCarnivore = true; withTimers()
+    reset(); mnemObligateCarnivore = true
     ataxia.mnemosyne = { run = { boss = "Giacinto, the Golden" } }
-    ataxia_hornOnHungry("famished")
-    listCorpse("giacinto612432 ", "Giacinto, the Golden")
-    fire(3)
-    tempTimer = realTimer
-    ataxia.mnemosyne = nil
-    expect(sentAny("eat giacinto")).toBeFalse()
-    expect(sentAny("probe horn")).toBeTrue()
+    withTimers(function()
+      ataxia_hornOnHungry("famished")
+      listCorpse("giacinto612432 ", "Giacinto, the Golden")
+      fire(3)
+      expect(sentAny("eat giacinto")).toBeFalse()
+      expect(sentAny("probe horn")).toBeTrue()
+    end)
   end)
 
   it("does not touch the horn when a corpse went down", function()
-    reset(); mnemObligateCarnivore = true; withTimers()
-    ataxia_hornOnHungry("ravenous")
-    listCorpse("deckhand678602      ", "a ghostly deckhand")
-    fire(3)
-    tempTimer = realTimer
-    expect(sentAny("eat deckhand678602")).toBeTrue()
-    expect(sentAny("probe horn")).toBeFalse()
+    reset(); mnemObligateCarnivore = true
+    withTimers(function()
+      ataxia_hornOnHungry("ravenous")
+      listCorpse("deckhand678602      ", "a ghostly deckhand")
+      ataxia_carnivoreAte()                     -- highlighting/061: "With primal ferocity, you dig into ..."
+      fire(3)
+      expect(sentAny("eat deckhand678602")).toBeTrue()
+      expect(sentAny("probe horn")).toBeFalse()
+    end)
+  end)
+
+  -- Review of 8e04bb8b: a corpse the name rule did not know, and the game did not let us eat.
+  it("falls back to the horn when the corpse it ate was not confirmed", function()
+    reset(); mnemObligateCarnivore = true
+    withTimers(function()
+      ataxia_hornOnHungry("starving to death")
+      listCorpse("thing1 ", "a thing that will not go down")
+      expect(sentAny("eat thing1")).toBeTrue()
+      fire(3)                                   -- no confirm line arrived
+      expect(ataxiaTemp.corpseInedible.thing1).toBeTrue()
+      expect(sentAny("probe horn")).toBeTrue()
+    end)
+  end)
+
+  -- Review of 8e04bb8b: the fallback forces past the horn's 20 s cooldown.
+  it("the fallback feeds even when the horn fed 5 s ago", function()
+    reset(); mnemObligateCarnivore = true
+    ataxiaTemp.hornFedAt = NOW - 5
+    withTimers(function()
+      ataxia_hornOnHungry("starving to death")
+      fire(3)
+      expect(sentAny("probe horn")).toBeTrue()
+    end)
+  end)
+
+  -- Review of 8e04bb8b: an upkeep feed must not start a probe whose cleanup kills the emergency's
+  -- backstop and its fallback.
+  it("an upkeep feed waits while a starving probe is in flight, and the fallback still runs", function()
+    reset(); mnemObligateCarnivore, mnemFamine = true, true
+    withTimers(function()
+      ataxia_hornOnHungry("starving to death")
+      ataxiaTemp.satiateChain, ataxiaTemp.satiateChainAt = 1, NOW   -- a still-short verify forces
+      NOW = NOW + 1
+      local outcome, why = ataxia_hungerSeen("hungry")
+      expect(outcome).toBeFalse()
+      expect(why).toBe("Obligate Carnivore: a starving corpse probe is in flight; no horn while the boon is held")
+      expect(sentCount("ii corpse")).toBe(1)
+      fire(3)
+      expect(sentAny("probe horn")).toBeTrue()
+    end)
   end)
 end)
 
@@ -348,4 +406,5 @@ send, getEpoch, ataxiaEcho = _saved.send, _saved.getEpoch, _saved.ataxiaEcho
 tempRegexTrigger, tempTimer = _saved.tempRegexTrigger, _saved.tempTimer
 killTrigger, killTimer, matches = _saved.killTrigger, _saved.killTimer, _saved.matches
 mnemObligateCarnivore, mnemHealingMetabolism, mnemFamine = nil, nil, nil
+ataxia.mnemosyne = _saved.mnemosyne
 ataxiaTemp = {}

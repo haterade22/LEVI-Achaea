@@ -141,6 +141,15 @@ describe("bonus totals", function()
     expect(r.Fire).toBe(15)     -- a type with no boon of its own still shows the all-bonus
   end)
 
+  -- Legacy of Giacinto names no damage type (010_Boon_Seed.lua:203), so its 5% is to all damage.
+  it("folds Legacy of Giacinto's untyped 5% into every type", function()
+    reset()
+    claim("Legacy of Giacinto", "You are always under the effects of an Alchemist petrifying compound, transforming your body to iron that resists an additional 5% damage.")
+    local r = M.bonusTotals().resists
+    expect(r.Fire).toBe(5)
+    expect(r.Physical).toBe(5)
+  end)
+
   -- ALIASES (v4.7.288). The 2026-09-01 Mastery boons name eight damage types to our eight, and
   -- two are worded differently: `venom` is our Poison -- confirmed by our own catalogue, since
   -- Venom Mastery's text says "poison damage" -- and `arcane` gets its OWN row rather than being

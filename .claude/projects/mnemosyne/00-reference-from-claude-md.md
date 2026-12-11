@@ -661,8 +661,10 @@ every ripple change while the corpse stays in the pack for the whole dive -- and
 that the confirm line (`highlighting/061`) does not follow within 3s marks that id inedible for
 the session (`ataxia_corpseUnconfirmed`), so whatever the name rule cannot know costs exactly one
 attempt. The listing capture stays ARMED past a skipped row and disarms on the first row it eats. The STARVATION path forces past that throttle, because a throttle
-written for upkeep must not stand in front of unconsciousness, and it reaches the horn only when the
-probe ends with no corpse eaten (`onNone` of `ataxia_carnivoreEat`, vFOOD). **The kill top-up needs
+written for upkeep must not stand in front of unconsciousness, and it reaches the horn only when no
+corpse went down (`onNone` of `ataxia_carnivoreEat`, vFOOD: the probe's backstop with no row eaten, or
+the learn timer of a corpse that was not confirmed), forced past the horn's 20 s cooldown. While that
+answer is pending (`ataxiaTemp.corpseEmergencyNone`), an upkeep call does not start a probe. **The kill top-up needs
 Obligate Carnivore AND Famine** (Healing Metabolism left it in v4.7.452), and since vFOOD it is ONE
 call, `ataxia_famineTopUp`: the separate `ataxia_carnivoreTopUp` ate the corpse first and stamped the
 corpse cooldown, so the Famine feed on the same kill was refused by it and fell through to the horn

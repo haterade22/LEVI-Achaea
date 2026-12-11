@@ -33,9 +33,11 @@ local affs, echoes = {}, {}
 send = function(c) sent[#sent + 1] = c end
 getEpoch = function() return NOW end
 ataxiaEcho = function(t) echoes[#echoes + 1] = t end
-tempRegexTrigger = function(pattern, fn) armedPattern, armed = pattern, fn; return 1 end
+local armedId, trigId = nil, 0
+tempRegexTrigger = function(pattern, fn) trigId = trigId + 1; armedPattern, armed, armedId = pattern, fn, trigId; return trigId end
 tempTimer = function(delay, fn) timerId = timerId + 1; timers[timerId] = { delay = delay, fn = fn }; return timerId end
-killTrigger = function() end
+-- A killed trigger is disarmed, as in Mudlet: a test cannot pass through a trigger the code killed.
+killTrigger = function(id) if id == armedId then armed, armedPattern, armedId = nil, nil, nil end end
 killTimer = function(id) timers[id] = nil end
 affed = function(a) return affs[a] == true end
 
@@ -84,6 +86,7 @@ local PCRE_AS_LUA = {
   [ [[^You take (.+) from a horn of plenty\.$]] ] = "^You take (.+) from a horn of plenty%.$",
 }
 local function gameLine(line)
+  if not armed then return false end
   local lua = PCRE_AS_LUA[armedPattern]
   if not lua then error("no Lua equivalent for the armed pattern " .. tostring(armedPattern)) end
   local caps = { line:match(lua) }
@@ -423,12 +426,39 @@ describe("the horn's eat waits for the take line", function()
     expect(sentCount("eat ")).toBe(1)
   end)
 
-  it("a take of another item eats nothing", function()
+  it("a take of another item eats nothing, and the trigger stays armed for ours", function()
     reset()
     ataxia_hornFeed("test", true)
     gameLine('"potpie516292"                          a turkey potpie')
-    gameLine("You take a smoked pork loin sandwich from a horn of plenty.")
+    -- verbatim: the other item's take line,
+    -- kb/raw/logs/2026-12-07_soldier-osterrych-death.txt:2700
+    expect(gameLine("You take a smoked pork loin sandwich from a horn of plenty.")).toBeTrue()
     expect(sentAny("eat ")).toBeFalse()
+    expect(gameLine("You take a turkey potpie from a horn of plenty.")).toBeTrue()
+    expect(sent[#sent]).toBe("eat potpie516292")
+  end)
+
+  -- Review of 8e04bb8b: a GET that never took its item is no feed, so it does not hold the next one.
+  it("a take that never came clears the horn's cooldown", function()
+    reset()
+    expect(ataxia_hornFeed("test")).toBeTrue()
+    gameLine('"potpie516292"                          a turkey potpie')
+    NOW = NOW + 10
+    fireTimers(10)
+    expect(ataxiaTemp.hornFedAt).toBeNil()
+    sent = {}
+    expect(ataxia_hornFeed("test")).toBeTrue()
+    expect(sent[1]).toBe("probe horn")
+  end)
+
+  -- The Silence rule: the cooldown refusal names itself.
+  it("the horn's cooldown refusal gives its reason", function()
+    reset()
+    ataxia_hornFeed("test")
+    NOW = NOW + 5
+    local ok, why = ataxia_hornFeed("test")
+    expect(ok).toBeFalse()
+    expect(why).toBe("the horn fed 5 s ago (cooldown 20 s)")
   end)
 
   it("no take line in 10 s: no eat, and the echo says why", function()
