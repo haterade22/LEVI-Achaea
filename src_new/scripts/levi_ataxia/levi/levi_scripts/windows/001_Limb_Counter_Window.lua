@@ -336,14 +336,18 @@ function tarc.wadeRows()
   if type(M) ~= "table" or type(M.run) ~= "table" then return nil, "no Mnemosyne run state" end
   local run = M.run
   local function num(v) v = tonumber(v); return v and tostring(math.floor(v)) or "?" end
-  local stilled = type(run.stilled) == "table" and run.stilled.raw or nil
+  local raw = type(run.stilled) == "table" and run.stilled.raw or nil
+  local stilled = (type(raw) == "string" and raw ~= "") and raw or nil
+  local ripple = tonumber(run.ripple)
+  local affs = type(ataxiaTemp) == "table" and type(ataxiaTemp.mnemAffixes) == "table" and ataxiaTemp.mnemAffixes or {}
   local effects = {}
-  for name in pairs((ataxiaTemp and ataxiaTemp.mnemAffixes) or {}) do
+  for name in pairs(affs) do
     if type(name) == "string" and name ~= "" then effects[#effects + 1] = name end
   end
   table.sort(effects)
   return {
-    ripple = num(run.ripple), lives = num(run.lives), last = tonumber(run.lives) == 1,
+    -- Ripple 0 is the reset value before the first WADE STATUS, not a ripple: "?".
+    ripple = (ripple and ripple > 0) and num(ripple) or "?", lives = num(run.lives), last = tonumber(run.lives) == 1,
     rerolls = num(run.rerolls), stilled = stilled and tostring(stilled) or "?", effects = effects,
   }
 end
@@ -368,7 +372,7 @@ local function _wadeSection()
   tarc:cecho("\n")
   tarc:decho(_tableHead("EFFECTS", tostring(#w.effects)) .. "\n")
   if #w.effects == 0 then
-    tarc:decho(_tableRow({ { " none seen yet (WADE STATUS)", _rgbTriple(S.HUD.label) } }) .. "\n")
+    tarc:decho(_tableRow({ { " none seen yet", _rgbTriple(S.HUD.label) } }) .. "\n")
   end
   for _, name in ipairs(w.effects) do
     tarc:decho(_tableRow({ { " " .. name, _rgbTriple(S.HUD.value) } }) .. "\n")
@@ -810,9 +814,12 @@ function tarc.write()
 
   -- The wade, under the Mob bar (inside the tower only). A fault here must not cost the panel.
   local okWade, wadeErr = pcall(_wadeSection)
-  if not okWade and not tarc._wadeErrSaid then
+  if okWade then
+    tarc._wadeErrSaid = nil
+  elseif not tarc._wadeErrSaid then
     tarc._wadeErrSaid = true
-    cecho("\n(LEVI): Limb Counter -- the WADE section failed: " .. tostring(wadeErr) .. "\n")
+    local msg = "WADE HUD FAILED -- the Limb Counter could not draw it: " .. tostring(wadeErr)
+    if leviEcho then leviEcho("wade", msg) else cecho("\n(LEVI): " .. msg .. "\n") end
   end
 
   -- Last thing in every render: push what we just wrote to the top of the window.

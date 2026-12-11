@@ -7470,6 +7470,21 @@ describe("reroll_count inference", function()
     expect(ataxiaTemp.mnemOfferChain).toBeFalse()
   end)
 
+  it("a reroll takes one off the HUD's per-run count, never under 0 (v4.7.653)", function()
+    local savedRerolls = M.run.rerolls
+    reset(true)
+    M.run.rerolls = 2
+    feedScreen(A)
+    feedScreen(B) -- a different screen with no claim between: one reroll spent
+    local afterReroll = M.run.rerolls
+    M.run.rerolls = 0
+    feedScreen(A)
+    local atZero = M.run.rerolls
+    M.run.rerolls = savedRerolls
+    expect(afterReroll).toBe(1)
+    expect(atZero).toBe(0)
+  end)
+
   -- THE SERIALIZATION RULE (deep review). `M.run` is a plain table inside `ataxia`, which
   -- `ataxia_saveSettings` writes to disk WHOLESALE, and `deepMerge` lets the disk value win on
   -- load. A per-screen counter kept there comes back stuck at whatever was last saved. This
@@ -10183,13 +10198,16 @@ describe("the boon advisor", function()
     local src = f:read("*a"); f:close()
     expect(src:find("- pattern: ^BOON REROLL to discard these options and see new ones \\((\\d+) remaining\\)", 1, true) ~= nil).toBeTrue()
     local savedMatches, savedAtaxia, savedLeft = matches, ataxia, M._rerollsLeft
+    local savedRerolls = M.run and M.run.rerolls
     ataxia = { mnemosyne = M }
     matches = { "BOON REROLL to discard these options and see new ones (1 remaining)", "1" }
     local ok, err = pcall(dofile, "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/094_Boon_Rerolls_Left.lua")
-    local got = M._rerollsLeft
+    local got, gotRun = M._rerollsLeft, M.run and M.run.rerolls
     matches, ataxia, M._rerollsLeft = savedMatches, savedAtaxia, savedLeft
+    if M.run then M.run.rerolls = savedRerolls end
     if not ok then error(err, 0) end
     expect(got).toBe(1)
+    expect(gotRun).toBe(1) -- the HUD's per-run count (v4.7.653)
   end)
 
   it("a new offer screen forgets the last screen's count", function()

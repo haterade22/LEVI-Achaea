@@ -7,7 +7,9 @@
 **What.**
 - Inside the Mnemosyne tower, the Limb Counter panel shows two framed tables under the Mob bar: **WADE** (ripple, lives, rerolls, stilled time) and **EFFECTS** (the affixes of this ripple, sorted). The figures are the game's own WADE STATUS rows; a row the game has not sent shows `?`. On the last life the Lives row says `LAST` in DANGER text.
 - Rerolls left are now kept per run on `M.run.rerolls`, from the WADE STATUS `Rerolls:` row (trigger 123) and the boon screen footer (`M.onRerollsRemaining`). Before, the status row went only to the wade log.
-- A fault in the section is said once and does not stop the rest of the panel.
+- A spent reroll takes one off the count at once; the footer sets it again when it prints. A resume, or a new climb after a stilled one ran out, clears lives, rerolls and stilled time until the next WADE STATUS, so the panel never shows the old climb's figures. Ripple 0 (the value before the first WADE STATUS) shows `?`.
+- A fault in the section is said once (`[wade] WADE HUD FAILED`) and does not stop the rest of the panel.
+- Review (Gemini, the outside share): 4 MEDIUM and 3 LOW, no HIGH. Six fixed; one not done: `_resetRun` does not clear the affix set, because a reload inside the tower also runs it, and the swarm would lose Airborne and Prey until the next WADE STATUS.
 
 **Why.** The maintainer (2026-12-11): "give me the wade level, lives, rerolls (boons), time remaining and ongoing effects" in the empty space of the panel, so the WADE STATUS block need not be read in the scroll.
 

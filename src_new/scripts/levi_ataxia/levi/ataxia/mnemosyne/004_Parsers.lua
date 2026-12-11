@@ -210,6 +210,9 @@ function M.onRunStart()
     -- ("You cease wading...") and the second attempt is the same resume.
     M.run.paused = nil
     M.run.active = true
+    -- The HUD's WADE figures are the game's: a pause changed the stilled time, and the next WADE STATUS
+    -- (or the boon screen footer) gives them again. Until then the HUD shows "?", not the old values.
+    M.run.lives, M.run.rerolls, M.run.stilled = nil, nil, nil
     -- The boon bands trial (014): a screen of the paused climb is not a screen of the wade that starts now. This clear applies
     -- when the ripple line is handled BEFORE the summary (reporting on): there a pause that ran out in the same session no
     -- longer carries the old climb's arm (M.bandArmCarry `used`). With reporting off the screen comes before the ripple line
@@ -966,11 +969,13 @@ function M.onRipple(n)
     -- did not see it (its stilled time ran out). A climb never goes back up, so this is a new one.
     M._historyNewRun()
     M.run.ripple, M.run.publicId = 0, nil
+    M.run.lives, M.run.rerolls, M.run.stilled = nil, nil, nil -- the old climb's; this block's rows follow
     if M.audit then M.audit.baseline, M.audit.baselineRun, M.audit.current = nil, nil, nil end
     if resetBashingStats then resetBashingStats(true) end
     if M._auto() then M._postRunStart() end
   elseif not M.run.active and M._historyNewRun and not (climb and deep >= (tonumber(climb.ripple) or 0)) then
     M._historyNewRun() -- bootstrapped run (start line missed) gets its own history bucket
+    M.run.lives, M.run.rerolls, M.run.stilled = nil, nil, nil -- maybe an earlier run's; this block's rows follow
   end
   M.run.active = true
   -- `paused` is cleared only by the ripple that follows a resume: WADE STATUS also answers outside
@@ -2626,6 +2631,9 @@ function M._rerollBump(list)
   local continuing = (ataxiaTemp.mnemOfferChain == true) and prevCount > 0
   if continuing and not M._sameOffer(M.run.lastOffered, list) then
     ataxiaTemp.mnemRerolls = M._rerollCount() + 1
+    -- One reroll spent: the HUD's count goes down at once. The footer (trigger 094), when it prints, sets it again.
+    local left = tonumber(M.run.rerolls)
+    if left and left > 0 then M.run.rerolls = left - 1 end
     M.decho("Offer replaced with no claim in between -- reroll #" .. tostring(ataxiaTemp.mnemRerolls))
   elseif not continuing then
     ataxiaTemp.mnemRerolls = 0
