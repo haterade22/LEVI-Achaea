@@ -815,7 +815,7 @@ end
 -- A ground retreat toward `dir` is starting: if it goes on an exemption, say why (and use up the
 -- reckless one, which is good once). True when an exemption carried it.
 function S._spendExemption(dir)
-  local uturn = dir and S._isUTurn(dir) and not S._mayReturn()
+  local uturn = dir and S._isUTurn(dir) and not S._fitToEscape()
   if uturn then
     local lethal, why = S._lethalHit()
     if not lethal then return false end
@@ -1363,8 +1363,8 @@ function S._lockGoBack()
     return false
   end
   if not S._mayReturn() then
-    return drop(hpp() .. "%" .. (S._afflicted() and " and still afflicted" or "") .. " (going back in needs "
-      .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured)")
+    return drop(hpp() .. "%" .. (S._afflicted() and " and still afflicted" or "") .. S._bleedWords()
+      .. " (going back in needs " .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured)")
   end
   local dir = S._doorTo(r.from)
   if not dir then return drop("no known door from here into the room we left") end
@@ -1550,8 +1550,7 @@ function S._maybeHitRun(hp, opts)
   if not shortBack then return no("route", "no validated way back into the room we came from (never lava)") end
   local rank = S._exitRank(shortBack)
   if rank ~= 1 then return no("rank", "the way back leads to " .. tostring(S._exitRankLabel(shortBack)) .. ", not a room we cleared") end
-  -- An ordinary U-turn re-enters a fight; a lethal-hit escape must still get out.
-  if S._isUTurn(shortBack) and not S._mayReturn() and not lethal then
+  if S._isUTurn(shortBack) and not S._fitToEscape() then
     return no("uturn", "the only way back is into the room we just fled")
   end
   -- THE ONE-RETREAT LATCH (v4.7.482): its own exemption, said (S._spendExemption).
@@ -1615,7 +1614,7 @@ function S._hitRunReady()
   local hr = S._hitRun
   if not hr then return false, "no hit and run", true end
   local bleedHold, bleed = false, 0
-  if M._bleedHold then bleedHold, bleed = M._bleedHold() end
+  if M._bleedHold then bleedHold, bleed = M._bleedHold(S._echo) end -- next door, a quiet room: going back in
   if bleedHold then return false, "clot the bleed first (bleeding " .. bleed .. ")", true end
   local t = now()
   local landed = tonumber(hr.landedAt) or tonumber(S.funnelAt) or t
@@ -2279,17 +2278,36 @@ local function healBar(bar)
 end
 S._healBar = healBar -- for the tests
 
-function S._mayReturn()
+-- TWO GATES (review 2026-12-11). S._fitToEscape: returnAt through healBar and cured, NO bleed, no side
+-- effect. It answers "may we flee this way / fight on as usual": the U-turn rule of every escape
+-- (S._spendExemption, S._maybeHitRun, S._retreatBlock), the kite's mid-fight end, the basher's
+-- shield-safe stand. An escape never waits on a bleed. S._mayReturn: the same AND the bleed hold
+-- (008 M._bleedHold, stateful: it runs the stall watch), for a decision to GO BACK IN or MOVE ON from
+-- a quiet room only (re-entry, the lock and ESCAPE returns, the empty-room and landing recoveries).
+function S._fitToEscape()
   local s = S._cfg()
-  local bleedHold = M._bleedHold and M._bleedHold() -- observe progress/reset even while health or afflictions hold
-  return hpp() >= healBar(tonumber(s.returnAt) or 85) and not S._afflicted() and not bleedHold
+  return hpp() >= healBar(tonumber(s.returnAt) or 85) and not S._afflicted()
+end
+
+-- A quiet room only (above). The bleed hold is asked first, so its watch sees every such check.
+function S._mayReturn()
+  local bleedHold = M._bleedHold and M._bleedHold(S._echo)
+  return S._fitToEscape() and not bleedHold
+end
+
+-- " and bleeding N" while the bleed hold holds (pure, 008 M._bleeding), for the "not going back in" lines.
+function S._bleedWords()
+  if not M._bleeding then return "" end
+  local bleed, over, released = M._bleeding()
+  if over and not released then return " and bleeding " .. bleed end
+  return ""
 end
 
 -- Healed enough to end a recovery: its target (the return bar for a lock retreat or an ESCAPE, else
 -- recoverAt), through healBar, cured by our own tracking, and the shared bleed hold released.
 function S._recoverHealed()
   local s = S._cfg()
-  local bleedHold = M._bleedHold and M._bleedHold()
+  local bleedHold = M._bleedHold and M._bleedHold(S._echo)
   return hpp() >= healBar(tonumber(S.recoverTarget) or tonumber(s.recoverAt) or 95)
     and not S._afflicted() and not bleedHold
 end
@@ -2378,7 +2396,7 @@ function S._retreatBlock(dirShort)
   end
   if S._spentRefuses() then return "we already left one room -- what is in this one we kill" end -- v4.7.482
   local dir = dirShort or S._backDir() or S._escapeLastResort()
-  if dir and S._isUTurn(dir) and not S._mayReturn() and not S._lethalHit() then -- v4.7.514
+  if dir and S._isUTurn(dir) and not S._fitToEscape() and not S._lethalHit() then -- v4.7.514
     return "the only way out is back into the room we just fled (going back needs "
       .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured)"
   end
@@ -3381,11 +3399,9 @@ function S._beginReenter()
     S._armRecoverHold()
     S._diagnose() -- v4.7.390: "still afflicted" may be a phantom; ask the game
     if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
-    local bleedHold, bleed = false, 0
-    if M._bleedHold then bleedHold, bleed = M._bleedHold() end
     S._decide("recover here", "<indian_red>NOT going back in<reset> at " .. hpp() .. "%"
       .. (S._afflicted() and " and still afflicted" or "")
-      .. (bleedHold and (" and bleeding " .. bleed) or "") .. " -- healing here first.", "reenter")
+      .. S._bleedWords() .. " -- healing here first.", "reenter")
     return true
   end
   S.state = "reenter"
@@ -4865,7 +4881,7 @@ function S._outGoBack()
   if cur == o.from then return outEnd(o, "back in the room we left (" .. hpp() .. "%) -- fighting on", "green") end
   if not S._mayReturn() then
     return outEnd(o, "not going back in: " .. hpp() .. "%" .. (S._afflicted() and " and still afflicted" or "")
-      .. " (going back in needs " .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured)")
+      .. S._bleedWords() .. " (going back in needs " .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured)")
   end
   local dir = S._doorTo(o.from)
   if not dir then return outEnd(o, "not going back in: no known door from here into the room we left") end
@@ -5046,7 +5062,7 @@ function S._recoverWatch(s)
   -- A phantom that the List clears never reaches this line -- the next tick reads it as cured.
   local diagFresh = S._diagAt and S._diagAt >= rp.at and diagAge >= (tonumber(S.DIAG_SETTLE) or 1.5)
   if names and hp >= target and diagFresh and (t - rp.at) >= (tonumber(S.RECOVER_STALL) or 8)
-      and not (M._bleedHold and M._bleedHold()) then -- the affliction timeout cannot release an active bleed hold
+      and not (M._bleedHold and M._bleedHold(S._echo)) then -- the affliction timeout cannot release an active bleed hold
     S._rp = nil
     S.recoverDiagnosed = nil
     S.recoverTarget = nil
@@ -5401,6 +5417,9 @@ function S.onTick()
   if S.state == "funnel" then
     if cur ~= S.funnelRoom then S.reset("left the funnel room"); return false end
     if M._roomHasDenizens and M._roomHasDenizens() then
+      -- A fight in the funnel room: the bleed wait starts again (008 M._bleedWaitReset; the sweep's
+      -- M._fightResetsWaits is not reached while the swarm owns the tick).
+      if M._bleedWaitReset then M._bleedWaitReset() end
       local n = (M._denizenCount and M._denizenCount()) or 0
       if n > (S.peakFollowers or 0) then S.peakFollowers = n end
       local s = S._cfg()

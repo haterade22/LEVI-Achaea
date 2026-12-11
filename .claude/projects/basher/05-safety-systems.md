@@ -383,7 +383,7 @@ give-up after 2 sends are the last stand's (`ataxiaBasher_lastStand`).
 `ataxiaBasher_standSafeHold()` (001:1145): the room is shield-safe and no hit passed the shield in this
 stand. While that holds, ANY last stand (also the old one that started because no retreat was left,
 the log's case) does not end at 70%. It ends at the recovery gate (`ataxiaBasher_shieldSafeRecovered`,
-001:1154: the swarm's `S._mayReturn()`, `returnAt` 85% and cured; without the swarm, `RECOVER_PCT`
+001:1154: the swarm's bleed-free `S._fitToEscape()`, `returnAt` 85% and cured; without the swarm, `RECOVER_PCT`
 85%), at `STAND_MAX` (120 s, not 30), or when the shield is seen down. It prints once "LAST STAND holds
 past 70%: every denizen here is shield-safe (...) -- attacks held until 85% and cured.". When the room
 stops being safe (an unknown or unsafe denizen comes in) the old rules apply at once: a stand that

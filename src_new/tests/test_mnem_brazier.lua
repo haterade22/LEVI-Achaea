@@ -1298,6 +1298,40 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
       expect(#sent).toBe(0)
     end, true)
   end)
+
+  -- The bleed hold (2026-12-11): every wade, its own kind before Haemophiliac. Its echo-once flag is
+  -- session state (ataxiaTemp.mnemBleedSaid), never on the saved M.explore.
+  it("the explorer's tick: the bleed hold echoes once per wait, re-checks at 1.5 s, then moves on", function()
+    withHolds(function()
+      fought()
+      ataxia.vitals.bleed = 500
+      tick()
+      expect(#sent).toBe(0)
+      expect(ticks[#ticks]).toBe(1.5)
+      expect(echoes[#echoes]).toBe("<goldenrod>BLEED<reset> -- clot the bleed first (bleeding 500; SSC clots above 30).")
+      local said = #echoes
+      tick()
+      expect(#echoes).toBe(said)
+      expect(ticks[#ticks]).toBe(1.5)
+      expect(ataxiaTemp.mnemBleedSaid).toBeTrue()
+      expect(M.explore._bleedWait).toBeNil()
+      ataxia.vitals.bleed = 20
+      tick()
+      expect(ataxiaTemp.mnemBleedSaid).toBeNil()
+      expect(sent[1]).toBe("touch brazier constable") -- the clear room's next act: the pull, keyed on the fight
+    end, true)
+  end)
+
+  it("the explorer's tick: the Haemophiliac line names the affix once", function()
+    withHolds(function()
+      fought()
+      mnemHaemophiliac = true
+      ataxia.vitals.bleed, ataxia.vitals.hpp = 0, 85
+      tick()
+      expect(#sent).toBe(0)
+      expect(echoes[#echoes]).toBe("<goldenrod>Haemophiliac<reset> -- heal to 90% first (health 85%).")
+    end, true)
+  end)
 end)
 
 -- The same refusals through the REAL owners: basher/001, mnemosyne/009 and 018 loaded over this file's

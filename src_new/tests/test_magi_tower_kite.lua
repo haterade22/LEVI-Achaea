@@ -672,6 +672,92 @@ end)
 
 -- The decision log (misc_scripts/034, plan docs/plans/decision-log.md Stage 1): the kite's start,
 -- the way out and its refusals are `kite` records, and a record changes no send.
+-- THE BLEED BEFORE GOING BACK IN (2026-12-11; review finding 2): the way back in from next door
+-- ("away") and the landing ("air") wait for the bleed hold every wade uses; the mid-fight end does not
+-- touch it (finding 4). The REAL hold: mnemosyne/008 is loaded on a scratch module (it is not loaded
+-- in this file) and its four bleed members are lent to M for these tests only.
+describe("the bleed: the kite clots before it goes back in (2026-12-11)", function()
+  local B
+  do
+    local keep = ataxia.mnemosyne
+    ataxia.mnemosyne = { map = { current = 200, rooms = {} }, run = { ripple = 1 },
+      explore = { on = true, lavaRooms = {}, lavaEdges = {} }, _cfg = function() return cfg end,
+      _scheduleTick = function() end, echo = function(m) echoes[#echoes + 1] = tostring(m) end,
+      runHasAffix = function() return false end }
+    -- The scratch load's event handlers (the mock keeps every one) are taken out again: only the
+    -- four bleed members are wanted, and no later raiseEvent may reach the scratch module.
+    local H = mock.named_handlers
+    local had = {}
+    for ev, list in pairs(H) do had[ev] = #list end
+    local okL, errL = pcall(dofile, SCR .. "mnemosyne/008_Explorer.lua")
+    for ev, list in pairs(H) do
+      if had[ev] == nil then H[ev] = nil
+      else for i = #list, had[ev] + 1, -1 do list[i] = nil end end
+    end
+    B = ataxia.mnemosyne
+    ataxia.mnemosyne = keep
+    assert(okL, errL)
+  end
+  local function lend(fn)
+    M._bleeding, M._bleedHold, M._bleedWaitReset, M.BLEED_MOVE = B._bleeding, B._bleedHold, B._bleedWaitReset, B.BLEED_MOVE
+    local okB, errB = pcall(fn)
+    M._bleeding, M._bleedHold, M._bleedWaitReset, M.BLEED_MOVE = nil, nil, nil, nil
+    ataxia.vitals.bleed = nil
+    if not okB then error(errB, 0) end
+  end
+
+  it("next door: bleeding 2711 holds the way back in, said once; bleeding 20 goes", function() lend(function()
+    world(3, 30); S.onVitals()
+    deliver(STORM_FILE, STORM_LINE)
+    sent = {}
+    land(100, 0)
+    S.onVitals()
+    expect(ataxiaTemp.magiKite.phase).toBe("away")
+    clock = clock + 1.6
+    ataxia.vitals.bleed = 2711
+    K.step()
+    expect(ataxiaTemp.magiKite.phase).toBe("away")
+    expect(sentHas("lvmove")).toBe(false)
+    expect(echoed("BLEED<reset> -- clot the bleed first (bleeding 2711; SSC clots above 30): waiting next door.")).toBe(true)
+    local said = #echoes
+    clock = clock + 0.5; K.step()
+    expect(#echoes).toBe(said)
+    ataxia.vitals.bleed = 20
+    K.step()
+    expect(ataxiaTemp.magiKite.phase).toBe("back")
+    expect(sentHas("setalias lvmove stand/n")).toBe(true)
+  end) end)
+
+  it("in the air: bleeding 2711 stays up; bleeding 20 lands", function() lend(function()
+    world(3, 30); outdoors(); S.onVitals()
+    deliver(STORM_FILE, STORM_LINE)
+    goUp(); K.step()
+    expect(ataxiaTemp.magiKite.phase).toBe("air")
+    sent = {}
+    clock = clock + 5 -- one sip clock up: the old rule would land now
+    ataxia.vitals.bleed = 2711
+    K.step()
+    expect(sentExact("land")).toBe(false)
+    expect(ataxiaTemp.magiKite.phase).toBe("air")
+    expect(echoed("(bleeding 2711; SSC clots above 30): staying up.")).toBe(true)
+    ataxia.vitals.bleed = 20
+    K.step()
+    expect(sentExact("land")).toBe(true)
+    expect(ataxiaTemp.magiKite.phase).toBe("down")
+  end) end)
+
+  it("mid-fight: health back ends the kite at bleeding 2711, and no bleed watch starts", function() lend(function()
+    world(3, 30); S.onVitals()
+    expect(ataxiaTemp.magiKite.phase).toBe("cast")
+    ataxia.vitals.bleed = 2711
+    clock = clock + 2
+    setHp(90); K.step()
+    expect(K.active()).toBe(false)
+    expect(echoed("health is back")).toBe(true)
+    expect(ataxiaTemp.mnemBleedWait).toBeNil()
+  end) end)
+end)
+
 describe("the decision log: the kite's decisions", function()
   load(SCR .. "misc_scripts/034_Decision_Log.lua")
   local function cycle(on)

@@ -1066,6 +1066,9 @@ function M.onRippleReset()
   -- numbers, so an old stamp in a room of the same number would start a cycle on arrival (review 2026-12-07).
   M.explore.fightingRoom, M.explore.fightingAt = nil, nil
   ataxiaTemp = ataxiaTemp or {}
+  -- The bleed wait (M._bleedWaitReset): a watch of the last ripple must not release this ripple's bleed.
+  -- 008 loads after 005's first MAP.reset, so the helper may not exist yet.
+  if M._bleedWaitReset then M._bleedWaitReset() end
   -- MAX_CHASES is documented "per ripple" and was only ever reset on reload.
   ataxiaTemp.bossChases, ataxiaTemp.bossPanicAt = nil, nil
   -- The lava EPISODE is stateful as of v4.7.262 (anchor room, stray-tick count, chosen door).
@@ -2445,14 +2448,34 @@ function M._fractureHold()
   return true
 end
 
+-- THE BLEED, ASKED WITHOUT WAITING (review 2026-12-11). Pure: no watch, no echo. Returns the bleed,
+-- whether it is at the bar or over (M.BLEED_MOVE), and whether this wait's stall release is spent.
+-- For text and for any caller that only describes; a decision to move on or go back in asks
+-- M._bleedHold below. An ESCAPE never asks either (009 S._fitToEscape): it never waits on a bleed.
+function M._bleeding()
+  local v = ataxia and ataxia.vitals
+  local bleed = tonumber(v and v.bleed) or 0
+  local w = ataxiaTemp and ataxiaTemp.mnemBleedWait
+  return bleed, bleed >= M.BLEED_MOVE, (w and w.released) and true or false
+end
+
+-- The bleed wait starts again (review 2026-12-11): a fight in the room, a new ripple, a run start or
+-- end, a death, the explorer stopped, a reload. An old watch must not release a new bleed at once.
+function M._bleedWaitReset()
+  if not ataxiaTemp then return end
+  ataxiaTemp.mnemBleedWait = nil
+  ataxiaTemp.mnemBleedSaid = nil -- the sweep's "BLEED" echo, once per wait
+end
+
 -- One bleed gate for every wade: the sweep, brazier and swarm all wait on SSC. Death's Demise
 -- disables the death cape, so waiting with that boon cannot cost its stack. Like the fracture
 -- hold, release a stalled wait once and keep it released until the bleed is below the bar.
 -- A rise followed by a fall is not progress unless it beats the lowest reading of this wait.
 -- Returns hold, bleed, why; the watch is session-only, never saved with ataxia.mnemosyne.
-function M._bleedHold()
-  local v = ataxia and ataxia.vitals
-  local bleed = tonumber(v and v.bleed) or 0
+-- STATEFUL: only a decision to MOVE ON or GO BACK IN, in a quiet room, calls it. `say` is the
+-- caller's echo for the stall line (default M._holdEcho: the sweep's or the brazier's).
+function M._bleedHold(say)
+  local bleed = M._bleeding()
   ataxiaTemp = ataxiaTemp or {}
   if bleed < M.BLEED_MOVE then
     ataxiaTemp.mnemBleedWait = nil
@@ -2468,7 +2491,8 @@ function M._bleedHold()
   if bleed < w.best then w.best, w.at = bleed, now end
   if now - w.at >= M.BLEED_STALL then
     w.released = true
-    M._holdEcho("<goldenrod>BLEED STALLED<reset> -- no lower bleeding in " .. M.BLEED_STALL
+    local sayFn = say or M._holdEcho
+    sayFn("<goldenrod>BLEED STALLED<reset> -- no lower bleeding in " .. M.BLEED_STALL
       .. "s (bleeding " .. bleed .. "); releasing the bleed hold (SSC may be out of mana or not clotting).")
     return false, bleed, "stalled"
   end
@@ -2545,6 +2569,7 @@ function M._fightResetsWaits()
   M.explore._fracWait = nil
   if ataxiaTemp then ataxiaTemp.mnemHiddenWait = nil end
   M.explore._boil = nil
+  M._bleedWaitReset()
 end
 
 -- THE HOLDS BEFORE THE NEXT FIGHT (2026-12-04), in the tick's order: the Hot Springs heal, bleed, Haemophiliac,
@@ -2650,15 +2675,17 @@ function M._exploreTick()
   if hold == "hotsprings" then return end
 
   -- Every wade, even without Haemophiliac. The shared watch also bounds swarm recovery.
+  -- Its echo-once flag is session state (ataxiaTemp): M.explore is saved with ataxia.mnemosyne.
   if hold == "bleed" then
-    if not M.explore._bleedWait then
-      M.explore._bleedWait = true
+    ataxiaTemp = ataxiaTemp or {}
+    if not ataxiaTemp.mnemBleedSaid then
+      ataxiaTemp.mnemBleedSaid = true
       M._exploreEcho("<goldenrod>BLEED<reset> -- " .. holdWhy .. ".")
     end
     M._scheduleTick(1.5)
     return
   end
-  M.explore._bleedWait = nil
+  if ataxiaTemp then ataxiaTemp.mnemBleedSaid = nil end
 
   -- Haemophiliac affix pacing (user-directed: "wade significantly slower"): the room
   -- is clear but the kill's bleed is still draining -- thousands of HP per kill.
@@ -2667,7 +2694,8 @@ function M._exploreTick()
   if hold == "haemo" then
     if not M.explore._haemoWait then
       M.explore._haemoWait = true
-      M._exploreEcho("<goldenrod>Haemophiliac<reset> -- " .. holdWhy .. ".")
+      -- holdWhy opens with "Haemophiliac: " (the brazier's reason line needs the name); the tag has it here.
+      M._exploreEcho("<goldenrod>Haemophiliac<reset> -- " .. tostring(holdWhy):gsub("^Haemophiliac: ", "") .. ".")
     end
     M._scheduleTick(1.5)
     return
@@ -3116,6 +3144,7 @@ function M._exploreStop(reason)
   M.explore.moving = false
   M.explore.tacticalMove = false
   M.explore.fightingRoom, M.explore.fightingAt = nil, nil -- a restart stamps its own fight (the Bravado clock)
+  M._bleedWaitReset()
   if M._explTickT then pcall(killTimer, M._explTickT); M._explTickT = nil end
   if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
   if M._explWatchT then pcall(killTimer, M._explWatchT); M._explWatchT = nil end
@@ -3208,6 +3237,7 @@ end
 -- so a running sweep must stop -- otherwise it keeps trying to walk/fight from the
 -- wrong place. No-op if not sweeping. Called from the Mnemosyne death trigger.
 function M.exploreOnDeath(killer)
+  M._bleedWaitReset() -- explorer on or off: the brazier and the kite wait on it too
   if not M.explore.on then return end
   M._exploreEcho("<indian_red>slain" .. ((type(killer) == "string" and killer ~= "") and (" by " .. killer) or "") .. "<reset> -- stopping the sweep.")
   M._exploreStop("slain")
@@ -3369,4 +3399,7 @@ M._explLoadH = registerAnonymousEventHandler("sysLoadEvent", function()
   ataxiaTemp.bossChases, ataxiaTemp.bossPanicAt = nil, nil
   ataxiaTemp.mnemLavaPlan = nil
   M.explore._prevBasher = nil
+  M._bleedWaitReset()
 end)
+-- A reload of this script (a package update in a running session keeps ataxiaTemp): no old bleed watch.
+M._bleedWaitReset()

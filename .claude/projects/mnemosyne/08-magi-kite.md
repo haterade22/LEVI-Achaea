@@ -89,7 +89,7 @@ The captured reason for grounding is the elemental following our ring's flight
 
 **A lapse is not a confirmation.** If our equilibrium goes in the cast phase and no kite cast line (and no Master of Four, Hellfumes, Quake or Flood cast line, and no bloodboil run line) comes within `K.CAST_GRACE` 1 s, that counts once; `K.MISS_MAX` 2 in a row stop the kite, which says the line is UNCONFIRMED (`watchLapse`, `018`:528). A lapse never moves us. So a wrong pattern costs two rounds standing, then the ladder, never a wedge.
 
-**The end**: in the cast phase, `S._mayReturn()`: `returnAt` (85%) and cured. That is the bar the U-turn rule and the ground recovery use for going back into a room we fled, and the kite goes back into its fight room every cycle, so it reuses the one definition rather than a second opinion ("Nothing followed is not we are ready", `.claude/AGENTS.md`). The band 35% to 85% is the hysteresis: the kite does not restart and stop on every heal.
+**The end**: in the cast phase, `S._fitToEscape()`: `returnAt` (85%) and cured, with no bleed clause (the fight is on; since 2026-12-11). The clear fight room asks `S._mayReturn()` (that bar AND the bleed hold), and the way back in next door ("away") and the landing ("air") wait for the bleed hold (`bleedWaits`, `mnemosyne/008` `M._bleedHold`; `07-explorer.md`, "The bleed hold"). That is the bar the U-turn rule uses for going back into a room we fled, and the kite goes back into its fight room every cycle, so it reuses the one definition rather than a second opinion ("Nothing followed is not we are ready", `.claude/AGENTS.md`). The band 35% to 85% is the hysteresis: the kite does not restart and stop on every heal.
 
 ## The explorer off (2026-11-30)
 

@@ -1245,6 +1245,157 @@ describe("bleeding: clot before going back in or moving on (2026-12-11)", functi
     expect(M._haemoHold()).toBeFalse()
     done()
   end)
+
+  -- REVIEW 2026-12-11 (Gemini, confirmed at the lines): the stall watch outlived the wait it timed, so
+  -- an old watch released a new bleed at once. Each point below starts the wait again.
+  local RESETS = {
+    { "a fight in the room (M._fightResetsWaits)", function() M._fightResetsWaits() end },
+    { "a new ripple (M.onRippleReset)", function() M.onRippleReset() end },
+    -- 002 and 007 (the reporter, the local history) are not loaded here, so the rest of each run hook
+    -- stops on a missing function; the bleed reset sits above that point (004), and that is what is tested.
+    { "a run start (M.onRunStart)", function() pcall(M.onRunStart) end },
+    { "a run end (M.onRunEnd)", function() pcall(M.onRunEnd) end },
+    { "a death with the explorer off (M.exploreOnDeath)", function()
+      M.explore.on = false
+      M.exploreOnDeath("a frost elemental")
+      M.explore.on = true
+    end },
+    { "the explorer stopped (M._exploreStop)", function()
+      M._exploreStop("a test")
+      M.explore.on = true
+    end },
+    { "a reload of 008", function() load(SCR .. "mnemosyne/008_Explorer.lua") end },
+  }
+  for _, r in ipairs(RESETS) do
+    it("a watch from before " .. r[1] .. " does not release a new bleed at once", function()
+      reset()
+      bleeding(500)
+      expect((M._bleedHold())).toBeTrue() -- the old wait starts its watch
+      r[2]()
+      clock = clock + 30                  -- older than M.BLEED_STALL (20)
+      bleeding(2711)
+      local hold, b, why = M._bleedHold()
+      expect(hold).toBeTrue()
+      expect(b).toBe(2711)
+      expect(why).toBe("clotting")
+      done()
+    end)
+  end
+
+  it("a fight in the funnel room starts the wait again (S.onTick, state funnel)", function()
+    reset()
+    bleeding(500)
+    expect((M._bleedHold())).toBeTrue()
+    S.state, S.funnelRoom, S.swarmRoom, S.funnelAt = "funnel", 200, 100, clock
+    ataxia.denizensHere = { ["9001"] = "a dream horror" }
+    local okF, errF = pcall(S.onTick)
+    ataxia.denizensHere = {}
+    S.reset("a test")
+    expect(okF).toBeTrue()
+    if not okF then print(errF) end
+    expect(ataxiaTemp.mnemBleedWait).toBeNil()
+    done()
+  end)
+
+  -- AN ESCAPE NEVER WAITS ON A BLEED (review 2026-12-11, finding 3): the U-turn rule reads the
+  -- bleed-free gate. The room we fled is east (100); bleeding 2711 at full health.
+  it("S._retreatBlock: the U-turn escape is not blocked at bleeding 2711, and starts no bleed watch", function()
+    reset()
+    local LONG = { e = "east", w = "west", n = "north", s = "south" }
+    M.map.rooms[200] = { visited = true, exits = { east = 100 } }
+    M.map.normDir = function(d) return LONG[d] or d end
+    S._fled, S.retreatSpentAt, S.pursuedAt = { room = 100, at = clock }, nil, nil
+    local okU, errU = pcall(function()
+      bleeding(2711)
+      expect(S._isUTurn("e")).toBeTrue()
+      expect(S._fitToEscape()).toBeTrue()
+      expect(S._retreatBlock("e")).toBeNil()
+      expect(ataxiaTemp.mnemBleedWait).toBeNil()
+      expect(S._mayReturn()).toBeFalse() -- going BACK IN still waits for the bleed
+      reading(math.floor(MAX * 0.6))   -- 60%: the U-turn rule itself still holds
+      expect(S._retreatBlock("e")).toBe("the only way out is back into the room we just fled (going back needs 85% and cured)")
+    end)
+    M.map.rooms[200], M.map.normDir = nil, nil
+    S._fled = nil
+    done()
+    if not okU then error(errU, 0) end
+  end)
+
+  it("mid-fight: the shield-safe stand's gate reads no bleed and starts no watch", function()
+    reset()
+    bleeding(2711)
+    local ready, gate = ataxiaBasher_shieldSafeRecovered()
+    expect(ready).toBeTrue()
+    expect(gate).toBe("85% and cured")
+    expect(ataxiaTemp.mnemBleedWait).toBeNil()
+    done()
+  end)
+
+  it("S._recoverHealed: bleeding 2711 at full health is not healed; bleeding 20 is", function()
+    reset()
+    S.recoverTarget = 85
+    bleeding(2711)
+    expect(S._recoverHealed()).toBeFalse()
+    bleeding(20)
+    expect(S._recoverHealed()).toBeTrue()
+    done()
+  end)
+
+  it("S._recoverWatch: afflictions not clearing do not end the recovery while the bleed holds", function()
+    reset()
+    local realLock, realOut = S._lockGoBack, S._outGoBack
+    S._lockGoBack, S._outGoBack = function() return false end, function() return false end
+    local function recovery()
+      S.state, S.recoverGround, S.recoverStarted, S.recoverTarget = "recovering", true, clock, 85
+      S._rp, S._diagAt = nil, nil
+      ataxia.afflictions = { weariness = true }
+      S._recoverWatch(S._cfg()) -- the watch is born
+      clock = clock + 9
+      S._diagAt = clock - 2      -- a fresh, settled DIAGNOSE after the last progress
+    end
+    local okW, errW = pcall(function()
+      bleeding(2711)
+      recovery()
+      S._recoverWatch(S._cfg())
+      expect(S.state).toBe("recovering")
+      bleeding(20)
+      recovery()
+      S._recoverWatch(S._cfg())
+      expect(S.state).toBe("idle")
+      expect(echoCount("afflictions not clearing")).toBe(1)
+    end)
+    S._lockGoBack, S._outGoBack = realLock, realOut
+    ataxia.afflictions = {}
+    S.state = "idle"
+    done()
+    if not okW then error(errW, 0) end
+  end)
+
+  it("S._hitRunReady: bleeding 2711 next door is final, with its reason", function()
+    reset()
+    S._hitRun = { landedAt = clock }
+    bleeding(2711)
+    local ok2, why, final = S._hitRunReady()
+    expect(ok2).toBeFalse()
+    expect(why).toBe("clot the bleed first (bleeding 2711)")
+    expect(final).toBeTrue()
+    S._hitRun = nil
+    done()
+  end)
+
+  it("the swarm's stall line is the swarm's, not the brazier's", function()
+    reset()
+    M.explore.on = false
+    bleeding(500)
+    expect(S._mayReturn()).toBeFalse()
+    clock = clock + 20
+    expect(S._mayReturn()).toBeTrue()
+    M.explore.on = true
+    expect(echoCount("[swarm]")).toBe(1)
+    expect(echoCount("BLEED STALLED")).toBe(1)
+    expect(echoCount("[brazier]")).toBe(0)
+    done()
+  end)
 end)
 
 end)

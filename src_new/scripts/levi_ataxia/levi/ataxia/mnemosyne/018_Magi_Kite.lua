@@ -84,9 +84,11 @@ packageName: ''
     The step-out and the fly are stamped on the game's line, never when the round is built or the key
     is pressed (.claude/AGENTS.md, "Stamp on the confirmation line").
 
-    THE END: in the cast phase, health back to `returnAt` (85%) and cured (S._mayReturn) -- the bar
-    the U-turn rule and the ground recovery use for going back into a room we fled, and the kite
-    goes back into its fight room every cycle. One definition, not a second opinion that drifts.
+    THE END: in the cast phase, health back to `returnAt` (85%) and cured (S._fitToEscape) -- the bar
+    the U-turn rule uses for going back into a room we fled, and the kite goes back into its fight
+    room every cycle. One definition, not a second opinion that drifts. It has no bleed clause: the
+    fight is on. The clear room (S._mayReturn) and the way back in ("away", "air") wait for the bleed
+    hold (mnemosyne/008 M._bleedHold, 2026-12-11).
 
     WHAT IT REPLACES AND WHAT IT OBEYS (the full table: .claude/projects/mnemosyne/08-magi-kite.md):
       * the one-retreat rule (v4.7.482) and the U-turn rule: the kite's steps are neither read nor
@@ -453,6 +455,25 @@ function K.healedUp(k, waited)
   end
   return true, "health " .. hp .. "%, cured, " .. hpAbs .. " above " .. need
 end
+
+-- THE BLEED BEFORE GOING BACK IN (2026-12-11; the maintainer: "clot to 0 bleeding first before moving").
+-- Next door ("away") and in the air ("air") the kite decides to go back into its fight: it asks the hold
+-- every wade uses (mnemosyne/008 M._bleedHold: bleeding 30 or more, with its own 20 s stall release),
+-- and waits where it is, said once per wait. True while the hold holds; the second value is the bleed.
+local function bleedWaits(k, where)
+  if not M._bleedHold then return false end
+  local hold, bleed = M._bleedHold(echo)
+  if not hold then return false end
+  local key = "bleed:" .. where
+  if k.waitSaid ~= key then
+    k.waitSaid = key
+    echo("<goldenrod>BLEED<reset> -- clot the bleed first (bleeding " .. tostring(bleed) .. "; SSC clots above "
+      .. tostring(M.BLEED_MOVE) .. "): " .. where .. ".")
+    decide("hold", "not going back in yet: bleeding " .. tostring(bleed) .. " (" .. where .. ")")
+  end
+  return true, bleed
+end
+K._bleedWaits = bleedWaits -- for the tests
 
 -- Keep the fight room's verdict on the kite (k.hot: the sentence, or nil; k.hotSum: its known blows).
 -- Read next door and in the air, where the fight room's denizens are out of sight. A list with no
@@ -1092,7 +1113,11 @@ function K.step(hp)
       else K.stop("moved out of the fight room by something else"); return false end
     end
     local settled = (t - (tonumber(k.arrivedAt) or t)) >= K.SETTLE
+    -- A fight here: the bleed wait starts again (008 M._bleedWaitReset), so a wait next door or in the
+    -- air before this visit cannot release the bleed of this one at once.
+    if denizens() > 0 and M._bleedWaitReset then M._bleedWaitReset() end
     if settled and denizens() == 0 then
+      -- The room is clear: moving on is a quiet-room decision, so the bleed counts (S._mayReturn).
       local fit = sw._mayReturn and sw._mayReturn()
       K.stop("the fight room is clear", { recover = not fit })
       return false
@@ -1101,7 +1126,8 @@ function K.step(hp)
     -- otherwise be the standing fight that took two casts and killed us.
     -- Only once the denizen list is this room's (review 2026-12-04): before K.SETTLE after a walk in or a
     -- landing it can still be the empty room next door, or the sky's.
-    if settled and sw._mayReturn and sw._mayReturn() and not noteHot(k) then
+    -- Mid-fight: the bleed-free gate (S._fitToEscape), which never touches the bleed watch.
+    if settled and sw._fitToEscape and sw._fitToEscape() and not noteHot(k) then
       K.stop("health is back (" .. hpNow(hp) .. "%, cured): fighting here as usual")
       return false
     end
@@ -1200,6 +1226,8 @@ function K.step(hp)
         return true
       end
     end
+    -- The bleed clots before we go back in (bleedWaits): wait here, in a room without a denizen.
+    if bleedWaits(k, "waiting next door") then return true end
     -- HEAL UP BEFORE A ONE-CAST ROOM (2026-12-04; the maintainer: "run to safe room. Heal up. Use skill
     -- again as hit and run"). In the death we stepped back in at 79% the moment equilibrium was up, and
     -- two clouds took 5922 of our 5872 before the cast went. Wait here, in a room without a denizen,
@@ -1367,6 +1395,15 @@ function K.step(hp)
         return true
       end
       rwhy = tostring(rwhy) .. ", healed up (" .. tostring(hwhy) .. ")"
+    end
+    -- The bleed clots before we land into the fight (bleedWaits): stay up; past K.AIR_MAX the recovery
+    -- hover takes the flight (its landing waits for the bleed too, S._recoverHealed).
+    if bleedWaits(k, "staying up") then
+      if upFor > K.AIR_MAX and ladderLive() then
+        K.stop("still bleeding after " .. K.AIR_MAX .. "s up", { hover = true })
+        return false
+      end
+      return true
     end
     local safe, swhy = K.healthPermits()
     if not safe then

@@ -111,7 +111,7 @@ local function openSwarm(calls)
     _cfg = function() return { escapeAt = 35, returnAt = 85 } end,
     _enabled = function() return true end,
     _escapeRouteReady = function() return true end,
-    _mayReturn = function() return (tonumber(ataxia.vitals.hpp) or 0) >= 85 and not ataxia.afflictions.paralysis end,
+    _fitToEscape = function() return (tonumber(ataxia.vitals.hpp) or 0) >= 85 and not ataxia.afflictions.paralysis end,
     disengage = function(why) calls[#calls + 1] = why; return true end,
   } }
 end
@@ -121,7 +121,7 @@ local function preySwarm()
   ataxia.mnemosyne = { swarm = {
     _cfg = function() return { escapeAt = 35, returnAt = 85 } end,
     _enabled = function() return false end,
-    _mayReturn = function() return (tonumber(ataxia.vitals.hpp) or 0) >= 85 end,
+    _fitToEscape = function() return (tonumber(ataxia.vitals.hpp) or 0) >= 85 end,
     disengage = function() return false, "Prey -- every denizen tracks a retreat, so we fight here" end,
   } }
 end

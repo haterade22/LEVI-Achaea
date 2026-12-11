@@ -1868,14 +1868,15 @@ function ataxiaBasher_standSafeHold()
   return ataxiaBasher_shieldSafeRoom()
 end
 
--- The recovery gate of a shield-safe stand: the explorer's return gate (S._mayReturn: returnAt,
+-- The recovery gate of a shield-safe stand: the swarm's bleed-free fit gate (S._fitToEscape: returnAt,
 -- 85, and cured) when the swarm is loaded, else RECOVER_PCT. Returns ready, and the gate in words.
+-- Not S._mayReturn (2026-12-11): a stand is mid-fight, and that gate runs the bleed hold's stall watch.
 function ataxiaBasher_shieldSafeRecovered()
   local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
-  if S and S._mayReturn and S._cfg then
+  if S and S._fitToEscape and S._cfg then
     local okC, cfg = pcall(S._cfg)
     local pct = tonumber(okC and type(cfg) == "table" and cfg.returnAt) or 85
-    local ok, r = pcall(S._mayReturn)
+    local ok, r = pcall(S._fitToEscape)
     if ok then return r == true, pct .. "% and cured" end
   end
   local pct = tonumber(SHIELD_SAFE.RECOVER_PCT) or 85

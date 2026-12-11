@@ -174,6 +174,7 @@ function M.onRunStart()
   -- The Magi kite's blow record (018 K.noteBlow) is keyed by ripple number: one wade's affix ripple must not
   -- speak for that ripple of the next wade (fix review 2026-12-04).
   ataxiaTemp.magiKiteBlows, ataxiaTemp.magiKiteBlowNow = nil, nil
+  if M._bleedWaitReset then M._bleedWaitReset() end -- 008: the bleed hold's watch is per wait
   -- Cleared on the way IN as well as on the confirmed way out, and deliberately ABOVE the
   -- `_auto()` gate: telemetry is off by default, so anything below it never runs for most users
   -- and a run-scoped fact would carry over between dives. A RESUME keeps the baseline -- it is
@@ -258,6 +259,7 @@ end
 -- if one is active. A normal life-loss death (the /death trigger) keeps it going.
 function M.onRunEnd()
   if ataxiaWades then ataxiaWades.onEnd() end -- the wade log (020)
+  if M._bleedWaitReset then M._bleedWaitReset() end -- 008: the bleed hold's watch is per wait
   -- Food trouble (misc_scripts/022, the boon screen's banner): the climb is over.
   if ataxia_foodTroubleClear then ataxia_foodTroubleClear() end
   -- The death cape (021): the pick's timer ends with the run, and the drop of maxhp as the boons go is no sample.

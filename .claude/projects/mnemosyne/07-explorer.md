@@ -904,7 +904,9 @@ until the bleed is **CLOTTED** (user spec) — since 2026-12-11 `ataxia.vitals.b
 the bar of every wade, see "The bleed hold" below; live per prompt
 from gmcp charstats; SSC's `curing clotat 30` does the actual clotting, at the affix's
 +20% mana cost — our job is standing still while it works) — AND `hpp >= 90`
-(`M._haemoHold`, which asks `M._bleedHold()` first; 1.5s re-checks; one echo per wait, with the bleed value).
+(`M._haemoHold`, which asks `M._bleedHold()` first; 1.5s re-checks). The tick says the bleed half as its own
+hold, "BLEED -- clot the bleed first (bleeding N; SSC clots above 30).", and the health half as
+"Haemophiliac -- heal to 90% first (health N%).", each once per wait.
 A missing bleed reading counts as 0, so the hold can never wedge. Mid-fight behavior
 (swarm pulls, attacks) is deliberately untouched: the bleed comes from KILLS, and pacing
 belongs between rooms.
@@ -1012,8 +1014,16 @@ the fighting that did happen was winning, and ice turned each retreat into sever
   which made it read the one-retreat latch (see "One retreat, then we fight").
 - **The U-turn.** `S._fled = { room, at }` at every ground escape. For `FLED_MEMORY` (30s), a
   retreat whose door leads back into that room (`exitDest`: `room.edges` / `room.exits`) needs
-  `S._mayReturn()` = `returnAt` (85) AND aff-free. `_reenterReady` uses the same test; when not ready
-  the ground recovery ends at `S.recoverTarget` (85), not `recoverAt` (95).
+  `S._fitToEscape()` = `returnAt` (85, through `healBar`) AND aff-free, and nothing else: no bleed, no side
+  effect, so an escape never waits on a bleed (review 2026-12-11). Its readers ask "may we flee this way, or
+  fight on as usual": the U-turn rule of `S._spendExemption`, `S._maybeHitRun` and `S._retreatBlock`, the
+  Magi kite's mid-fight end (`018`, cast phase) and the basher's shield-safe stand
+  (`ataxiaBasher_shieldSafeRecovered`). **Going back in is a different question**: `S._mayReturn()` =
+  `S._fitToEscape()` AND the bleed hold (`M._bleedHold`, "The bleed hold" below), asked only from a quiet
+  room: `_reenterReady` (the trickle re-entry), `S._lockGoBack`, `S._outGoBack` / `S._outHold` (the player's
+  ESCAPE), the landing of an escape (`S.onTick`, "escaped"), the empty-room recoveries before moving on, and
+  the kite's clear fight room. When not ready the ground recovery ends at `S.recoverTarget` (85), not
+  `recoverAt` (95), and `S._recoverHealed` waits for the bleed hold too.
 - **Ice.** `M.onIceSlip` calls `S.noteIce(MAP.current)` on any slip (before its own guards).
   `S.moveVerb` then answers `tumble` out of that room (below the own-wall check, above the mount);
   `_tacticalGo` arms `TUMBLE_ARM` (8s) and records no jump; `_escapeSuffix` tumbles the pull's
@@ -2008,12 +2018,24 @@ to 0 bleeding first before moving, especially if we have death's demise boon." O
 (`008_Explorer.lua`), returns `hold, bleed, why`: it holds while `ataxia.vitals.bleed >= M.BLEED_MOVE` (30,
 not 0: SSC clots only above `curing clotat 30`, `003_Install_System.lua:32`, so a wait for 0 could never end).
 A wait with no new lowest bleed for `M.BLEED_STALL` (20 s) is released once with a "BLEED STALLED" echo and
-stays released until the bleed drops under 30 (the watch is `ataxiaTemp.mnemBleedWait`, session only). Readers:
-`M._engageHold` (kind `bleed`: the sweep tick, "BLEED" echo, and the brazier pull), `M._haemoHold`, and in
-`009_Swarm_Tactics.lua` `S._mayReturn` (so `S._reenterReady`, the lock return and the trickle re-entry:
-"NOT going back in ... and bleeding N"), `S._recoverHealed`, `S._hitRunReady` and `S._recoverWatch` (the
-affliction timeout cannot release an active bleed hold). A lethal-hit escape still gets out
-(`S._maybeHitRun`'s U-turn check lets a lethal hit through).
+stays released until the bleed drops under 30 (the watch is `ataxiaTemp.mnemBleedWait`, session only).
+
+*A query and a hold (review 2026-12-11).* `M._bleeding()` is the pure query: `bleed, over, released`, no
+watch, no echo; it only describes (the " and bleeding N" of the "not going back in" lines, `S._bleedWords`).
+`M._bleedHold(say)` is stateful (it starts, advances and releases the watch; `say` is the caller's echo for
+the stall line, so the swarm's says `[swarm]` and the kite's `[kite]`, never `[brazier]`). Only a decision
+to MOVE ON or GO BACK IN, in a quiet room, calls it: `M._engageHold` (kind `bleed`: the sweep tick's
+"BLEED" echo, once per wait on `ataxiaTemp.mnemBleedSaid`, and the brazier pull), `M._haemoHold`, the
+swarm's `S._mayReturn` and `S._recoverHealed`, `S._hitRunReady`, `S._recoverWatch` (the affliction
+timeout cannot release an active bleed hold), and the Magi kite's way back in next door ("away") and its
+landing ("air"; `018` `bleedWaits`: it waits where it is, said once; past `K.AIR_MAX` up, the recovery
+hover takes the flight). An escape never waits on a bleed: see "The U-turn" (`S._fitToEscape`).
+
+*The watch starts again* (`M._bleedWaitReset()`, so an old watch cannot release a new bleed at once): a fight
+in the room (`M._fightResetsWaits`, the swarm's funnel fight, the kite's cast phase with denizens), a new
+ripple (`M.onRippleReset`), a run start and end (`004` `M.onRunStart`, `M.onRunEnd`), a death
+(`M.exploreOnDeath`, explorer on or off), the explorer stopped (`M._exploreStop`), and a reload (the load
+of `008` and its `sysLoadEvent` handler).
 
 Two affixes make the moment a room goes quiet the *worst* moment to walk, so `_exploreTick`
 carries two post-clear holds. Both re-check every 1.5s, both echo once on engaging, and both
@@ -2029,7 +2051,7 @@ first only so its echo wins when both are up.
 
 **One list (2026-12-04).** These three holds, the Hot Springs cast and the Death's Demise hold (both
 below) come from one function, `M._engageHold(site)` (`008:2380`), in this order: the Hot Springs cast,
-Haemophiliac, Last Word, spawn on kill, Death's Demise. It returns the first hold that applies and its
+the bleed (every wade, 2026-12-11), Haemophiliac, Last Word, spawn on kill, Death's Demise. It returns the first hold that applies and its
 reason. The tick (`008:2460`) keeps each hold's echo (once per wait) and its 1.5 s re-check. With the
 explorer off, the brazier pull asks the same list ("The Convocation brazier step"). A fight in the
 room starts the waits again (the fracture wait, the hidden-health wait, the Hot Springs cast of the
@@ -2199,7 +2221,8 @@ with the explorer off the fought-room rule stands in for it); the swarm's tick (
 explorer on, and the pick already refuses a swarm that is not idle).
 
 **Who the holds speak for** (`M._holdVoice`, `M._holdEcho`, 008:2188, review 2026-12-04). The Hot
-Springs cast echo and the two stall releases (Death's Demise, hidden health) say `[explore] ... moving
+Springs cast echo and the three stall releases (Death's Demise, hidden health, and the bleed when the sweep
+or the brazier asks; the swarm and the kite pass their own echo to `M._bleedHold`) say `[explore] ... moving
 on` with the explorer on, as before, and `[brazier] ... the brazier pull` / `the brazier pull goes` with
 it off. The hidden-health release is a `brazier` `release` record then (an `explore` `move on` record
 with the explorer on), and a Hot Springs heal that is due but not cast is a `brazier` `hold` "no
