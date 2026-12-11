@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-11 - v4.7.655: No flight in an Airborne ripple; a refused leap becomes a tumble
+
+**What.**
+- **Airborne** ("All denizens gain the ability to fly."): `S._canFly` says no for the whole ripple, so no fly-kite and no healing hover. A kite or hover already in the air when the affix becomes known lands and goes on with the ground path; the vitals path, the tick, `disengage`, the player ESCAPE and the Magi kite all keep their own ground contract (no false success, no lost tactic, no lost ESCAPE order). Airborne is a row of the affix registry.
+- **A leap refused on a hurt leg** ("Both of your legs must be free and unhindered to do that."): the watched escape is sent again ONCE as a tumble, not as a leap. A refused tumble, a re-entry, a move toward the swarm, a move after a room change, and a tumble into our own icewall send nothing; the watch is marked lost and the escape ladder decides. The refusal counts as a hurt leg for at most 10 s, until the mend line ("Your left/right leg feels stronger and healthier.") or the next ripple.
+- `ll1`/`rl1` on the prompt also mean the `crippled<side>leg` afflictions; the leg checks read them.
+
+**Why.** The Serpent death of 2026-12-10 (ripple 38, an unbound magma elemental; `kb/raw/live/2026-12-10_airborne_leap_death.txt`): the swarm flew to kite while every denizen could fly, so they followed and hit us; then the escape sent `leap` on a hurt leg about 15 times and the game refused each one. The maintainer: "flying was the wrong answer ... probably better to tumble". A tumble goes out on one hurt leg (`kb/mechanics/walls-and-jumps.md`).
+
+**How.** Codex wrote it; Gemini reviewed it twice (round 1: 3 HIGH, 3 MEDIUM, 3 LOW; round 2: 1 HIGH, 3 MEDIUM, 2 LOW), all fixed and each checked at its line. The leg evidence lives on the move watch, so it ends with the watch. Tests: `test_mnemosyne.lua` "Airborne and refused escape legs" (40 tests), `test_magi_tower_kite.lua`. Live check: `docs/live-checks.md` row 91.
+
+---
+
 ## 2026-12-11 - v4.7.654: Each boon line is tagged to its boon and counted
 
 **What.**
