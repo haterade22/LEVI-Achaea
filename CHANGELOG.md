@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-12-11 - v4.7.654: Each boon line is tagged to its boon and counted
+
+**What.**
+- Nine boon lines get their own trigger and a count per ripple, in one registry `R.BOON_LINES` (`020_Wade_Log.lua`): Master of Harmony, Tireless, Expansive Mind, Bodybuilder, Rage-Fuelled, Shattered Glass, Dulled Senses, Miracle (all classes) and Ankh's Blessing (only within 5 s of GO; PROBABLE, other vitality sources print the same line). Triggers `mnemosyne/133`-`141`, exact whole lines from our own logs (`kb/raw/live/2026-12-10_boon_lines.txt`).
+- **Rage-Fuelled** now banks its free battlerage on its own game line, "Triumph suffuses you with incredible rage.", inside the tower, and that line also sets the boon flag. Before, any denizen kill banked it (`340_Slain`), when our flag said the boon was held.
+- `wade_stats.py` and `wade_report.py` count each line per kill and per ripple; merged ripple pieces drop a count that one piece did not record (an older client).
+- New gate `tools/check_boon_lines.py` (CI row `boon-lines`): each counted boon line has an active registered trigger that calls its counter, and a raw capture. It lists the lines not yet captured: Evocation of Air, Evocation of Water, Full Mettle Alchemist, Necrotic Aura, Timequake.
+
+**Why.** The maintainer's standing rule of 2026-12-10: "map the triggers and lines to the boons (or tag them) so when we get the data we know what it is and can analysis it better." The line the maintainer named as Revel in Slaughter ("vigour and vitality") is Tireless's, by the held-boon logs; Revel's line is "Slaughter drives impurity from your body."
+
+**How.** Codex wrote it; Gemini reviewed it (1 HIGH in the gate, 3 MEDIUM, 3 LOW; all fixed). Tests: `test_wade_log.lua`, `test_rage_fuelled.lua` (drives trigger 137), `tools/test_wade_analysis.py`. Live check: `docs/live-checks.md` row 90.
+
+---
+
 ## 2026-12-11 - v4.7.653: The wade in the Limb Counter panel
 
 **What.**
