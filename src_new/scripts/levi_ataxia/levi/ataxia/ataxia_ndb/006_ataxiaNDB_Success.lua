@@ -59,6 +59,7 @@ function ataxiaNDB_Success(_, filepath)
 	local aRank = ataxiaNDB_armyRank(name)
 	local isDauntless = ataxiaNDB_isDauntless(name)
 
+	local old = ataxiaNDB.players[name]
 	ataxiaNDB.players[name] = {
 		name = name,
 		title = title,
@@ -73,6 +74,12 @@ function ataxiaNDB_Success(_, filepath)
 		mark = isMark or nil,
 		dauntless = isDauntless or nil,
 	}
+	-- Keep what only HONOURS shows (element, enemy status, Moghedu: 003 API).
+	if type(old) == "table" then
+		for _, k in ipairs(ataxiaNDB_HONOURS_FIELDS or {}) do
+			ataxiaNDB.players[name][k] = old[k]
+		end
+	end
 	if house:find("hidden") then
 		ataxiaNDB.players[name].house = "Unknown"
 	elseif house:find("none") then

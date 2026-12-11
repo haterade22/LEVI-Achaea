@@ -5,6 +5,7 @@
 ### Player Database (ataxiaNDB)
 - Fetches from Achaea API (`http://api.achaea.com/characters/`)
 - Tracks: name, city, house, class, level, XP rank, player kills, mark, army rank, dauntless
+- HONOURS-only fields (since v4.7.656, the game change of 2026-12-11): `element` and `elementRank` ("sworn to Air, with the rank of Prime Minister"), `enemyOf` (the game's words after "an enemy of your", e.g. `city`), `moghedu` (Guardians of Moghedu), and the class line. Triggers `additional_information_ndb/007-010`, written by `002_Close_Capturing`; `006_ataxiaNDB_Success` keeps them across an API answer (`ataxiaNDB_HONOURS_FIELDS` in `003_ataxiaNDB_API.lua`). Only an HONOURS that the NDB asked for is read (`ataxiaNDB._honoursPerson`). Raw lines: `kb/raw/live/honours-2026-12-11.txt`
 - City-based name highlighting with per-city colours
 - Enemy and army rank tracking
 - Auto-honours hidden-city players (queued with 2s spacing after API batch)

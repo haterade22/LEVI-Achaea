@@ -81,6 +81,29 @@ else
 end
 
 
+-- The lines HONOURS shows since 2026-12-11 (007-010). A field the person no longer has is
+-- removed, as for the mark and Dauntless above.
+local _p = ataxiaNDB._honoursPerson and ataxiaNDB.players[ataxiaNDB._honoursPerson]
+if _p then
+  if ataxiaNDB._class and _p.class ~= ataxiaNDB._class then
+    cecho("\n<green>Updated class to " .. ataxiaNDB._class .. " (was " .. tostring(_p.class) .. ").")
+    _p.class = ataxiaNDB._class
+  end
+  _p.honoursClass = ataxiaNDB._class or _p.honoursClass
+  _p.element = ataxiaNDB._element
+  _p.elementRank = ataxiaNDB._elementRank
+  if ataxiaNDB._enemyOf and _p.enemyOf ~= ataxiaNDB._enemyOf then
+    cecho("\n<red>Enemy of your " .. ataxiaNDB._enemyOf .. ".")
+  end
+  _p.enemyOf = ataxiaNDB._enemyOf
+  _p.moghedu = ataxiaNDB._moghedu or nil
+end
+
+ataxiaNDB._class = nil
+ataxiaNDB._element = nil
+ataxiaNDB._elementRank = nil
+ataxiaNDB._enemyOf = nil
+ataxiaNDB._moghedu = nil
 ataxiaNDB._armyRank = nil
 ataxiaNDB._mark = nil
 ataxiaNDB._dauntless = nil

@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-12-11 - v4.7.656: NDB reads the new HONOURS lines (class, element, enemy, Moghedu)
+
+**What.**
+- Four triggers in `Additional Information NDB` read the lines that HONOURS shows since 2026-12-11: the class ("She is a member of the Depthswalker class."), the elemental allegiance ("She is sworn to Air, with the rank of Prime Minister."), the enemy status ("She is an enemy of your city.") and a line that names the Guardians of Moghedu. The prompt trigger `Close Capturing` writes them into the record: `class`, `element`, `elementRank`, `enemyOf`, `moghedu`. A field that the next HONOURS no longer shows is removed, as the mark and Dauntless are.
+- A class from HONOURS that differs from the record replaces it, with an echo. Every dragon is stored as `Dragon` (`ataxiaNDB_honoursClass`), as the class lists of `an` keep it.
+- An API answer that comes after the HONOURS keeps the HONOURS fields (`ataxiaNDB_HONOURS_FIELDS`); before, it built a new record and would erase them.
+- `an who` (the player card) shows the element, the enemy status and the clan.
+
+**Why.** The game changed HONOURS on 2026-12-11 (`kb/raw/live/honours-2026-12-11.txt`). The maintainer: "We need to fix our NDB immediately." The city, army, mark and Dauntless captures still read the new format: Proficy's record was correct (`city=Mhaldor class=Apostate army=5 mark=Quisalis`). The new lines were not read at all.
+
+**How.** Triggers `additional_information_ndb/007-010`; `745_Get_Player_Information` resets the new fields; `002_Close_Capturing` writes them. The NDB captures only an HONOURS that it asked for (`an honours`, `an refresh`, the hidden-city queue), as before. The exact Moghedu line is not captured: live check 92. Test: `test_ndb_honours.lua` (the real patterns and bodies on the captured lines).
+
 ## 2026-12-11 - v4.7.655: No flight in an Airborne ripple; a refused leap becomes a tumble
 
 **What.**

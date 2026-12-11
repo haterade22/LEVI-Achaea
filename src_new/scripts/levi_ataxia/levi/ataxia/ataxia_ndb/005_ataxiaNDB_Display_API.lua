@@ -107,6 +107,16 @@ function ataxiaNDB_displayWho(person)
 		if ataxiaNDB_isDauntless(name) then
 			cecho("\n<a_darkcyan> Daunt:   <red>The Dauntless")
 		end
+		-- From HONOURS since 2026-12-11 (triggers additional_information_ndb/008-010).
+		if x.element then
+			cecho("\n<a_darkcyan> Elem :   <NavajoWhite>"..x.element..(x.elementRank and (" ("..x.elementRank..")") or ""))
+		end
+		if x.enemyOf then
+			cecho("\n<a_darkcyan> Enemy:   <red>enemy of your "..x.enemyOf)
+		end
+		if x.moghedu then
+			cecho("\n<a_darkcyan> Clan :   <NavajoWhite>Guardians of Moghedu")
+		end
 		echo("\n ")
 		if ataxiaNDB.player_Notes[name] and #ataxiaNDB.player_Notes[name] > 0 then
 			cecho("\n<a_darkcyan> Notes:")

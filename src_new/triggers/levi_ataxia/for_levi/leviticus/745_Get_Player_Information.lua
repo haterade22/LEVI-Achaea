@@ -39,5 +39,10 @@ if ataxiaNDB._honoursPerson and matches[2]:find(ataxiaNDB._honoursPerson) then
   ataxiaNDB._mark = false
   ataxiaNDB._armyRank = 0
   ataxiaNDB._dauntless = false
+  ataxiaNDB._class = nil
+  ataxiaNDB._element = nil
+  ataxiaNDB._elementRank = nil
+  ataxiaNDB._enemyOf = nil
+  ataxiaNDB._moghedu = false
 	enableTrigger("Additional Information NDB")
 end

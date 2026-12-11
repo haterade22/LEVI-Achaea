@@ -1,0 +1,57 @@
+# HONOURS after the change of 2026-12-11. Source: the game. Captured verbatim.
+# 1) The announcement, as the maintainer pasted it on 2026-12-11.
+# 2) HONOURS PROFICY, as the maintainer pasted it on 2026-12-11.
+# 3) HONOURS AKRI, sent by Claude through the Mudlet MCP on 2026-12-11 (a city enemy of Mhaldor).
+
+--- 1 ---
+It is Friday, the 11th of December, and the following changes have been implemented:
+
+Honours will now show age and birth date on separate lines.
+
+Honours will now show Elemental allegiance and membership of the Guardians of Moghedu clan.
+
+Honours will now show class correctly when a player has a race-based class such as Dragons and Elemental Lords.
+
+Honours will now have a line in yellow indicating enemy status for house, city, and/or order.
+
+--- 2 ---
+Proficy Ikari, Collector of Tithes (male Human).
+------------------------------------------------
+His date of birth is hidden by the sand of Aeon.
+He is ranked 9th in Achaea.
+He is the 1st ranked combatant with a rating of 357.
+He is an extremely credible character.
+He is not known for acts of infamy.
+He is the Dread Ecclesiarch of Transvital Corruption.
+He is a member of the Quisalis Mark.
+He is an Exsusiai in Mhaldor.
+He is a Crimson Paragon(5) in the army of Mhaldor.
+He is a member of the ruling council of Mhaldor, with the title of Viceroy.
+He is a member of the Apostate class.
+He is sworn to Earth, with the rank of Cacharann.
+He is considered to be approximately 120% of your might.
+He is a Zealot of Maleficence in the Dread Legates.
+He is a mentor and able to take on proteges.
+His warcry: 'Truth is Eternal.'
+He has been divorced once.
+See HONOURS DEEDS PROFICY to view his 69 special honours.
+Equilibrium used: 1.22s.
+
+--- 3 ---
+Akri (female Siren).
+--------------------
+She is 219 years old.
+She was born on the 8th of Mayan, 801 years after the fall of the Seleucarian Empire.
+She is ranked 83rd in Achaea.
+She is an extremely credible character.
+She is not known for acts of infamy.
+She is an enemy of your city.
+She is a Peer in Cyrene.
+She is a Warden of the Tides(3) in the army of Cyrene.
+She is a member of the Depthswalker class.
+She is sworn to Air, with the rank of Prime Minister.
+She is considered to be approximately 90% of your might.
+She is a mentor and able to take on proteges.
+She has taken the hand of Imperial Sommelier Crixos in marriage.
+See HONOURS DEEDS AKRI to view her 38 special honours.
+Equilibrium used: 1.22s.
