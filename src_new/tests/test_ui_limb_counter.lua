@@ -746,7 +746,7 @@ describe("Limb Counter window: the WADE section (2026-12-11)", function()
     resetCalls(); load(true)
     wadeWorld({ ripple = 34 }, {})
     dofile(MNEM .. "017_Affix_Registry.lua")
-    expect(tarc.effectUs("Famine", "")).toBe("horn top-up on a kill, and a STAT hunger check every 40 s of damage taken in the tower; the sip clocks of the hit and run and the kite wait 1.25 x; sips and potash count 0.8")
+    expect(tarc.effectUs("Famine", "")).toBe("food top-up on a kill: a corpse while Obligate Carnivore is held, never the horn; the horn without the boon; and a STAT hunger check every 40 s of damage taken in the tower; the sip clocks of the hit and run and the kite wait 1.25 x; sips and potash count 0.8")
   end)
 
   it("direct effect calls tolerate malformed run, registry, rows and class values", function()

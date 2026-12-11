@@ -26,8 +26,18 @@ packageName: ''
 -- nothing -- but a missed one can cost a run.
 --
 -- Flow: PROBE HORN -> capture the first item id from the listing -> GET <id> FROM HORN ->
--- EAT <id>. The id has to be read from the probe because the contents are randomised
--- ("loaf545957", "potpie268371", "pork528142" ...), and they change as the horn refills.
+-- the game's "You take <item> from a horn of plenty." -> EAT <id>. The id has to be read from the
+-- probe because the contents are randomised ("loaf545957", "potpie268371", "pork528142" ...), and
+-- they change as the horn refills.
+--
+-- THE EAT WAITS FOR THE TAKE LINE (vFOOD, live scrollback 2026-12-11). Until then `get;eat` went out
+-- together. On a kill we are off balance, and the GET did not happen then: no take line, the
+-- potpie "potpie516292" stayed in the horn through four feeds (14:34:57, 14:36:33, 14:38:17,
+-- 14:38:19), and each EAT of an item we did not hold printed "What do you want to eat?" (the game's
+-- answer to EAT of something not held: `kb/raw/logs/ours/2026-12-02_104923_Harkon.log:2315-2318`).
+-- When the take line came late it came right after balance returned (13:57:47, 13:59:07), with the
+-- EAT already spent. The refusal itself is not seen: `006_GAG` hides "You must regain balance
+-- first." So the eat is sent on the line that proves we hold the item, whenever it comes.
 
 ataxia = ataxia or {}
 ataxiaTemp = ataxiaTemp or {}
@@ -37,12 +47,40 @@ ataxiaTemp = ataxiaTemp or {}
 local FEED_COOLDOWN = 20
 -- How long to wait for the probe listing before giving up on the capture.
 local PROBE_TIMEOUT = 3
+-- How long the take line may lag the GET. A late take was seen about 6 s after the GET
+-- (13:59:01 -> 13:59:07, 2026-12-11), when balance came back. OUR choice, above that.
+local TAKE_TIMEOUT = 10
 
 -- Tear down a capture in flight (idempotent -- safe to call twice).
 local function hornCleanup()
   if ataxiaTemp.hornTrigger then pcall(killTrigger, ataxiaTemp.hornTrigger) end
   if ataxiaTemp.hornTimer then pcall(killTimer, ataxiaTemp.hornTimer) end
   ataxiaTemp.hornTrigger, ataxiaTemp.hornTimer = nil, nil
+end
+
+local function hornTakeCleanup()
+  if ataxiaTemp.hornTakeTrigger then pcall(killTrigger, ataxiaTemp.hornTakeTrigger) end
+  if ataxiaTemp.hornTakeTimer then pcall(killTimer, ataxiaTemp.hornTakeTimer) end
+  ataxiaTemp.hornTakeTrigger, ataxiaTemp.hornTakeTimer = nil, nil
+end
+
+-- GET the item, then EAT it on the take line. `what` is the listing's text ("a turkey potpie"),
+-- which is also what the take line names; another take (a different item) leaves it armed.
+local function hornTakeThenEat(id, what)
+  hornTakeCleanup()
+  ataxiaTemp.hornTakeTrigger = tempRegexTrigger([[^You take (.+) from a horn of plenty\.$]], function()
+    if string.trim(tostring(matches[2])) ~= string.trim(tostring(what)) then return end
+    hornTakeCleanup()
+    send("eat " .. id, false)
+  end)
+  ataxiaTemp.hornTakeTimer = tempTimer(TAKE_TIMEOUT, function()
+    if ataxiaTemp.hornTakeTrigger and ataxiaEcho then
+      ataxiaEcho("Horn of plenty: <red>" .. tostring(what) .. " was not taken<reset> within "
+        .. TAKE_TIMEOUT .. " s -- not eating it (GET needs balance).")
+    end
+    hornTakeCleanup()
+  end)
+  send("get " .. id .. " from horn", false)
 end
 
 -- Probe the horn, take the first item it lists, and eat it.
@@ -61,8 +99,7 @@ function ataxia_hornFeed(reason, force)
   ataxiaTemp.hornTrigger = tempRegexTrigger([[^"(\w+)"\s+(.+)$]], function()
     local id, what = matches[2], matches[3]
     hornCleanup()
-    local sp = (ataxia.settings and ataxia.settings.separator) or ";"
-    send("get " .. id .. " from horn" .. sp .. "eat " .. id, false)
+    hornTakeThenEat(id, what)
     if ataxiaEcho then
       ataxiaEcho("Horn of plenty: eating <green>" .. tostring(what) .. "<reset>"
         .. (reason and (" (" .. reason .. ")") or "") .. ".")
@@ -104,7 +141,9 @@ end
 -- WHY CORPSES OUTRANK THE HORN, always, whenever the boon is held: a corpse is free and arrives
 -- by itself (`340_Slain`: "...retrieving the corpse"), while the horn holds SIX charges and
 -- refills on its own clock. Spending a horn charge on hunger we could have eaten off the floor is
--- the one avoidable cost here. So `ataxia_hornOnHungry` tries a corpse first and falls back.
+-- the one avoidable cost here. So with the boon the Famine upkeep (`ataxia_hornSatiate`) eats corpses
+-- only (the maintainer, 2026-12-11), and `ataxia_hornOnHungry` tries a corpse first and uses the horn
+-- only when the probe finds no corpse to eat.
 --
 -- NO COMMAND IS GUESSED. Every piece is proven in this tree:
 --   * `ii corpse`                    -- `aliases/.../176_Butchering.lua`
@@ -198,13 +237,17 @@ function ataxia_corpseUnconfirmed(id, what, attemptAt)
   return true
 end
 
--- Probe our corpses, take the first, eat it. Returns false when the boon is absent or the
--- throttle is closed, so a caller can fall through to the horn.
-function ataxia_carnivoreEat(reason, force)
-  if not mnemObligateCarnivore then return false end
+-- Probe our corpses, take the first, eat it. Returns true when the probe went out, else false and
+-- the reason (the boon is absent, or the cooldown is closed). `onNone`, if given, runs when the
+-- probe's backstop fires with no row eaten: no edible corpse is held (the emergency path's horn).
+function ataxia_carnivoreEat(reason, force, onNone)
+  if not mnemObligateCarnivore then return false, "no Obligate Carnivore" end
   if not force then
     local last = tonumber(ataxiaTemp.corpseAteAt) or 0
-    if (getEpoch() - last) < CORPSE_EAT_COOLDOWN then return false end
+    local ago = getEpoch() - last
+    if ago < CORPSE_EAT_COOLDOWN then
+      return false, string.format("a corpse was eaten %d s ago (cooldown %d s)", math.floor(ago), CORPSE_EAT_COOLDOWN)
+    end
   end
   -- Stamped on the ATTEMPT as well as on the confirmed line, because the probe may find nothing
   -- at all -- and without this an empty inventory would re-probe on every single kill.
@@ -229,9 +272,14 @@ function ataxia_carnivoreEat(reason, force)
     end)
   end)
 
-  -- Backstop: no corpses listed. Silent by design -- an empty pack is the normal state between
-  -- kills, and a warning here would fire constantly and teach the user to ignore the channel.
-  ataxiaTemp.corpseTimer = tempTimer(CORPSE_PROBE_TIMEOUT, corpseCleanup)
+  -- Backstop: no edible corpse listed (the trigger is still armed). Silent for the upkeep -- an empty
+  -- pack is the normal state between kills, and a warning here would fire constantly and teach the
+  -- user to ignore the channel. The emergency path passes `onNone` and is told.
+  ataxiaTemp.corpseTimer = tempTimer(CORPSE_PROBE_TIMEOUT, function()
+    local noneEaten = ataxiaTemp.corpseTrigger ~= nil
+    corpseCleanup()
+    if noneEaten and onNone then onNone() end
+  end)
 
   send("ii corpse", false)
   return true
@@ -248,24 +296,18 @@ function ataxia_carnivoreAte()
   corpseLearnCleanup()                       -- timer compares against this one
 end
 
--- Kill top-up for FAMINE when corpses are edible (v4.7.333). Fired on a KILL because that is
--- when a corpse exists AND the fight is ending. Healing Metabolism does not use it (v4.7.452):
--- its defence comes from the SATIATION skill alone (see the section below).
-function ataxia_carnivoreTopUp()
-  if not (mnemObligateCarnivore and mnemFamine) then return false end
-  return ataxia_carnivoreEat("famine upkeep")
-end
-
 -- FAMINE's top-up (v4.7.333, user: "we need to eat to full every room"). Called from the kill
--- trigger (340) on EVERY kill, beside the two boon paths. Does nothing unless the affix is up; the
--- throttles inside the feed (the horn's 20 s cooldown, the verify chain) keep a five-kill room
--- from feeding five times, but a feed can go out on any kill of the room, not only the last.
+-- trigger (340) on EVERY kill: a corpse exists then and the fight is ending. Does nothing unless the
+-- affix is up; the throttles inside the feed (the corpse's 45 s and the horn's 20 s cooldown, the
+-- verify chain) keep a five-kill room from feeding five times, but a feed can go out on any kill.
 --
--- Corpse-first is inherited from `ataxia_hornSatiate`, so with Obligate Carnivore this costs
--- nothing at all; without it, a horn charge per room is the price of not passing out.
+-- The feed is `ataxia_hornSatiate`: corpses only while Obligate Carnivore is held, else the horn.
+-- `ataxia_carnivoreTopUp` (v4.7.333 to vFOOD) ate a corpse on the same kill just before this; the
+-- corpse cooldown it stamped then made this call fall through to the horn (the live scrollback of
+-- 2026-12-11: a corpse and a turkey potpie on one kill). This one call now does both jobs.
 function ataxia_famineTopUp()
-  if not mnemFamine then return false end
-  return ataxia_hornSatiate("famine -- kill")
+  if not mnemFamine then return false, "no Famine" end
+  return ataxia_hornSatiate("famine -- kill", true)
 end
 
 -- Called by the hunger triggers. Kept separate from the feed itself so the "are we
@@ -274,7 +316,8 @@ end
 -- CORPSE FIRST while Obligate Carnivore is held (v4.7.294): it is free where a horn charge is one
 -- of six. `ataxia_carnivoreEat` is FORCED here -- this path only runs when the game has told us we
 -- are starving, and starvation ends in unconsciousness, so a throttle meant for upkeep must not
--- stand in front of an emergency.
+-- stand in front of an emergency. The horn feeds only when the `ii corpse` probe ends with no
+-- corpse eaten (none held, or every one inedible): the one case where the boon cannot feed us.
 --
 -- THE 5s RE-FIRE THROTTLE LIVES HERE (moved from trigger 374 in v4.7.303, so the observation
 -- path above it can stay unthrottled): the standing hunger lines can repeat, the corpse path is
@@ -285,8 +328,13 @@ function ataxia_hornOnHungry(state)
   local nowT = getEpoch()
   if (nowT - (tonumber(ataxiaTemp.starvingRespondAt) or 0)) < STARVING_RETRY then return false end
   ataxiaTemp.starvingRespondAt = nowT
-  if mnemObligateCarnivore and ataxia_carnivoreEat(state or "hungry", true) then return true end
-  return ataxia_hornFeed(state or "hungry")
+  local why = state or "hungry"
+  if mnemObligateCarnivore then
+    return ataxia_carnivoreEat(why, true, function()
+      ataxia_hornFeed(why .. " -- no edible corpse held")
+    end)
+  end
+  return ataxia_hornFeed(why)
 end
 
 -- ---------------------------------------------------------------------------
@@ -297,8 +345,8 @@ end
 -- The row `| Hunger : <state>` (trigger 374) is the only place the game prints the hunger WORD. SCORE
 -- and STAT both show it; we ask with STAT, because the maintainer's rule is that the package may send
 -- STAT itself but the STAT box is not gagged (kb/raw/players/mnemosyne-scaling-boons-2026-10-16.txt),
--- and a SCORE is about 45 rows. Below "utterly satiated" under Famine, we feed (corpse first, else the horn), then STAT
--- again (STAT, see below) `SATIATE_VERIFY` seconds later; a row still short feeds again, FORCED past the horn's 20s
+-- and a SCORE is about 45 rows. Below "utterly satiated" under Famine, we feed (corpses only with Obligate Carnivore, else the horn), then STAT
+-- again (STAT, see below) `SATIATE_VERIFY` seconds later; a row still short feeds again, FORCED past the feed's
 -- cooldown -- bounded at `SATIATE_MAX_CHAIN` per episode, so an empty horn, a refused eat or an
 -- unparseable row can never spend charges forever. The episode ends when the row reads "utterly
 -- satiated", or falls silent for `SATIATE_EPISODE_GAP`.
@@ -319,24 +367,37 @@ local function satiateVerifyCleanup()
   ataxiaTemp.satiateVerifyTimer = nil
 end
 
--- Upkeep feed under Famine. Returns true when something was sent.
-function ataxia_hornSatiate(state)
-  if not mnemFamine then return false end
+-- Upkeep feed under Famine. Returns true when something was sent, else false and the reason.
+--
+-- OBLIGATE CARNIVORE: CORPSES ONLY (the maintainer, 2026-12-11: "When we have the boon obligate
+-- carnivore we should just eat corpse to replenish."). While the boon is held the upkeep never
+-- probes the horn: a corpse the cooldown refuses is no feed now, and the next kill or verify tries
+-- again. Only the emergency path (ataxia_hornOnHungry) may still reach the horn, when no corpse is held.
+-- `fromKill` (ataxia_famineTopUp): a kill is no hunger reading, so it never forces past the corpse
+-- cooldown; only a reading that is still short (the verify STAT, ataxia_hungerSeen) does.
+function ataxia_hornSatiate(state, fromKill)
+  if not mnemFamine then return false, "no Famine" end
   ataxiaTemp = ataxiaTemp or {}
   local nowT = getEpoch()
   if (nowT - (tonumber(ataxiaTemp.satiateChainAt) or 0)) > SATIATE_EPISODE_GAP then
     ataxiaTemp.satiateChain = 0
   end
   local chain = tonumber(ataxiaTemp.satiateChain) or 0
-  if chain >= SATIATE_MAX_CHAIN then return false end
+  if chain >= SATIATE_MAX_CHAIN then
+    return false, "feed chain spent (" .. SATIATE_MAX_CHAIN .. " feeds this episode)"
+  end
 
   local reason = "satiation upkeep" .. (state and (" -- " .. tostring(state)) or "")
-  local fed = false
-  if mnemObligateCarnivore and ataxia_carnivoreEat(reason) then fed = true end
-  -- A chained feed forces past the horn's 20s cooldown: the verify comes back in SATIATE_VERIFY
-  -- seconds, and the chain bound is what keeps that safe.
-  if not fed then fed = ataxia_hornFeed(reason, chain > 0) end
-  if not fed then return false end
+  -- A chained feed forces past the cooldown (the horn's 20 s; the corpse's 45 s, but not on a kill):
+  -- the verify comes back in SATIATE_VERIFY seconds, and the chain bound is what keeps that safe.
+  local fed, why
+  if mnemObligateCarnivore then
+    fed, why = ataxia_carnivoreEat(reason, chain > 0 and not fromKill)
+    if not fed then return false, "Obligate Carnivore: " .. tostring(why) .. "; no horn while the boon is held" end
+  else
+    fed = ataxia_hornFeed(reason, chain > 0)
+    if not fed then return false, "the horn's 20 s cooldown" end
+  end
 
   ataxiaTemp.satiateChain, ataxiaTemp.satiateChainAt = chain + 1, nowT
   satiateVerifyCleanup()
@@ -374,7 +435,9 @@ function ataxia_hungerSeen(state)
      and mnemFamine and ataxiaBasher and ataxiaBasher.inMnemosyne == true then
     return "deferred", "mid-fight reading: the feed waits for the next kill"
   end
-  return ataxia_hornSatiate(state) and "upkeep" or false
+  local fed, why = ataxia_hornSatiate(state)
+  if fed then return "upkeep" end
+  return false, why
 end
 
 -- ---------------------------------------------------------------------------

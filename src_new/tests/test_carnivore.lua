@@ -212,31 +212,135 @@ end)
 
 describe("the kill top-up eats a corpse only under Famine (v4.7.452)", function()
   -- Healing Metabolism's defence is the SATIATION skill alone (ataxia_satiationTick), so the
-  -- kill top-up is Famine's alone: Obligate Carnivore + Famine.
+  -- kill top-up is Famine's alone. Since vFOOD it is one call, ataxia_famineTopUp.
   it("does not top up with only Obligate Carnivore", function()
     reset(); mnemObligateCarnivore = true
-    expect(ataxia_carnivoreTopUp()).toBeFalse()
+    expect(ataxia_famineTopUp()).toBeFalse()
     expect(#sent).toBe(0)
   end)
 
   it("does not top up with Carnivore + Healing Metabolism -- the skill path owns that pair", function()
     reset(); mnemObligateCarnivore, mnemHealingMetabolism = true, true
-    expect(ataxia_carnivoreTopUp()).toBeFalse()
+    expect(ataxia_famineTopUp()).toBeFalse()
     expect(#sent).toBe(0)
   end)
 
   it("tops up under Carnivore + Famine", function()
     reset(); mnemObligateCarnivore, mnemFamine = true, true
-    expect(ataxia_carnivoreTopUp()).toBeTrue()
+    expect(ataxia_famineTopUp()).toBeTrue()
     expect(sentAny("ii corpse")).toBeTrue()
   end)
 
   -- The top-up is upkeep, not an emergency: it must respect the throttle so a fast clearing pace
-  -- does not probe on every kill.
-  it("respects the throttle, unlike the starvation path", function()
+  -- does not probe on every kill -- also when the verify chain is open (a kill is no hunger reading).
+  it("respects the throttle on the next kill, unlike the starvation path", function()
     reset(); mnemObligateCarnivore, mnemFamine = true, true
-    expect(ataxia_carnivoreTopUp()).toBeTrue()
-    expect(ataxia_carnivoreTopUp()).toBeFalse()
+    expect(ataxia_famineTopUp()).toBeTrue()
+    expect(ataxiaTemp.satiateChain).toBe(1)
+    sent = {}
+    NOW = NOW + 2
+    expect(ataxia_famineTopUp()).toBeFalse()
+    expect(#sent).toBe(0)
+  end)
+end)
+
+-- THE MAINTAINER'S RULE (2026-12-11): "When we have the boon obligate carnivore we should just eat
+-- corpse to replenish." Seen live 2026-12-11, on ONE kill:
+--   (LEVI): Obligate Carnivore: eating the corpse of a ghostly deckhand (famine upkeep).
+--   (LEVI): Horn of plenty: eating a turkey potpie (satiation upkeep -- famine -- kill).
+-- The corpse top-up stamped the 45 s corpse cooldown, and the Famine upkeep on the same kill was
+-- refused by it and fell through to the horn.
+describe("Obligate Carnivore: the upkeep never uses the horn", function()
+  it("a corpse cooldown refusal on a kill is no feed, and says why", function()
+    reset(); mnemObligateCarnivore, mnemFamine = true, true
+    ataxiaTemp.corpseAteAt = NOW - 10       -- the same kill's corpse, just eaten
+    local ok, why = ataxia_famineTopUp()
+    expect(ok).toBeFalse()
+    expect(why).toBe("Obligate Carnivore: a corpse was eaten 10 s ago (cooldown 45 s); no horn while the boon is held")
+    expect(sentAny("probe horn")).toBeFalse()
+    expect(#sent).toBe(0)
+  end)
+
+  it("one kill sends one corpse probe and no horn probe", function()
+    reset(); mnemObligateCarnivore, mnemFamine = true, true
+    expect(ataxia_famineTopUp()).toBeTrue()
+    listCorpse("deckhand678602      ", "a ghostly deckhand")  -- the `ii corpse` row seen live 2026-12-11
+    expect(sentAny("eat deckhand678602")).toBeTrue()
+    expect(sentAny("probe horn")).toBeFalse()
+    expect(#sent).toBe(2)
+  end)
+
+  it("the hunger row's upkeep feeds from corpses only", function()
+    reset(); mnemObligateCarnivore, mnemFamine = true, true
+    ataxiaTemp.corpseAteAt = NOW - 10
+    local outcome, why = ataxia_hungerSeen("hungry")
+    expect(outcome).toBeFalse()
+    expect(why).toBe("Obligate Carnivore: a corpse was eaten 10 s ago (cooldown 45 s); no horn while the boon is held")
+    expect(#sent).toBe(0)
+  end)
+
+  it("a still-short verify reading forces the corpse eat past its cooldown", function()
+    reset(); mnemObligateCarnivore, mnemFamine = true, true
+    ataxiaTemp.corpseAteAt = NOW - 6
+    ataxiaTemp.satiateChain, ataxiaTemp.satiateChainAt = 1, NOW - 6
+    expect(ataxia_hungerSeen("hungry")).toBe("upkeep")
+    expect(sent[1]).toBe("ii corpse")
+    expect(sentAny("probe horn")).toBeFalse()
+  end)
+
+  it("the forcing stops at three feeds in an episode", function()
+    reset(); mnemObligateCarnivore, mnemFamine = true, true
+    ataxiaTemp.satiateChain, ataxiaTemp.satiateChainAt = 3, NOW - 6
+    local outcome, why = ataxia_hungerSeen("hungry")
+    expect(outcome).toBeFalse()
+    expect(why).toBe("feed chain spent (3 feeds this episode)")
+    expect(#sent).toBe(0)
+  end)
+end)
+
+-- The emergency keeps one way to the horn: when the corpse probe ends and no corpse went down.
+describe("Obligate Carnivore: starving with no edible corpse", function()
+  local timers, realTimer
+  local function withTimers()
+    timers, realTimer = {}, tempTimer
+    tempTimer = function(delay, fn) timers[#timers + 1] = { delay = delay, fn = fn }; return #timers end
+  end
+  local function fire(delay)
+    local due = {}
+    for i, t in ipairs(timers) do if t.delay == delay and t.fn then due[#due + 1] = t; timers[i] = { delay = -1 } end end
+    for _, t in ipairs(due) do t.fn() end
+  end
+
+  it("falls back to the horn when the probe lists no corpse", function()
+    reset(); mnemObligateCarnivore = true; withTimers()
+    expect(ataxia_hornOnHungry("starving to death")).toBeTrue()
+    expect(sent[1]).toBe("ii corpse")
+    expect(sentAny("probe horn")).toBeFalse()
+    fire(3)                                   -- the probe's backstop: nothing was listed
+    tempTimer = realTimer
+    expect(sentAny("probe horn")).toBeTrue()
+  end)
+
+  it("falls back to the horn when every corpse listed is inedible", function()
+    reset(); mnemObligateCarnivore = true; withTimers()
+    ataxia.mnemosyne = { run = { boss = "Giacinto, the Golden" } }
+    ataxia_hornOnHungry("famished")
+    listCorpse("giacinto612432 ", "Giacinto, the Golden")
+    fire(3)
+    tempTimer = realTimer
+    ataxia.mnemosyne = nil
+    expect(sentAny("eat giacinto")).toBeFalse()
+    expect(sentAny("probe horn")).toBeTrue()
+  end)
+
+  it("does not touch the horn when a corpse went down", function()
+    reset(); mnemObligateCarnivore = true; withTimers()
+    ataxia_hornOnHungry("ravenous")
+    listCorpse("deckhand678602      ", "a ghostly deckhand")
+    fire(3)
+    tempTimer = realTimer
+    expect(sentAny("eat deckhand678602")).toBeTrue()
+    expect(sentAny("probe horn")).toBeFalse()
   end)
 end)
 

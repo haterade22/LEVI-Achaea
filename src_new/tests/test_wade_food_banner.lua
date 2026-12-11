@@ -211,17 +211,20 @@ describe("the other signs", function()
   it("a probe that lists an item counts nothing", function()
     reset()
     ataxia_hornFeed("test", true)
+    -- Snapshot first: the listing's callback arms the take-line trigger (vFOOD), and a table may not
+    -- gain a key while `pairs` walks it.
+    local listing = {}
     for _, t in pairs(mock.active_triggers) do
-      if type(t.callback) == "function" then
-        matches = { '"loaf545957"            a small loaf of waybread', "loaf545957", "a small loaf of waybread" }
-        t.callback()
-        matches = nil
-      end
+      if type(t.callback) == "function" then listing[#listing + 1] = t.callback end
     end
-    for id, t in pairs(mock.active_timers) do
-      mock.active_timers[id] = nil
-      if t.callback then t.callback() end
+    for _, cb in ipairs(listing) do
+      matches = { '"loaf545957"            a small loaf of waybread', "loaf545957", "a small loaf of waybread" }
+      cb()
+      matches = nil
     end
+    local due = {}
+    for id, t in pairs(mock.active_timers) do due[#due + 1] = t; mock.active_timers[id] = nil end
+    for _, t in ipairs(due) do if t.callback then t.callback() end end
     expect(ataxiaTemp.foodTrouble).toBeNil()
   end)
 

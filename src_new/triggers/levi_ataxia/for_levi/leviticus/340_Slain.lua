@@ -55,13 +55,12 @@ if type(target) == "number" and ataxiaBasher.enabled then
 
 	-- Rage-Fuelled is armed by its own captured line (mnemosyne/137), not inferred from a kill.
 
-	-- OBLIGATE CARNIVORE + FAMINE: eat the corpse we have just been handed. A kill is the right
-	-- moment twice over -- a corpse exists, and the fight is ending rather than peaking.
-	-- Throttled inside `ataxia_carnivoreEat`. Healing Metabolism does not use the kill since
-	-- v4.7.452: its SATIATION skill + meal runs off gmcp.Char.Vitals (misc_scripts/022).
-	if ataxia_carnivoreTopUp then ataxia_carnivoreTopUp() end
 	-- FAMINE (v4.7.333): the affix feeds hunger off damage taken, so the upkeep runs on the room's
-	-- own clock rather than on a boon being held. No-op unless the affix is up.
+	-- own clock rather than on a boon being held. No-op unless the affix is up. A kill is the right
+	-- moment twice over -- a corpse exists, and the fight is ending rather than peaking. With
+	-- Obligate Carnivore it eats the corpse we have just been handed, never the horn (vFOOD; the
+	-- separate corpse top-up that ran before it is gone, misc_scripts/022). Healing Metabolism does
+	-- not use the kill since v4.7.452: its SATIATION skill runs off gmcp.Char.Vitals (022).
 	if ataxia_famineTopUp then ataxia_famineTopUp() end
 	-- ALCHEMIST EXTISPICY: dissect the rat corpse we were just handed (class_things/005).
 	if ataxia_extispicyOnKill then ataxia_extispicyOnKill(matches[2]) end

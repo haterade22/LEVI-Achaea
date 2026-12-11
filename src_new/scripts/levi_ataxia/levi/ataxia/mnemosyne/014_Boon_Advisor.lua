@@ -853,7 +853,8 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
 
   -- Resistances, relative to what we already resist.
   local allText = desc:gsub("[Ll]ose%s+%d+%%%s+resistance to all", "")
-  local all = allText:match("(%d+)%%%s+resistance to all")
+  -- Legacy of Giacinto says it another way: "your body to iron that resists an additional 5% damage" (010).
+  local all = allText:match("(%d+)%%%s+resistance to all") or allText:match("resists an additional (%d+)%% damage")
   if all then
     -- It covers our top types too, so it takes the same x3 (review 2026-12-07: else 10% physical alone outscored 10% to all).
     local base = tonumber(all) * W.resistAllPerPct

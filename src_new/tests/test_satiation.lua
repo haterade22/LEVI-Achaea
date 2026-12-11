@@ -28,12 +28,12 @@ ataxia.settings = ataxia.settings or {}
 ataxia.settings.separator = ";"
 ataxiaTemp = {}
 
-local sent, NOW, armed, timers, timerId = {}, 1000, nil, {}, 0
-local affs = {}
+local sent, NOW, armed, armedPattern, timers, timerId = {}, 1000, nil, nil, {}, 0
+local affs, echoes = {}, {}
 send = function(c) sent[#sent + 1] = c end
 getEpoch = function() return NOW end
-ataxiaEcho = function() end
-tempRegexTrigger = function(_, fn) armed = fn; return 1 end
+ataxiaEcho = function(t) echoes[#echoes + 1] = t end
+tempRegexTrigger = function(pattern, fn) armedPattern, armed = pattern, fn; return 1 end
 tempTimer = function(delay, fn) timerId = timerId + 1; timers[timerId] = { delay = delay, fn = fn }; return timerId end
 killTrigger = function() end
 killTimer = function(id) timers[id] = nil end
@@ -51,8 +51,8 @@ local function vitals(eq, mp, maxmp, hp)
 end
 
 local function reset()
-  sent, NOW, armed, timers, timerId = {}, 1000, nil, {}, 0
-  affs = {}
+  sent, NOW, armed, armedPattern, timers, timerId = {}, 1000, nil, nil, {}, 0
+  affs, echoes = {}, {}
   ataxiaTemp = {}
   ataxia.settings.satiationManaFloor, ataxia.settings.satiationHpAt = nil, nil
   ataxia.defences = {}
@@ -75,6 +75,23 @@ end
 local function listHorn(id, what)
   matches = { '"' .. id .. '"      ' .. what, id, what }
   armed()
+end
+
+-- A game line through the LAST armed temp trigger. The mock has no PCRE engine, so each armed pattern
+-- must be one of these, character for character, beside its Lua equivalent; a changed pattern fails here.
+local PCRE_AS_LUA = {
+  [ [[^"(\w+)"\s+(.+)$]] ] = '^"(%w+)"%s+(.+)$',
+  [ [[^You take (.+) from a horn of plenty\.$]] ] = "^You take (.+) from a horn of plenty%.$",
+}
+local function gameLine(line)
+  local lua = PCRE_AS_LUA[armedPattern]
+  if not lua then error("no Lua equivalent for the armed pattern " .. tostring(armedPattern)) end
+  local caps = { line:match(lua) }
+  if #caps == 0 then return false end
+  matches = { line }
+  for _, c in ipairs(caps) do matches[#matches + 1] = c end
+  armed()
+  return true
 end
 
 -- Fire pending timers (optionally only those of one delay); snapshot first, the mock's own rule.
@@ -259,12 +276,12 @@ describe("Famine upkeep -- the SCORE hunger row decides", function()
     expect(ataxiaTemp.hungerState).toBe("utterly satiated")
   end)
 
-  it("anything lower feeds off the horn -- probe, then get+eat the first item listed", function()
+  it("anything lower feeds off the horn -- probe, then get the first item listed", function()
     reset(); mnemFamine = true
     expect(ataxia_hungerSeen("hungry")).toBe("upkeep")
     expect(sentAny("probe horn")).toBeTrue()
     listHorn("loaf479025", "a small loaf of waybread")
-    expect(sentAny("get loaf479025 from horn;eat loaf479025")).toBeTrue()
+    expect(sent[#sent]).toBe("get loaf479025 from horn")
     expect(sentAny("satiation;")).toBeFalse()
   end)
 
@@ -377,9 +394,51 @@ describe("the Famine affix feeds on the room's clock, boon or no boon", function
   it("a kill under Famine takes a corpse even without Healing Metabolism", function()
     reset()
     mnemObligateCarnivore = true
-    expect(ataxia_carnivoreTopUp()).toBeFalse() -- Carnivore alone opens nothing
+    expect(ataxia_famineTopUp()).toBeFalse() -- Carnivore alone opens nothing
     mnemFamine = true
-    expect(ataxia_carnivoreTopUp()).toBeTrue()
+    expect(ataxia_famineTopUp()).toBeTrue()
+    expect(sentAny("ii corpse")).toBeTrue()
+  end)
+end)
+
+-- "What do you want to eat?" after a horn feed, seen live 2026-12-11. The horn listing (verbatim):
+--   "potpie516292"                          a turkey potpie
+--   (LEVI): Horn of plenty: eating a turkey potpie (satiation upkeep -- famine -- kill).
+--   ...
+--   What do you want to eat?
+-- `get;eat` went out together. On a kill we are off balance; the GET did not take the item (the same
+-- potpie was listed again at the next three feeds), so the EAT named an item we did not hold. When the
+-- take came, it came after balance returned:
+--   You take a turkey potpie from a horn of plenty.    (seen live 2026-12-11; also
+--   kb/raw/logs/2026-12-07_soldier-osterrych-death.txt:1370)
+describe("the horn's eat waits for the take line", function()
+  it("sends only the GET on the listing, and the EAT on the take line", function()
+    reset()
+    expect(ataxia_hornFeed("test", true)).toBeTrue()
+    expect(gameLine('"potpie516292"                          a turkey potpie')).toBeTrue()
+    expect(sent[#sent]).toBe("get potpie516292 from horn")
+    expect(sentAny("eat ")).toBeFalse()
+    expect(gameLine("You take a turkey potpie from a horn of plenty.")).toBeTrue()
+    expect(sent[#sent]).toBe("eat potpie516292")
+    expect(sentCount("eat ")).toBe(1)
+  end)
+
+  it("a take of another item eats nothing", function()
+    reset()
+    ataxia_hornFeed("test", true)
+    gameLine('"potpie516292"                          a turkey potpie')
+    gameLine("You take a smoked pork loin sandwich from a horn of plenty.")
+    expect(sentAny("eat ")).toBeFalse()
+  end)
+
+  it("no take line in 10 s: no eat, and the echo says why", function()
+    reset()
+    ataxia_hornFeed("test", true)
+    gameLine('"potpie516292"                          a turkey potpie')
+    echoes = {}
+    fireTimers(10)
+    expect(sentAny("eat ")).toBeFalse()
+    expect(echoes[1]).toBe("Horn of plenty: <red>a turkey potpie was not taken<reset> within 10 s -- not eating it (GET needs balance).")
   end)
 end)
 

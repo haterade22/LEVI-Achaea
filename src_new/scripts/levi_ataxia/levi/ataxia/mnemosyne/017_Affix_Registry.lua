@@ -53,7 +53,7 @@ local M = ataxia.mnemosyne
 M.AFFIX_REGISTRY = {
   ["Splinterbark"] = { does = "curing tree off for the ripple (004 onSplinterbarkSeen, trigger 017)" },
   ["Rimewrought"] = { does = "tattoos treated as dead, tree curing and tattoo keep-up off (004, trigger 096)" },
-  ["Famine"] = { does = "horn top-up on a kill (throttled), and a STAT hunger check every 40 s of damage taken in the tower (022 ataxia_famineHungerCheck, via basher/018); the sip clocks of the hit and run and the kite wait 1.25 x (022 ataxia_famineHealStretch); sips and potash count 0.8 (basher/018) (004 onFamineSeen, trigger 097)" },
+  ["Famine"] = { does = "food top-up on a kill: a corpse while Obligate Carnivore is held, never the horn; the horn without the boon (022 ataxia_hornSatiate, throttled); and a STAT hunger check every 40 s of damage taken in the tower (022 ataxia_famineHungerCheck, via basher/018); the sip clocks of the hit and run and the kite wait 1.25 x (022 ataxia_famineHealStretch); sips and potash count 0.8 (basher/018) (004 onFamineSeen, trigger 097)" },
   ["Haemophiliac"] = { does = "explorer waits for the bleed to clot and 90% HP after a room (008, trigger 029)" },
   ["Last Word"] = { does = "explorer waits for 90% HP after a room (008, triggers 056, 117); escape lines keep one explosion in reserve at 2+ denizens (009, trigger 118)" },
   ["Bravado"] = { does = "shields and barriers counted as useless; hit-and-run at 2 denizens (004, trigger 059)" },

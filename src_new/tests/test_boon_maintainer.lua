@@ -118,6 +118,15 @@ describe("014 maintainer rules", function()
     expect((M.bandOf(score("Test all loss"), ctx(), W))).toBe(1)
     M.BOON_SEED["Test all loss"] = nil
   end)
+  -- 010: "... transforming your body to iron that resists an additional 5% damage." No damage type is
+  -- named, so it is 5% to all damage, and a resistance gain is defence.
+  it("Legacy of Giacinto scores its 5% as resistance to all damage", function()
+    reset()
+    local r = score("Legacy of Giacinto")
+    expect(table.concat(r.effects, "|")).toBe("+5% all resistance")
+    expect(part(r, "+5% resistance to all damage") > 0).toBeTrue()
+    expect((M.bandOf(r, ctx(), W))).toBe(3)
+  end)
   it("the denial share, rather than rare rarity credit, keeps a small Fae effect below constitution", function()
     reset()
     local real = M.boonInfo

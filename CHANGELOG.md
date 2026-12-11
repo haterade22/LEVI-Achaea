@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-12-11 - vFOOD: Obligate Carnivore feeds from corpses only; the horn eats after the take line
+
+**What.**
+- With Obligate Carnivore held, the Famine upkeep (`ataxia_hornSatiate`, from a kill, the hunger row and the verify STAT) eats corpses only and never probes the horn. A corpse the 45 s cooldown refuses is no feed now, and the function returns false and the reason. A still-short verify reading forces the corpse eat past the cooldown, bounded by `SATIATE_MAX_CHAIN`; a kill never forces it.
+- The starvation path (`ataxia_hornOnHungry`) eats a corpse forced and falls back to the horn only when the `ii corpse` probe ends with no corpse eaten (none held, or every row inedible).
+- One kill makes one feed call: `ataxia_carnivoreTopUp` is gone and trigger 340 calls only `ataxia_famineTopUp`.
+- The horn feed sends `get <id> from horn`, then `eat <id>` on "You take <item> from a horn of plenty."; with no take line in 10 s it eats nothing and says so.
+- The Famine row of the affix registry says the corpse feeds with Obligate Carnivore, never the horn.
+- The boon advisor reads Legacy of Giacinto's "resists an additional 5% damage" as 5% resistance to all damage (a defence gain, band 3).
+
+**Why.** The maintainer (2026-12-11): "When we have the boon obligate carnivore we should just eat corpse to replenish." The live scrollback of 2026-12-11 showed a corpse AND a turkey potpie on one kill: `ataxia_carnivoreTopUp` stamped the corpse cooldown, and the Famine feed on the same kill was refused by it and fell through to the horn. The same scrollback showed "What do you want to eat?" after each horn feed on a kill: the GET went out off balance and did not take the item (the same potpie stayed in the horn through four feeds), so the EAT sent with it named an item we did not hold. Legacy of Giacinto scored no resistance because its text names no "resistance to all".
+
+**How.** `misc_scripts/022_Horn_Of_Plenty.lua` (`ataxia_carnivoreEat` returns a reason and takes an `onNone` callback for its probe backstop; `hornTakeThenEat`), `triggers/.../340_Slain.lua`, `mnemosyne/017_Affix_Registry.lua`, `mnemosyne/014_Boon_Advisor.lua`. Tests: `test_carnivore.lua`, `test_satiation.lua`, `test_boon_maintainer.lua`, `test_ui_limb_counter.lua`, `test_wade_food_banner.lua`. Docs: `.claude/projects/mnemosyne/00-reference-from-claude-md.md`, `kb/mechanics/balance-and-queueing.md` ("Taking from the horn needs balance"), `kb/mechanics/mnemosyne-affixes.md`. Live check 96.
+
 ## 2026-12-11 - v4.7.660: Clot the bleed before going back in or moving on
 
 **What.**
