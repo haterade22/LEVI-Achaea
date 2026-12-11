@@ -273,7 +273,7 @@ describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line"
     ataxiaBasher.lastStandRelease = 80
     expect(S.escapeLine()).toBe(65)                               -- min(71, 80 - 15)
     ataxiaBasher.lastStandRelease = 60
-    expect(S.escapeLine()).toBe(51)                               -- the cap never lowers the plain line
+    expect(S.escapeLine()).toBe(45)                               -- v4.7.663: max(35 saved, 60 - 15); the additions stop there too
     ataxiaBasher.lastStandRelease = nil
     ataxia.vitals.hp, ataxia.vitals.hpp, gmcp.Char.Vitals.hp = 7150, 55, 7150
     expect(ataxiaBasher_lastStand(55)).toBe("shield")
@@ -283,6 +283,27 @@ describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line"
     expect(ataxiaBasher_lastStand(70)).toBeNil()                  -- released at 70, and no new stand
     expect(ataxiaTemp.lastStandAt).toBeNil()
     expect(echoCount("LAST STAND: ")).toBe(1)
+  end)
+
+  -- v4.7.663: the same loop without the boon. Hidden health raises the line to 50, Last Word adds 16 at 13,000 health.
+  it("without the boon, hidden health plus Last Word stays 15 points under the release; the saved line is never lowered", function()
+    reset()
+    ataxia.vitals.maxhp, gmcp.Char.Vitals.maxhp = 13000, 13000
+    mnemLastWord = true
+    mnemNemuritoaure = false
+    ataxia.denizensHere = { [679527] = SHIPMATE, [679682] = SHIPMATE }
+    local hidden = ataxia_healthHidden
+    ataxia_healthHidden = function() return true end
+    local ok, err = pcall(function()
+      expect(S.escapeLine()).toBe(55)                             -- min(50 + 16, 70 - 15)
+      local s = S._cfg()
+      local keep = s.escapeAt
+      s.escapeAt = 60
+      expect(S.escapeLine()).toBe(60)                             -- a saved 60 stays 60: max(60, 55)
+      s.escapeAt = keep
+    end)
+    ataxia_healthHidden = hidden
+    assert(ok, err)
   end)
 end)
 

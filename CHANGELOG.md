@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-12-11 - v4.7.663: The escape line stays under the last stand's release with hidden health and Last Word
+
+**What.** While our health is hidden (the escape line is at least 50%) and we hold Last Word (the line adds one explosion, 16 points at 13,000 health), the escape line was 66%, and a larger explosion took it to the last stand's release line (70%). Now the additions to the saved line stop at the release line minus 15 points: 50 + 16 becomes 55. The saved `escapeAt` is never lowered.
+
+**Why.** The last stand starts at the escape line and ends at the release line with no cooldown. At or near the release it ended and started again on every prompt (`cq all` and `touch shield` each time), and a band of a few points is crossed by one sip. The review of v4.7.662 found this for Echo of Nemuritoaure and fixed it there; this is the same loop without that boon.
+
+**How.** `escapeLines()` in `mnemosyne/009_Swarm_Tactics.lua` caps the plain line at `max(saved escapeAt, lastStandRelease - 15)`. Test: `test_nightmare_2026_12_11.lua`, "without the boon, hidden health plus Last Word stays 15 points under the release" (fails without the cap). Doc: `.claude/projects/basher/05-safety-systems.md`, "The escape line".
+
 ## 2026-12-11 - v4.7.662: A better plan to beat nightmares
 
 **What.**

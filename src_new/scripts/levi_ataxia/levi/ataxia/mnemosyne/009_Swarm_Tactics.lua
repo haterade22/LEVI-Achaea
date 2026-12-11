@@ -527,6 +527,10 @@ S.HIDDEN_ESCAPE_AT = nil
 -- above release - NEMURITOAURE_RELEASE_MARGIN (15 points: 70 - 15 = 55, the line itself at the default release; 15% is
 -- 2,713 of our 18,086 health, near one elixir sip of about 3,200, so a stand that starts gets about a sip of healing
 -- before it lets go). The cap only limits the raise: the line is never below what it is without the boon.
+-- THE PLAIN LINE HAS THE SAME BAND (v4.7.663): the hidden-health line (50) plus one Last Word explosion (16) is 66,
+-- 4 points under the release, and a higher boomPct reached it -- the same start/end loop without the boon. So the
+-- ADDITIONS to the saved line (the hidden-health raise, the explosion) stop at release - the margin too; the saved
+-- `escapeAt` itself is never lowered (a maintainer's own setting).
 --
 -- WHEN WE HOLD IT (review of v4.7.662). The flag `mnemNemuritoaure` (004 M.BOON_FLAGS): set by the verified claim, a
 -- combo reward and the BOONS list in the tower (trigger 013); set to FALSE at run start and at the confirmed run end
@@ -550,9 +554,10 @@ local function escapeLines()
   if ataxia_healthHidden and ataxia_healthHidden() then
     at = math.max(at, HIDDEN_ESCAPE_AT)
   end
-  local plain = at + boomPct()
-  if not nemuritoaureHeld() then return plain, nil end
   local release = tonumber(ataxiaBasher and ataxiaBasher.lastStandRelease) or 70
+  local saved = tonumber(S._cfg().escapeAt) or 35
+  local plain = math.min(at + boomPct(), math.max(saved, release - NEMURITOAURE_RELEASE_MARGIN))
+  if not nemuritoaureHeld() then return plain, nil end
   local raised = math.min(NEMURITOAURE_ESCAPE_AT + boomPct(), release - NEMURITOAURE_RELEASE_MARGIN)
   if raised <= plain then return plain, nil end
   return plain, raised
