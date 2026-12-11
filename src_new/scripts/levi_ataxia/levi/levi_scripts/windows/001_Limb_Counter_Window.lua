@@ -323,6 +323,58 @@ end
 -- What the basher or the explorer is doing now: (word, rgb, detail) or nil. First match wins. Every read is
 -- nil-safe: the panel draws on every prompt. Sources: ataxiaTemp.mnemOut.stage (mnemosyne/009:4194,4206),
 -- ataxiaTemp.magiKite.phase (mnemosyne/018:634), ataxia.mnemosyne.swarm._hitRun and .state (009:142,1178).
+-- THE WADE SECTION (the maintainer, 2026-12-11: "give me the wade level, lives, rerolls (boons), time
+-- remaining and ongoing effects" in the empty space under the Mob bar). Inside the tower only. Every
+-- figure is the game's own WADE STATUS row, as the parsers keep it (mnemosyne/004, 017, trigger 123):
+-- ripple M.run.ripple, lives M.run.lives, rerolls M.run.rerolls (also the boon screen footer), stilled
+-- time M.run.stilled.raw, effects the affix names of THIS ripple (ataxiaTemp.mnemAffixes). A figure
+-- the game has not sent yet shows "?", never a guess. The last life is said with LAST in DANGER text
+-- (style manual section 4, "A value with its own limit").
+function tarc.wadeRows()
+  local M = ataxia and ataxia.mnemosyne
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return nil, "not in the tower" end
+  if type(M) ~= "table" or type(M.run) ~= "table" then return nil, "no Mnemosyne run state" end
+  local run = M.run
+  local function num(v) v = tonumber(v); return v and tostring(math.floor(v)) or "?" end
+  local stilled = type(run.stilled) == "table" and run.stilled.raw or nil
+  local effects = {}
+  for name in pairs((ataxiaTemp and ataxiaTemp.mnemAffixes) or {}) do
+    if type(name) == "string" and name ~= "" then effects[#effects + 1] = name end
+  end
+  table.sort(effects)
+  return {
+    ripple = num(run.ripple), lives = num(run.lives), last = tonumber(run.lives) == 1,
+    rerolls = num(run.rerolls), stilled = stilled and tostring(stilled) or "?", effects = effects,
+  }
+end
+
+local function _wadeSection()
+  local w = tarc.wadeRows()
+  if not w then return end
+  tarc:cecho("\n")
+  tarc:decho(_tableHead("WADE", "ripple " .. w.ripple) .. "\n")
+  tarc:decho(_kvRow("Ripple", w.ripple) .. "\n")
+  if w.last then
+    tarc:decho(_tableRow({
+      { string.format(" %-7s", "Lives"), _rgbTriple(S.HUD.label) },
+      { string.format("%9s", w.lives), _rgbTriple(S.HUD.value) },
+      { "  LAST", DANGER_RGB },
+    }) .. "\n")
+  else
+    tarc:decho(_kvRow("Lives", w.lives) .. "\n")
+  end
+  tarc:decho(_kvRow("Rerolls", w.rerolls) .. "\n")
+  tarc:decho(_kvRow("Stilled", w.stilled, "left") .. "\n")
+  tarc:cecho("\n")
+  tarc:decho(_tableHead("EFFECTS", tostring(#w.effects)) .. "\n")
+  if #w.effects == 0 then
+    tarc:decho(_tableRow({ { " none seen yet (WADE STATUS)", _rgbTriple(S.HUD.label) } }) .. "\n")
+  end
+  for _, name in ipairs(w.effects) do
+    tarc:decho(_tableRow({ { " " .. name, _rgbTriple(S.HUD.value) } }) .. "\n")
+  end
+end
+
 function tarc.doing()
   local danger = _hex("danger", {255, 96, 96})
   local caution = _hex("caution", {255, 176, 0})
@@ -755,6 +807,13 @@ function tarc.write()
         tarc:decho(_unknownBar("Mob") .. "\n")
       end
     end
+
+  -- The wade, under the Mob bar (inside the tower only). A fault here must not cost the panel.
+  local okWade, wadeErr = pcall(_wadeSection)
+  if not okWade and not tarc._wadeErrSaid then
+    tarc._wadeErrSaid = true
+    cecho("\n(LEVI): Limb Counter -- the WADE section failed: " .. tostring(wadeErr) .. "\n")
+  end
 
   -- Last thing in every render: push what we just wrote to the top of the window.
   tarc:padToTop()

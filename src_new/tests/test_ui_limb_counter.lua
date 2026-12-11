@@ -478,6 +478,75 @@ describe("Limb Counter window: the class rows keep the role words of the manual"
   end)
 end)
 
+describe("Limb Counter window: the WADE section (2026-12-11)", function()
+  -- The game's WADE STATUS of 2026-12-11 12:28 (the maintainer's screenshot): ripple 22, lives 3, rerolls 2,
+  -- stilled 48 hours, effects Prey, Mindworm, Iceproof.
+  local function wadeWorld(run, affixes)
+    world()
+    ataxiaBasher.inMnemosyne = true
+    ataxia.mnemosyne = { run = run }
+    ataxiaTemp.mnemAffixes = affixes
+  end
+  local function text() return (stream("decho"):gsub("<[%d,:]+>", ""):gsub("<r>", "")) end
+
+  it("shows ripple, lives, rerolls, stilled time and each effect of the ripple, sorted", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 22, lives = 3, rerolls = 2, stilled = { raw = "48 hours", secs = 172800 } },
+      { Prey = "All denizens are trackers.", Mindworm = "x", Iceproof = "y" })
+    draw()
+    local t = text()
+    expect(t).toContain(" WADE")
+    expect(t).toContain("ripple 22 ")
+    expect(t).toContain(" Ripple        22")
+    expect(t).toContain(" Lives          3")
+    expect(t).toContain(" Rerolls        2")
+    expect(t).toContain(" Stilled 48 hours  left")
+    expect(t).toContain(" EFFECTS")
+    local i, m, p = t:find(" Iceproof", 1, true), t:find(" Mindworm", 1, true), t:find(" Prey", 1, true)
+    expect(i ~= nil and m ~= nil and p ~= nil and i < m and m < p).toBeTrue()
+  end)
+
+  it("the last life says LAST in DANGER text", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 40, lives = 1, rerolls = 0 }, {})
+    draw()
+    expect(stream("decho")).toContain("<255,96,96:")
+    expect(text()).toContain(" Lives          1  LAST")
+  end)
+
+  it("a figure the game has not sent shows ?, and no effects say so", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 3 }, {})
+    draw()
+    local t = text()
+    expect(t).toContain(" Lives          ?")
+    expect(t).toContain(" Rerolls        ?")
+    expect(t).toContain(" Stilled        ?  left")
+    expect(t).toContain(" none seen yet (WADE STATUS)")
+  end)
+
+  it("outside the tower there is no WADE section", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 22, lives = 3 }, { Prey = "x" })
+    ataxiaBasher.inMnemosyne = false
+    draw()
+    expect(text():find(" WADE", 1, true)).toBeNil()
+    local rows, why = tarc.wadeRows()
+    expect(rows).toBeNil()
+    expect(why).toBe("not in the tower")
+  end)
+
+  it("the WADE STATUS Rerolls row sets M.run.rerolls (trigger 123)", function()
+    ataxia = { mnemosyne = { run = {} } }
+    local M = ataxia.mnemosyne
+    matches = { "Rerolls:   2", "Rerolls", "2" }
+    ataxiaWades = nil
+    dofile("src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/123_Wade_Difficulty.lua")
+    expect(M.run.rerolls).toBe(2)
+    matches = nil
+  end)
+end)
+
 describe("Limb Counter window: no style module", function()
   it("draws nothing and says why once, with no error", function()
     resetCalls(); load(false); world()

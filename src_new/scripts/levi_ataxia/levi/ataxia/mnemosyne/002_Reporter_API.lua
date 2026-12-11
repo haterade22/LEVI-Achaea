@@ -74,6 +74,7 @@ function M._resetRun()
   M.run.lives = nil
   M.run.waveProgress = nil
   M.run.stilled = nil -- Stilled time remaining (2026-11-30): per RUN, like lives
+  M.run.rerolls = nil -- Rerolls left (WADE STATUS, the boon screen footer): per RUN, the HUD's WADE section
   -- The boon bands trial's arm (014 M.bandRankOn): per wade. A paused climb gets it back from `history.climb` (007).
   M.run.bandRank, M.run.bandRankRun, M.run.bandRankSaid = nil, nil, nil
   -- Rerolls are counted per BOON SCREEN, and the count is inferred (see M._rerollBump in

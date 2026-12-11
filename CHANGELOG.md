@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-11 - v4.7.653: The wade in the Limb Counter panel
+
+**What.**
+- Inside the Mnemosyne tower, the Limb Counter panel shows two framed tables under the Mob bar: **WADE** (ripple, lives, rerolls, stilled time) and **EFFECTS** (the affixes of this ripple, sorted). The figures are the game's own WADE STATUS rows; a row the game has not sent shows `?`. On the last life the Lives row says `LAST` in DANGER text.
+- Rerolls left are now kept per run on `M.run.rerolls`, from the WADE STATUS `Rerolls:` row (trigger 123) and the boon screen footer (`M.onRerollsRemaining`). Before, the status row went only to the wade log.
+- A fault in the section is said once and does not stop the rest of the panel.
+
+**Why.** The maintainer (2026-12-11): "give me the wade level, lives, rerolls (boons), time remaining and ongoing effects" in the empty space of the panel, so the WADE STATUS block need not be read in the scroll.
+
+**How.** `tarc.wadeRows()` and `_wadeSection()` in `windows/001_Limb_Counter_Window.lua`, with the panel's own `_tableHead`/`_kvRow` helpers (style manual section 4, framed table). Tests: `test_ui_limb_counter.lua`, "the WADE section". Live check: `docs/live-checks.md` row 89.
+
+---
+
 ## 2026-12-10 - v4.7.652: Wade log: pool lows, Tireless refill, max pool at each stat claim
 
 **What.**

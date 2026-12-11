@@ -2149,6 +2149,11 @@ end
 -- `BOON REROLL to discard these options and see new ones (1 remaining).` (trigger mnemosyne/094)
 function M.onRerollsRemaining(n)
   M._rerollsLeft = tonumber(n)
+  -- The same count as WADE STATUS "Rerolls:", newer: the HUD's WADE section reads M.run.rerolls.
+  if M._rerollsLeft then
+    M.run = M.run or {}
+    M.run.rerolls = M._rerollsLeft
+  end
 end
 
 local function reasons(r, k)

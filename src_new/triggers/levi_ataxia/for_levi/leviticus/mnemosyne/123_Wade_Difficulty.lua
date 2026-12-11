@@ -39,3 +39,9 @@ patterns:
 --   Denizen speed increased by:   7
 -- The recorder keeps them only inside the tower.
 if ataxiaWades then ataxiaWades.onStatusRow(matches[2], matches[3]) end
+-- Rerolls left, for the HUD's WADE section (Limb Counter window): per run, like lives.
+local M = ataxia and ataxia.mnemosyne
+if matches[2] == "Rerolls" and M and tonumber(matches[3]) then
+  M.run = M.run or {}
+  M.run.rerolls = tonumber(matches[3])
+end
