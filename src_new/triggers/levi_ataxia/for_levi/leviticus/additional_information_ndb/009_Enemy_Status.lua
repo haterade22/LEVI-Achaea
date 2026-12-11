@@ -37,4 +37,5 @@ patterns:
 
 -- "She is an enemy of your city." (yellow; HONOURS since 2026-12-11). The game names
 -- house, city and/or order; we keep its words as they are.
+if not ataxiaNDB._honoursPerson then return end -- only an HONOURS the NDB asked for
 ataxiaNDB._enemyOf = matches[3]

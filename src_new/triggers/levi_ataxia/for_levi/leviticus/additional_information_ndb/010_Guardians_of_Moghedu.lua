@@ -37,4 +37,5 @@ patterns:
 
 -- The exact line is not captured yet (docs/live-checks.md). Any HONOURS line that names
 -- the clan marks the person.
+if not ataxiaNDB._honoursPerson then return end -- only an HONOURS the NDB asked for
 ataxiaNDB._moghedu = true

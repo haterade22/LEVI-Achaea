@@ -6,7 +6,8 @@
 
 **What.**
 - Four triggers in `Additional Information NDB` read the lines that HONOURS shows since 2026-12-11: the class ("She is a member of the Depthswalker class."), the elemental allegiance ("She is sworn to Air, with the rank of Prime Minister."), the enemy status ("She is an enemy of your city.") and a line that names the Guardians of Moghedu. The prompt trigger `Close Capturing` writes them into the record: `class`, `element`, `elementRank`, `enemyOf`, `moghedu`. A field that the next HONOURS no longer shows is removed, as the mark and Dauntless are.
-- A class from HONOURS that differs from the record replaces it, with an echo. Every dragon is stored as `Dragon` (`ataxiaNDB_honoursClass`), as the class lists of `an` keep it.
+- A class from HONOURS that differs from the record replaces it, with an echo. HONOURS and the API answer use one spelling (`ataxiaNDB_honoursClass`), the one the class lists of `an` use: every dragon is `Dragon`, an elemental lord is `Airlord`, `Earthlord`, `Firelord` or `Waterlord`. A blank class in an API answer keeps the class we have; before, it became `Unknown`.
+- The new triggers write only for the person that the NDB asked about. The prompt that closes the capture writes nothing when that person is gone (the 3 s timer of the API answer can clear it), and still switches the group off; before, it stopped with an error and left the group on. The 8 s timeout of `an refresh` clears the new fields too.
 - An API answer that comes after the HONOURS keeps the HONOURS fields (`ataxiaNDB_HONOURS_FIELDS`); before, it built a new record and would erase them.
 - `an who` (the player card) shows the element, the enemy status and the clan.
 

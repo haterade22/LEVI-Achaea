@@ -11,10 +11,16 @@ local _saved = {
   isMark = ataxiaNDB_isMark, armyRank = ataxiaNDB_armyRank, isDauntless = ataxiaNDB_isDauntless,
   exists = ataxiaNDB_Exists, getClass = ataxiaNDB_getClass, getCit = ataxiaNDB_getCitizenship,
   done = ataxiaNDB_onHonoursCaptureComplete, Success = ataxiaNDB_Success, yajl = yajl,
+  more = {},
   enableTrigger = enableTrigger,
   selectString = selectString, fg = fg, resetFormat = resetFormat,
 }
 
+-- Every global that 003 and 006 define, so the shared Lua state gets each one back.
+local DEFINED = { "ataxiaNDB_isEnemy", "ataxiaNDB_getHouse", "ataxiaNDB_getColour", "ataxiaNDB_isCitizenOf",
+  "ataxiaNDB_Remove", "ataxiaNDB_SortOnline", "ataxiaNDB_drainHonoursQueue", "ataxiaNDB_processRefreshQueue",
+  "tempTimer", "send", "disableTrigger" }
+for _, k in ipairs(DEFINED) do _saved.more[k] = _G[k] end
 ataxiaNDB = { players = {}, highlighting = {} }
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/ataxia_ndb/003_ataxiaNDB_API.lua")
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/ataxia_ndb/006_ataxiaNDB_Success.lua")
@@ -142,6 +148,7 @@ describe("NDB: the HONOURS lines of 2026-12-11", function()
     local p = ataxiaNDB.players.Akri
     expect(p.enemyOf).toBe(nil)
     expect(p.element).toBe(nil)
+    expect(p.elementRank).toBe(nil)
     expect(p.moghedu).toBe(nil)
     expect(p.class).toBe("Depthswalker")   -- no class line: the class stays
   end)
@@ -163,10 +170,57 @@ describe("NDB: the HONOURS lines of 2026-12-11", function()
     expect(ataxiaNDB.players.Akri.class).toBe("Monk")
   end)
 
-  it("ataxiaNDB_honoursClass: dragons are Dragon, other words capitalised", function()
+  it("the mark line is not a class line, and the ruling-council line is no line of ours", function()
+    -- kb/raw/live/honours-2026-12-11.txt, Proficy
+    ataxiaNDB._honoursPerson = "Proficy"
+    expect(fire(ADD .. "007_Player_Class.lua", "He is a member of the Quisalis Mark.")).toBe(false)
+    local council = "He is a member of the ruling council of Mhaldor, with the title of Viceroy."
+    for _, f in ipairs({ "007_Player_Class.lua", "008_Elemental_Allegiance.lua", "009_Enemy_Status.lua",
+                         "010_Guardians_of_Moghedu.lua" }) do
+      expect(fire(ADD .. f, council)).toBe(false)
+    end
+    ataxiaNDB._honoursPerson = nil
+  end)
+
+  it("with no person, the new triggers write nothing and the prompt only cleans up", function()
+    ataxiaNDB.players = { Akri = { name = "Akri", class = "Monk" } }
+    ataxiaNDB._honoursPerson = nil
+    ataxiaNDB._class, ataxiaNDB._element, ataxiaNDB._enemyOf, ataxiaNDB._moghedu = nil, nil, nil, nil
+    fire(ADD .. "007_Player_Class.lua", AKRI[8])
+    fire(ADD .. "008_Elemental_Allegiance.lua", AKRI[9])
+    fire(ADD .. "009_Enemy_Status.lua", AKRI[5])
+    expect(ataxiaNDB._class).toBe(nil)
+    expect(ataxiaNDB._element).toBe(nil)
+    expect(ataxiaNDB._enemyOf).toBe(nil)
+    ataxiaNDB._armyRank, ataxiaNDB._dauntless = nil, true   -- the state a 3 s timer leaves
+    local off = {}
+    local savedDisable = disableTrigger
+    disableTrigger = function(n) off[n] = true; return true end
+    prompt()
+    disableTrigger = savedDisable
+    expect(off["Additional Information NDB"]).toBe(true)
+    expect(ataxiaNDB._dauntless).toBe(nil)
+    expect(ataxiaNDB.players.Akri.class).toBe("Monk")
+  end)
+
+  it("745 clears what an earlier HONOURS left, before the new screen", function()
+    ataxiaNDB.players = { Akri = { name = "Akri", city = "Cyrene", class = "Depthswalker" } }
+    ataxiaNDB._class, ataxiaNDB._element, ataxiaNDB._elementRank = "Monk", "Fire", "Elder"
+    ataxiaNDB._enemyOf, ataxiaNDB._moghedu = "house", true
+    honours("Akri", { "Akri (female Siren).", "She is a Peer in Cyrene." })
+    local p = ataxiaNDB.players.Akri
+    expect(p.class).toBe("Depthswalker")
+    expect(p.element).toBe(nil)
+    expect(p.enemyOf).toBe(nil)
+    expect(p.moghedu).toBe(nil)
+  end)
+
+  it("ataxiaNDB_honoursClass: dragons are Dragon, lords as the class lists, other words capitalised", function()
     expect(ataxiaNDB_honoursClass("Silver Dragon")).toBe("Dragon")
     expect(ataxiaNDB_honoursClass("Dragon")).toBe("Dragon")
-    expect(ataxiaNDB_honoursClass("earth Elemental Lord")).toBe("Earth Elemental Lord")
+    expect(ataxiaNDB_honoursClass("earth Elemental Lord")).toBe("Earthlord")   -- GMCP spelling (movement aliases)
+    expect(ataxiaNDB_honoursClass("Air Elemental Lord")).toBe("Airlord")
+    expect(ataxiaNDB_honoursClass("silver dragon")).toBe("Dragon")
     expect(ataxiaNDB_honoursClass("Depthswalker")).toBe("Depthswalker")
     expect(ataxiaNDB_honoursClass("")).toBe(nil)
   end)
@@ -185,6 +239,25 @@ describe("NDB: the HONOURS lines of 2026-12-11", function()
     expect(p.elementRank).toBe("Prime Minister")
     expect(p.enemyOf).toBe("city")
     expect(p.level).toBe(80)
+    expect(p.class).toBe("Depthswalker")
+  end)
+
+  it("an API answer: a blank class keeps the class we have, a dragon is Dragon", function()
+    local function api(class)
+      local path = os.tmpname() .. "_ataxiaNDB_Akri.json"
+      local f = assert(io.open(path, "w")); f:write("{}\n"); f:close()
+      yajl = { to_value = function() return { name = "Akri", city = "cyrene", class = class,
+        house = "none", level = "80", xp_rank = "83", player_kills = "10" } end }
+      ataxiaNDB_Success(nil, path)
+      os.remove(path)
+      return ataxiaNDB.players.Akri.class
+    end
+    ataxiaNDB.players = { Akri = { name = "Akri", class = "Dragon" } }
+    expect(api("")).toBe("Dragon")
+    expect(api(nil)).toBe("Dragon")
+    expect(api("silver dragon")).toBe("Dragon")
+    ataxiaNDB.players = {}
+    expect(api(nil)).toBe("Unknown")
   end)
 end)
 
@@ -195,3 +268,4 @@ ataxiaNDB_Exists, ataxiaNDB_getClass, ataxiaNDB_getCitizenship = _saved.exists, 
 ataxiaNDB_onHonoursCaptureComplete, ataxiaNDB_Success, yajl = _saved.done, _saved.Success, _saved.yajl
 selectString, fg, resetFormat = _saved.selectString, _saved.fg, _saved.resetFormat
 enableTrigger = _saved.enableTrigger
+for _, k in ipairs(DEFINED) do _G[k] = _saved.more[k] end

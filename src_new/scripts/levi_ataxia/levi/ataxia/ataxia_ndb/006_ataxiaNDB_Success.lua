@@ -50,7 +50,10 @@ function ataxiaNDB_Success(_, filepath)
 	local house = t.house and t.house:title() or "Unknown"
 	local xp_rank = tonumber(t.xp_rank) or 0
 	local city = t.city and t.city:title() or "Unknown"
-	local class = t.class and t.class:title() or "Unknown"
+	local old = ataxiaNDB.players[name]
+	-- One spelling for HONOURS and the API (003 ataxiaNDB_honoursClass). A blank API class keeps the
+	-- class we already have (from HONOURS or class detection), not "Unknown".
+	local class = ataxiaNDB_honoursClass(t.class) or (type(old) == "table" and old.class) or "Unknown"
 	local level = tonumber(t.level) or 0
 	local pks = tonumber(t.player_kills) or 0
 
@@ -59,7 +62,6 @@ function ataxiaNDB_Success(_, filepath)
 	local aRank = ataxiaNDB_armyRank(name)
 	local isDauntless = ataxiaNDB_isDauntless(name)
 
-	local old = ataxiaNDB.players[name]
 	ataxiaNDB.players[name] = {
 		name = name,
 		title = title,
@@ -193,6 +195,8 @@ function ataxiaNDB_processRefreshQueue()
 			ataxiaNDB._armyRank = nil
 			ataxiaNDB._mark = nil
 			ataxiaNDB._dauntless = nil
+			ataxiaNDB._class, ataxiaNDB._element, ataxiaNDB._elementRank = nil, nil, nil
+			ataxiaNDB._enemyOf, ataxiaNDB._moghedu = nil, nil
 			getNDBCity = nil
 			disableTrigger("Get Player Information")
 			disableTrigger("Additional Information NDB")

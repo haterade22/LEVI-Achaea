@@ -36,5 +36,6 @@ patterns:
 ]]--
 
 -- "She is sworn to Air, with the rank of Prime Minister." (HONOURS since 2026-12-11)
+if not ataxiaNDB._honoursPerson then return end -- only an HONOURS the NDB asked for
 ataxiaNDB._element = matches[3]:title()
 ataxiaNDB._elementRank = matches[4]

@@ -47,18 +47,25 @@ function ataxiaNDB_getColour(name)
   end
 end
 
--- The class word of an HONOURS line ("member of the Silver Dragon class") in the form the
--- database keeps: "Dragon" for every dragon (as the class lists in aliases 186-190), and
--- each other word capitalised ("Depthswalker", "Earth Elemental Lord").
+-- A class name from HONOURS ("member of the Silver Dragon class") or from the API, in the
+-- spelling that the class lists use (aliases 186-190, 005 an online, the setup wizard):
+-- "Dragon" for every dragon, "Airlord"/"Earthlord"/"Firelord"/"Waterlord" for an elemental
+-- lord (GMCP writes "earth Elemental Lord"), every other word capitalised ("Depthswalker").
 function ataxiaNDB_honoursClass(text)
-  if type(text) ~= "string" or text == "" then return nil end
-  if text:lower():find("dragon", 1, true) then return "Dragon" end
-  return (text:lower():gsub("(%a)(%a*)", function(a, b) return a:upper() .. b end))
+  if type(text) ~= "string" or text:match("^%s*$") then return nil end
+  local low = text:lower()
+  if low:find("dragon", 1, true) then return "Dragon" end
+  for _, e in ipairs({ "air", "earth", "fire", "water" }) do
+    if low:match("^%s*" .. e .. "%s*elemental") or low:match("^%s*" .. e .. "%s*lord") then
+      return e:sub(1, 1):upper() .. e:sub(2) .. "lord"
+    end
+  end
+  return (low:gsub("(%a)(%a*)", function(a, b) return a:upper() .. b end))
 end
 
 -- The HONOURS fields that the API answer does not carry. 006 Success copies them into
 -- the new record, so an API answer after an HONOURS does not erase them.
-ataxiaNDB_HONOURS_FIELDS = { "element", "elementRank", "enemyOf", "moghedu", "honoursClass" }
+ataxiaNDB_HONOURS_FIELDS = { "element", "elementRank", "enemyOf", "moghedu" }
 
 function ataxiaNDB_getClass(name)
   if not ataxiaNDB_Exists(name) then return "Unknown" end

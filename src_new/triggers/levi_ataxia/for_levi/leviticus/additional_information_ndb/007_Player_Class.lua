@@ -38,4 +38,5 @@ patterns:
 -- HONOURS names the class since 2026-12-11, also a race class (Dragon, Elemental Lord).
 -- 002 Close Capturing writes it. The ataxiaNDB API answer (006 Success) can come later and
 -- replace the record; it keeps the HONOURS fields (kb/raw/live/honours-2026-12-11.txt).
+if not ataxiaNDB._honoursPerson then return end -- only an HONOURS the NDB asked for
 ataxiaNDB._class = ataxiaNDB_honoursClass(matches[3])
