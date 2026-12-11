@@ -85,9 +85,12 @@ def check(root=ROOT):
         if len(found) != 1:
             errors.append(boon + ": expected one trigger file for " + row["trigger"])
             continue
+        text = found[0].read_text(encoding="utf-8")
+        if re.search(r"isActive:\s*'?no\b", text.split("]]--")[0]):
+            errors.append(boon + ": registered trigger is inactive: " + row["trigger"])
         if boon in uncaptured:
             continue
-        pats = list(patterns(found[0].read_text(encoding="utf-8")))
+        pats = list(patterns(text))
         if not pats:
             errors.append(boon + ": trigger has no patterns")
         for pattern, typ in pats:
@@ -132,7 +135,8 @@ def check(root=ROOT):
                     errors.append(label + ": wrong entry kind for " + boon)
                 if entry != "onFocus" and row["trigger"] != trigger_id(path):
                     errors.append(label + ": " + boon + " is counted by an unregistered trigger")
-                owners.add(boon)
+                if entry != "onFocus" and row["kind"] in allowed[entry] and row["trigger"] == trigger_id(path):
+                    owners.add(boon)
     for boon in table.keys() - owners:
         errors.append(boon + ": registry trigger does not call its counter")
     return errors, uncaptured, evidence

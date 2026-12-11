@@ -52,6 +52,7 @@ import urllib.request
 
 import decision_import as di
 from decision_import import mask
+from wade_stats import LINE_COUNTED
 
 # The line before a hit that nobody claims, when it is our own text: the prompt, an echo ("(MNEM): ", "[RIFT]: ", "(((( EQUILIBRIUM", "- ( def")
 # or the time of our last action. It names no cause.
@@ -532,8 +533,17 @@ def apply_row(w, r):
         else:
             # A resumed ripple can span versions. Its full landed-affliction total must not be compared with part of its cures.
             rip["revel_missing"] = True
+        # A missing key is unrecorded, not zero. Keep that absence across every
+        # non-empty piece, including an old piece with no offence row at all.
+        out = r.get("out") if isinstance(r.get("out"), dict) else {}
+        procs = out.get("procs") if isinstance(out.get("procs"), dict) else {}
+        missing = rip.setdefault("boon_lines_missing", set())
+        missing.update(set(LINE_COUNTED) - procs.keys())
         if isinstance(r.get("out"), dict):
             add_out(w, n, r["out"])
+        if n in w["out"]:
+            for boon in missing:
+                w["out"][n]["procs"].pop(boon, None)
         rip["partial"] = int(bool(r.get("partial") or rip.get("partial")))
         rip["boss"] = r.get("boss") or rip.get("boss")
         if r.get("spawn"):

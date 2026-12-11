@@ -37,7 +37,7 @@ patterns:
 -- BOONS row: "Your first battlerage ability per ripple costs no rage."
 --
 -- Mechanically this is RAGE-FUELLED with a different trigger. That boon banks a free
--- battlerage per KILL (trigger 340_Slain); this one banks it per RIPPLE. Both describe the
+-- battlerage per KILL (its game line, mnemosyne/137); this one banks it per RIPPLE. Both describe the
 -- same STATE -- "one battlerage is free right now" -- so both arm the same
 -- `ataxiaTemp.brFreeCharge`, and the whole payoff comes for free: `ataxiaBasher_brFree()`
 -- already short-circuits all 37 `rageAfford` call sites AND the eight culling-reap gates

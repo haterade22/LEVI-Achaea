@@ -37,6 +37,7 @@ if not ok then error("Failed to load bashing functions") end
 local function reset()
   ataxiaTemp = {}
   ataxiaBasher.rageFloor = nil
+  ataxiaBasher.inMnemosyne = true
   mnemRageFuelled = false
   clock = clock + 100
 end
@@ -111,35 +112,46 @@ describe("ataxiaBasher_brSent -- the commit point", function()
   end)
 end)
 
-describe("the kill only banks a charge while the BOON is up", function()
-  -- Mirrors the guarded arm in trigger 340_Slain.
-  local function onSlain()
-    if mnemRageFuelled then ataxiaTemp.brFreeCharge = true end
+describe("the Rage-Fuelled game line banks a charge inside the tower", function()
+  local function fire()
+    return dofile("src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/137_Rage_Fuelled.lua")
   end
 
-  it("banks nothing without the boon", function()
+  it("refuses outside the tower with a reason", function()
     reset()
-    onSlain()
+    ataxiaBasher.inMnemosyne = false
+    mnemRageFuelled = true
+    local result, reason = fire()
+    expect(result).toBeNil(); expect(reason).toBe("outside tower")
     expect(ataxiaBasher_brFree()).toBeFalse()
   end)
 
-  it("banks a charge with the boon, and a second kill does not stack it", function()
+  it("stamps the boon and charge despite stale or missing bookkeeping", function()
+    reset()
+    fire()
+    expect(mnemRageFuelled).toBeTrue(); expect(ataxiaBasher_brFree()).toBeTrue()
+    mnemRageFuelled, ataxiaTemp = nil, nil
+    fire()
+    expect(mnemRageFuelled).toBeTrue(); expect(ataxiaBasher_brFree()).toBeTrue()
+  end)
+
+  it("banks a charge with the boon, and a second line does not stack it", function()
     reset()
     mnemRageFuelled = true
-    onSlain()
+    fire()
     expect(ataxiaBasher_brFree()).toBeTrue()
-    onSlain() -- the game banks ONE; re-arming is idempotent, not cumulative
+    fire() -- the game banks ONE; re-arming is idempotent, not cumulative
     expect(ataxiaBasher_brFree()).toBeTrue()
     ataxiaBasher_brSent()
     expect(ataxiaBasher_brFree()).toBeFalse()
   end)
 
-  it("re-banks on the NEXT kill after the charge is spent", function()
+  it("re-banks on the NEXT boon line after the charge is spent", function()
     reset()
     mnemRageFuelled = true
-    onSlain(); ataxiaBasher_brSent()
+    fire(); ataxiaBasher_brSent()
     expect(ataxiaBasher_brFree()).toBeFalse()
-    onSlain()
+    fire()
     expect(ataxiaBasher_brFree()).toBeTrue()
   end)
 end)

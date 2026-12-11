@@ -3534,7 +3534,7 @@ ataxiaBasher_specialRageThresholds = {
 -- until a battlerage actually goes out, so it is a state to mirror, not a timer.
 --
 -- `brFreeCharge` lives on ataxiaTemp (transient, survives a SYSUPDATE reload, never
--- serialized). Armed by the kill trigger (340_Slain) when the boon is up; spent by
+-- serialized). Armed by the Rage-Fuelled game line (mnemosyne/137); spent by
 -- ataxiaBasher_brSent below, which is the moment a rotation commits to sending one.
 function ataxiaBasher_brFree()
   return (ataxiaTemp and ataxiaTemp.brFreeCharge) == true

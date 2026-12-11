@@ -2486,7 +2486,12 @@ describe("tagged boon lines", function()
       expect(r.out.procs[row[1]]).toBe(0)
       ataxia.settings.wadelog.on = true; ataxiaWades.onScreen(); fire(row)
       expect(r.out.procs[row[1]]).toBe(0)
+      expect(ataxiaTemp.wadeLog.rip).toBeNil()
       r = start(row[1]); ataxiaBasher.inMnemosyne = false; fire(row)
+      expect(r.out.procs[row[1]]).toBe(0)
+      ataxiaTemp.wadeLog.leaving = true; fire(row)
+      local result, reason = ataxiaWades.onProc(row[1])
+      expect(result).toBeNil(); expect(reason).toBe("outside tower")
       expect(r.out.procs[row[1]]).toBe(0)
       r = start(row[1]); r.out.procs[row[1]] = nil; fire(row)
       expect(r.out.procs[row[1]]).toBeNil()
@@ -2520,7 +2525,12 @@ describe("tagged boon lines", function()
     ataxia.settings.wadelog.on = false
     fire(row); expect(ataxiaTemp.brFreeCharge).toBeTrue()
     ataxiaTemp.brFreeCharge = nil
-    mnemRageFuelled = false; fire(row); expect(ataxiaTemp.brFreeCharge).toBeNil()
+    mnemRageFuelled = false; fire(row)
+    expect(mnemRageFuelled).toBeTrue(); expect(ataxiaTemp.brFreeCharge).toBeTrue()
+    ataxiaTemp.brFreeCharge = nil
+    mnemRageFuelled = nil; fire(row)
+    expect(mnemRageFuelled).toBeTrue(); expect(ataxiaTemp.brFreeCharge).toBeTrue()
+    ataxiaTemp.brFreeCharge = nil
     mnemRageFuelled = true; ataxiaBasher.inMnemosyne = false
     fire(row); expect(ataxiaTemp.brFreeCharge).toBeNil()
     mnemRageFuelled = nil

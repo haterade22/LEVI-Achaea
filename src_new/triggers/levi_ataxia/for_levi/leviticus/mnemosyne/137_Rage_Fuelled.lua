@@ -37,7 +37,7 @@ if ataxiaWades and ataxiaWades.onProc then ataxiaWades.onProc("Rage-Fuelled") en
 
 -- The actual boon line confirms the charge, independent of the recorder setting.
 if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return nil, "outside tower" end
-if not mnemRageFuelled then return nil, "Rage-Fuelled not held" end
+mnemRageFuelled = true
 ataxiaTemp = ataxiaTemp or {}
 ataxiaTemp.brFreeCharge = true
 if ataxiaBasher_dsAlert then

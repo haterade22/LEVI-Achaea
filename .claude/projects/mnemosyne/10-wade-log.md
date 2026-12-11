@@ -765,8 +765,9 @@ and `FOCUS_BOONS` are derived views, so their callers still work.
 `tools/check_boon_lines.py` checks every trigger call to `onProc`, `onRevel`,
 `onForesight`, `onFocus` and `onFocusExtra`. A general call must name its boon.
 The old no-argument entries are tagged by their registry trigger; `balances/009`
-counts the FOCUS denominator for the `focus` kind. Each registry row must have a
-trigger and a caller. Exact patterns must occur verbatim in a raw physical line;
+counts the FOCUS denominator for the `focus` kind, but cannot own its boon counter.
+Each registry row must have an active trigger whose own file calls a valid counter
+entry for that kind. Exact patterns must occur verbatim in a raw physical line;
 legacy regex patterns must match a raw physical line. Clocks and ANSI colours are
 removed for matching. The gate runs in local CI and the build workflow.
 
@@ -783,7 +784,10 @@ Miracle for every class; `magi_offense_tracking/034` remains a highlight only.
 Kill, cure and ripple kinds count each matching line. They do not use the attack
 block or deduplicate simultaneous kills. Their zero counters are seeded only for
 boons held when the ripple starts, in `out.procs`. Missing keys remain unknown;
-a reload does not backfill an old ripple. A partial ripple is excluded. If cost
+a reload does not backfill an old ripple. When pieces merge, `wade_db.py` drops a
+line-counted key if any non-empty piece lacked it, including pieces without `out`.
+An explicit zero retains coverage; an empty boon-screen reimport does not remove it.
+A partial ripple is excluded. If cost
 lines are off, these counters survive in `out`; the existing attack analysis
 still excludes a damage-only row with no attacks. `boon_lines()` reads the tagged
 counters independently, over the complete recorded ripples held.
@@ -803,7 +807,9 @@ later GO opens a new window. A vitality from another source inside it is still
 indistinguishable; the report labels this limit.
 
 Rage-Fuelled now arms `ataxiaTemp.brFreeCharge` from trigger `mnemosyne/137`,
-independent of the recorder setting. `340_Slain.lua` no longer guesses the
+independent of the recorder setting. Inside the tower, its game line also restores
+`mnemRageFuelled = true` even when bookkeeping was false or absent; outside the tower
+it refuses with `outside tower`. `340_Slain.lua` no longer guesses the
 charge from a kill. The existing battlerage consumer still spends it.
 
 Live verification is tracked in `docs/live-checks.md`, TASK L. Offline pattern

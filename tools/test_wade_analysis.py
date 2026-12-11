@@ -2142,7 +2142,7 @@ class BoonLines(unittest.TestCase):
         self.assertEqual(table, stats.BOON_LINES)
         self.assertEqual(set(uncaptured), set(stats.PROC_UNCAPTURED))
 
-    def test_gate_rejects_an_unregistered_boon_in_a_real_trigger(self):
+    def test_gate_rejects_broken_registered_triggers_in_a_copy(self):
         from check_boon_lines import check, ROOT
         import shutil
         with tempfile.TemporaryDirectory() as folder:
@@ -2157,9 +2157,26 @@ class BoonLines(unittest.TestCase):
             (root / "kb/raw").mkdir(parents=True)
             (root / "kb/raw/fixture.txt").write_text("\n".join(evidence.values()), encoding="utf-8")
             path = root / "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/133_Master_Of_Harmony.lua"
-            path.write_text(path.read_text(encoding="utf-8").replace('onProc("Master of Harmony")', 'onProc("Unknown Boon")'), encoding="utf-8")
+            body = path.read_text(encoding="utf-8")
+            path.write_text(body.replace('onProc("Master of Harmony")', 'onProc("Unknown Boon")'), encoding="utf-8")
             errors, _, _ = check(root)
             self.assertTrue(any("Unknown Boon" in error and "not in BOON_LINES" in error for error in errors), errors)
+            path.write_text(body.replace("isActive: 'yes'", "isActive: 'no'"), encoding="utf-8")
+            errors, _, _ = check(root)
+            self.assertTrue(any("Master of Harmony: registered trigger is inactive" in e for e in errors), errors)
+            path.write_text(body, encoding="utf-8")
+
+            path = root / "src_new/triggers/levi_ataxia/for_levi/leviticus/highlighting/080_Focus_Extra_Cure.lua"
+            body = path.read_text(encoding="utf-8")
+            call = 'if ataxiaWades and ataxiaWades.onFocusExtra then pcall(ataxiaWades.onFocusExtra) end'
+            self.assertIn(call, body)
+            for replacement in ("", "ataxiaWades.onFocus()", "ataxiaWades.onRevel()"):
+                with self.subTest(replacement=replacement):
+                    path.write_text(body.replace(call, replacement), encoding="utf-8")
+                    errors, _, _ = check(root)
+                    self.assertIn("Sohtanate's Suffering: registry trigger does not call its counter", errors)
+            path.write_text(body, encoding="utf-8")
+            self.assertEqual(check(root)[0], [])
 
     def test_lines_are_per_held_ripple_and_keep_the_kill_denominator(self):
         data = {"wades": [{"id": 1, "class": "Magi", "last_ripple": 5}],
@@ -2175,7 +2192,39 @@ class BoonLines(unittest.TestCase):
         self.assertEqual(report.boon_line("Tireless", got), expected)
         self.assertEqual(report.hits_export({"boon_lines": {"Magi": {"Tireless": got}}})["procs"]["Magi"]["Tireless"], expected)
         self.assertIn(expected, report.hits_section({"boon_lines": {"Magi": {"Tireless": got}}}))
+        # Give procs a recorded attack row, so its kind filter actually runs.
+        data["offence"][1].update(atk=10, passive=0)
+        self.assertIn((1, 2), stats.recorded(data)[0])
         self.assertNotIn("Tireless", stats.procs(data).get("Magi", {}))
+
+    def test_merged_pieces_require_each_line_counter_in_every_nonempty_piece(self):
+        for old_out in ({}, {"out": dict(OUT_A, procs={})}):
+            for old_first in (True, False):
+                with self.subTest(old_out=old_out, old_first=old_first):
+                    counted = {"out": dict(OUT_A, procs={"Tireless": 1, "Miracle": 2, "Legacy": 3})}
+                    pieces = [old_out, counted] if old_first else [counted, old_out]
+                    rows = [{"t": TA, "e": "start"},
+                            {"t": TA + 0.5, "e": "claim", "at": 0, "b": "Tireless", "ok": True},
+                            status(TA + 1, 1), rip(TA + 50, 1, nk=10, **pieces[0]),
+                            rip(TA + 100, 1, nk=2, **pieces[1]),
+                            # A later counted piece must not restore missing keys.
+                            rip(TA + 150, 1, nk=1, **counted),
+                            status(TA + 151, 2),
+                            rip(TA + 200, 2, nk=3, **counted),
+                            rip(TA + 250, 2, nk=4, out=dict(OUT_A, procs={"Tireless": 0})),
+                            # An empty reimport at the boon screen does not invalidate coverage.
+                            rip(TA + 251, 2, partial=True, waves=0, nk=0, din=0),
+                            {"t": TA + 252, "e": "end", "n": 2}]
+                    with tempfile.TemporaryDirectory() as folder:
+                        data = stats.load(make_db(folder, rows))
+                    outs = {o["ripple"]: json.loads(o["procs"]) for o in data["offence"]}
+                    self.assertNotIn("Tireless", outs[1])
+                    self.assertNotIn("Miracle", outs[1])
+                    self.assertEqual(outs[1]["Legacy"], 6, "attack procs retain their existing merge rule")
+                    self.assertEqual(outs[2]["Tireless"], 1, "an explicit zero is counted")
+                    self.assertNotIn("Miracle", outs[2], "coverage is tracked per boon")
+                    got = stats.boon_lines(data)["Magi"]["Tireless"]
+                    self.assertEqual((got["lines"], got["ripples"], got["kills"]), (1, 1, 7))
 
     def test_revel_keeps_its_cure_details_and_adds_lines_per_ripple_with_kills(self):
         data = {"wades": [{"id": 1, "class": "Magi", "last_ripple": 1}],
