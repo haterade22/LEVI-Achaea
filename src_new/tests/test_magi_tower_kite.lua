@@ -699,9 +699,9 @@ describe("the bleed: the kite clots before it goes back in (2026-12-11)", functi
     assert(okL, errL)
   end
   local function lend(fn)
-    M._bleeding, M._bleedHold, M._bleedWaitReset, M.BLEED_MOVE = B._bleeding, B._bleedHold, B._bleedWaitReset, B.BLEED_MOVE
+    M._bleeding, M._bleedHold, M._bleedWaitReset, M._bleedBars = B._bleeding, B._bleedHold, B._bleedWaitReset, B._bleedBars
     local okB, errB = pcall(fn)
-    M._bleeding, M._bleedHold, M._bleedWaitReset, M.BLEED_MOVE = nil, nil, nil, nil
+    M._bleeding, M._bleedHold, M._bleedWaitReset, M._bleedBars = nil, nil, nil, nil
     ataxia.vitals.bleed = nil
     if not okB then error(errB, 0) end
   end
@@ -744,6 +744,15 @@ describe("the bleed: the kite clots before it goes back in (2026-12-11)", functi
     K.step()
     expect(sentExact("land")).toBe(true)
     expect(ataxiaTemp.magiKite.phase).toBe("down")
+  end) end)
+
+  -- Second review 2026-12-11: a watch from a manual fight before the kite must not release its bleed at once.
+  it("a new kite starts the bleed wait again", function() lend(function()
+    world(3, 30)
+    ataxiaTemp.mnemBleedWait = { best = 500, at = clock - 30 }
+    S.onVitals()
+    expect(ataxiaTemp.magiKite.phase).toBe("cast")
+    expect(ataxiaTemp.mnemBleedWait).toBeNil()
   end) end)
 
   it("mid-fight: health back ends the kite at bleeding 2711, and no bleed watch starts", function() lend(function()

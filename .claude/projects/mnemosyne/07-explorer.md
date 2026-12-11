@@ -900,7 +900,7 @@ effect row "Defeating a denizen causes you to bleed significantly and your mana 
 increased by 20%." (trigger 029 → `onHaemophiliacSeen`, Splinterbark's shape:
 inMnemosyne-gated, transition-guarded, cleared run start/confirmed end) bleeds THOUSANDS
 per kill. While `mnemHaemophiliac` is set, `_exploreTick` holds post-clear navigation
-until the bleed is **CLOTTED** (user spec) — since 2026-12-11 `ataxia.vitals.bleed < 30` (`M.BLEED_MOVE`,
+until the bleed is **CLOTTED** (user spec) — since 2026-12-11 `ataxia.vitals.bleed < 30` (`BLEED_MOVE`, a file local read by `M._bleedBars()`,
 the bar of every wade, see "The bleed hold" below; live per prompt
 from gmcp charstats; SSC's `curing clotat 30` does the actual clotting, at the affix's
 +20% mana cost — our job is standing still while it works) — AND `hpp >= 90`
@@ -2015,9 +2015,9 @@ pre-existing login-path double-send found in the v4.7.167 audit.
 prompt `[ bld(2711) rec ]`, health shown as 100%) left a trickle fight and re-entered the next room bleeding
 2647: "We are in a wade with Bravado, recklessness, bleeding for 1000's and we are moving to fight? ... clot
 to 0 bleeding first before moving, especially if we have death's demise boon." One gate, `M._bleedHold()`
-(`008_Explorer.lua`), returns `hold, bleed, why`: it holds while `ataxia.vitals.bleed >= M.BLEED_MOVE` (30,
+(`008_Explorer.lua`), returns `hold, bleed, why`: it holds while `ataxia.vitals.bleed >= BLEED_MOVE` (30,
 not 0: SSC clots only above `curing clotat 30`, `003_Install_System.lua:32`, so a wait for 0 could never end).
-A wait with no new lowest bleed for `M.BLEED_STALL` (20 s) is released once with a "BLEED STALLED" echo and
+A wait with no new lowest bleed for `BLEED_STALL` (20 s) is released once with a "BLEED STALLED" echo and
 stays released until the bleed drops under 30 (the watch is `ataxiaTemp.mnemBleedWait`, session only).
 
 *A query and a hold (review 2026-12-11).* `M._bleeding()` is the pure query: `bleed, over, released`, no
@@ -2034,7 +2034,7 @@ hover takes the flight). An escape never waits on a bleed: see "The U-turn" (`S.
 *The watch starts again* (`M._bleedWaitReset()`, so an old watch cannot release a new bleed at once): a fight
 in the room (`M._fightResetsWaits`, the swarm's funnel fight, the kite's cast phase with denizens), a new
 ripple (`M.onRippleReset`), a run start and end (`004` `M.onRunStart`, `M.onRunEnd`), a death
-(`M.exploreOnDeath`, explorer on or off), the explorer stopped (`M._exploreStop`), and a reload (the load
+(`M.exploreOnDeath`, explorer on or off), the explorer started or stopped (`M.exploreOn`, `M._exploreStop`), a Magi kite started (`018` `K.start`), and a reload (the load
 of `008` and its `sysLoadEvent` handler).
 
 Two affixes make the moment a room goes quiet the *worst* moment to walk, so `_exploreTick`
@@ -2044,7 +2044,7 @@ first only so its echo wins when both are up.
 
 | affix | predicate | waits on |
 |---|---|---|
-| Bleed (every wade, 2026-12-11) | `M._bleedHold()` | bleed under 30 (`M.BLEED_MOVE`), or no lower bleed for 20 s (`M.BLEED_STALL`) |
+| Bleed (every wade, 2026-12-11) | `M._bleedHold()` | bleed under 30 (`BLEED_MOVE`, a file local read by `M._bleedBars()`), or no lower bleed for 20 s (`BLEED_STALL`) |
 | Haemophiliac | `M._haemoHold()` | the bleed hold above **AND** HP >= 90 |
 | Last Word | `M._lastWordHold()` | HP >= 90 only |
 | Spawn on kill (v4.7.511): Deathmarked, Deathbound, Dreambound, Dreamcursed, Heretical, Suffering of Abbadon | `M._spawnHold()` (017) | HP >= 90 only |

@@ -1265,6 +1265,17 @@ describe("bleeding: clot before going back in or moving on (2026-12-11)", functi
       M.explore.on = true
     end },
     { "a reload of 008", function() load(SCR .. "mnemosyne/008_Explorer.lua") end },
+    -- Second review 2026-12-11: a watch from a manual fight (explorer off) reached a new sweep.
+    { "the explorer started (M.exploreOn)", function()
+      M.explore.on = false
+      local MAP = ataxia.mnemosyne.map
+      local inMnem = MAP.inMnem
+      MAP.inMnem = function() return true end -- the test world is not in the tower; canStart asks the map
+      local ok, err = pcall(M.exploreOn)
+      MAP.inMnem = inMnem
+      M.explore.on = true
+      assert(ok, err)
+    end },
   }
   for _, r in ipairs(RESETS) do
     it("a watch from before " .. r[1] .. " does not release a new bleed at once", function()
@@ -1272,7 +1283,7 @@ describe("bleeding: clot before going back in or moving on (2026-12-11)", functi
       bleeding(500)
       expect((M._bleedHold())).toBeTrue() -- the old wait starts its watch
       r[2]()
-      clock = clock + 30                  -- older than M.BLEED_STALL (20)
+      clock = clock + 30                  -- older than BLEED_STALL (20)
       bleeding(2711)
       local hold, b, why = M._bleedHold()
       expect(hold).toBeTrue()

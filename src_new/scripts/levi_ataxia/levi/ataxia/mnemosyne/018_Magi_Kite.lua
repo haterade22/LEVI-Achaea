@@ -468,7 +468,7 @@ local function bleedWaits(k, where)
   if k.waitSaid ~= key then
     k.waitSaid = key
     echo("<goldenrod>BLEED<reset> -- clot the bleed first (bleeding " .. tostring(bleed) .. "; SSC clots above "
-      .. tostring(M.BLEED_MOVE) .. "): " .. where .. ".")
+      .. tostring(M._bleedBars and (M._bleedBars()) or 30) .. "): " .. where .. ".")
     decide("hold", "not going back in yet: bleeding " .. tostring(bleed) .. " (" .. where .. ")")
   end
   return true, bleed
@@ -656,6 +656,8 @@ function K.start(hp, cause, hot)
   local t = now()
   local escLine = (sw.escapeLine and sw.escapeLine()) or tonumber(s.escapeAt) or 35
   ataxiaTemp.magiKiteCoolUntil, ataxiaTemp.magiKiteCoolWhy = nil, nil
+  -- A new kite: a bleed watch from before it (a manual fight) must not release its bleed at once (review 2026-12-11).
+  if M._bleedWaitReset then M._bleedWaitReset() end
   ataxiaTemp.magiKite = { phase = "cast", fight = cur(), at = t, phaseAt = t, arrivedAt = t - K.SETTLE,
                           follows = 0, cycles = 0, misses = 0, cause = cause, hot = hot,
                           byRoom = hot ~= nil } -- 2026-12-07: started by the room's blows, not by health (C5)

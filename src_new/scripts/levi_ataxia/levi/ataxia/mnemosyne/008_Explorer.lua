@@ -58,8 +58,11 @@ local CLAMBER_GRACE = 10 -- a move that started a slow clamber over rubble: wait
 local GLANCE_TIMEOUT = 1.0 -- a glance that yields no exits line (blind, darkness) -> move anyway
 local WATCHDOG = 30 -- seconds of no progress (no arrival / no denizen change) before a soft nudge
 local HAEMO_MOVE_HP = 90 -- Haemophiliac affix: hold navigation below this HP% (kills bleed thousands)
-M.BLEED_MOVE = 30 -- ataxia/003_Install_System.lua: curing clotat 30; below 30 SSC stops, so waiting for 0 could never end
-M.BLEED_STALL = 20 -- seconds without a new lowest bleed: SSC may be out of mana or not clotting
+local BLEED_MOVE = 30 -- ataxia/003_Install_System.lua: curing clotat 30; below 30 SSC stops, so waiting for 0 could never end
+local BLEED_STALL = 20 -- seconds without a new lowest bleed: SSC may be out of mana or not clotting
+-- File locals, not fields of M: M is the saved ataxia.mnemosyne, and a saved field would outrank the
+-- code after the merge (review 2026-12-11; as 018 K's ATTACK_GAP). M._bleedBars() reads them.
+function M._bleedBars() return BLEED_MOVE, BLEED_STALL end
 local FRACTURE_STALL = 20 -- Death's Demise fracture hold: release after this many seconds with no stack cured
 local HIDDEN_HOLD_STALL = 20 -- a 90% hold while health is hidden: release after this many seconds with no rise of the estimate
 local MAX_PATROL_LOOPS = 3 -- fruitless full patrol loops (hunting the boss) before giving up
@@ -2449,14 +2452,14 @@ function M._fractureHold()
 end
 
 -- THE BLEED, ASKED WITHOUT WAITING (review 2026-12-11). Pure: no watch, no echo. Returns the bleed,
--- whether it is at the bar or over (M.BLEED_MOVE), and whether this wait's stall release is spent.
+-- whether it is at the bar or over (BLEED_MOVE), and whether this wait's stall release is spent.
 -- For text and for any caller that only describes; a decision to move on or go back in asks
 -- M._bleedHold below. An ESCAPE never asks either (009 S._fitToEscape): it never waits on a bleed.
 function M._bleeding()
   local v = ataxia and ataxia.vitals
   local bleed = tonumber(v and v.bleed) or 0
   local w = ataxiaTemp and ataxiaTemp.mnemBleedWait
-  return bleed, bleed >= M.BLEED_MOVE, (w and w.released) and true or false
+  return bleed, bleed >= BLEED_MOVE, (w and w.released) and true or false
 end
 
 -- The bleed wait starts again (review 2026-12-11): a fight in the room, a new ripple, a run start or
@@ -2477,7 +2480,7 @@ end
 function M._bleedHold(say)
   local bleed = M._bleeding()
   ataxiaTemp = ataxiaTemp or {}
-  if bleed < M.BLEED_MOVE then
+  if bleed < BLEED_MOVE then
     ataxiaTemp.mnemBleedWait = nil
     return false, bleed, "clotted"
   end
@@ -2489,10 +2492,10 @@ function M._bleedHold(say)
   end
   if w.released then return false, bleed, "stalled" end
   if bleed < w.best then w.best, w.at = bleed, now end
-  if now - w.at >= M.BLEED_STALL then
+  if now - w.at >= BLEED_STALL then
     w.released = true
     local sayFn = say or M._holdEcho
-    sayFn("<goldenrod>BLEED STALLED<reset> -- no lower bleeding in " .. M.BLEED_STALL
+    sayFn("<goldenrod>BLEED STALLED<reset> -- no lower bleeding in " .. BLEED_STALL
       .. "s (bleeding " .. bleed .. "); releasing the bleed hold (SSC may be out of mana or not clotting).")
     return false, bleed, "stalled"
   end
@@ -2585,7 +2588,7 @@ function M._engageHold(site)
   if boil then return "hotsprings", "the Hot Springs heal comes first: " .. tostring(boilWhy) end
   local bleedHold, bleed = M._bleedHold()
   if bleedHold then
-    return "bleed", "clot the bleed first (bleeding " .. bleed .. "; SSC clots above " .. M.BLEED_MOVE .. ")"
+    return "bleed", "clot the bleed first (bleeding " .. bleed .. "; SSC clots above " .. BLEED_MOVE .. ")"
   end
   if M._haemoHold() then
     return "haemo", "Haemophiliac: heal to " .. M._hpHoldBar() .. "% first (health " .. holdHp() .. "%)"
@@ -3113,6 +3116,7 @@ function M.exploreOn()
 
   M.explore.on = true
   M.explore.moving = false
+  M._bleedWaitReset() -- a new sweep: a watch from a manual fight must not release its bleed at once (review 2026-12-11)
   -- A NEW SWEEP INHERITS NO ADJACENCY CLAIM (v4.7.262). fromRoom/fromDir describe the last move
   -- ARMED, which across a pause/resume or an off/on belongs to a context that no longer exists
   -- -- and onLava reading them as fact is how an edge on the far side of the grid got condemned.
