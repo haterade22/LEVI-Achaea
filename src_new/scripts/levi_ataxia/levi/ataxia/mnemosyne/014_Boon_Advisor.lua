@@ -974,7 +974,8 @@ local function classRows(all, class)
   return nil, "no rows for this class"
 end
 
-local DEALT_TYPES = { ["physical cutting"] = "Physical", ["physical blunt"] = "Physical", physical = "Physical",
+-- One mapping from game damage words to measured mix keys, shared with the Limb Counter's affix display.
+M.DEALT_TYPES = { ["physical cutting"] = "Physical", ["physical blunt"] = "Physical", physical = "Physical",
   cutting = "Physical", blunt = "Physical", fire = "Fire", cold = "Cold", psychic = "Psychic", magic = "Magical", magical = "Magical",
   poison = "Poison", asphyxiation = "Asphyxiation", electricity = "Electric", electric = "Electric", arcane = "Arcane" }
 
@@ -988,7 +989,7 @@ local function liveMix(class, profile)
       local dealt = 0
       for _, field in ipairs({ "dmg", "pas" }) do
         for kind, value in pairs(type(out[field]) == "table" and out[field] or {}) do
-          local v, t = tonumber(value) or 0, DEALT_TYPES[kind]
+          local v, t = tonumber(value) or 0, M.DEALT_TYPES[kind]
           dealt = dealt + v -- unblockable and unknown types stay in the denominator
           if t then types[t] = (types[t] or 0) + v end
         end

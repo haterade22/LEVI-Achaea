@@ -369,49 +369,65 @@ end
 function tarc.effectUs(name, text)
   local M = ataxia and ataxia.mnemosyne
   if type(M) ~= "table" then return nil end
-  local class = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class or "?"
-  local key = table.concat({ tostring(M.run and M.run.ripple), class, tostring(name), tostring(text) }, "|")
+  local class = tostring(gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class or "?")
+  local run = type(M.run) == "table" and M.run or nil
+  local ripple = run and run.ripple or nil
+  if tarc._effUsRipple ~= ripple or tarc._effUsClass ~= class or tarc._effUsRun ~= run then
+    tarc._effUs = {}
+    tarc._effUsRipple, tarc._effUsClass, tarc._effUsRun = ripple, class, run
+  end
+  local key = table.concat({ tostring(name), tostring(text) }, "|")
   tarc._effUs = tarc._effUs or {}
   if tarc._effUs[key] ~= nil then return tarc._effUs[key] or nil end
-  local us
+  local us, cacheable = nil, true
   local dtype, pct -- two captures: an `and` in front of the match would keep only the first
-  if type(text) == "string" then dtype, pct = text:match("All (%a+) damage you deal is reduced by (%d+)%%") end
+  -- Trigger 053 accepts lowercase filler here: Steel Skin says "damage dealt", the others "damage you deal".
+  if type(text) == "string" then dtype, pct = text:match("All (%a+) damage[a-z ]* is reduced by (%d+)%%") end
   if dtype then
     local share
-    if M.dealtShares then
-      local ok, sh = pcall(M.dealtShares, class)
+    local kind = type(M.DEALT_TYPES) == "table" and M.DEALT_TYPES[dtype:lower()] or nil
+    if kind and type(M.dealtShares) == "function" then
+      local ok, sh = pcall(M.dealtShares, class, ripple)
       if ok and type(sh) == "table" then
-        for k, v in pairs(sh) do
-          if type(k) == "string" and k:lower() == dtype:lower() then share = tonumber(v) end
-        end
-        share = share or 0 -- the mix is known, and this type is not in it
+        share = sh[kind] == nil and 0 or tonumber(sh[kind]) -- a known type absent from a measured mix is zero
       end
     end
-    if share then
+    if not kind then
+      us = dtype:lower() .. " dealt -" .. pct .. "%; type not in our damage mix"
+      cacheable = false -- the shared mapping may not have loaded yet
+    elseif share then
       local loss = share * tonumber(pct)
       us = string.format("%s is %d%% of our damage: %s", dtype:lower(), math.floor(share * 100 + 0.5),
         loss < 0.5 and "no loss" or string.format("about %d%% less damage", math.floor(loss + 0.5)))
     else
       us = dtype:lower() .. " dealt -" .. pct .. "%; our damage mix is not measured yet"
+      cacheable = false -- retry when the advisor loads or a live ripple supplies a mix
     end
   else
-    local row = M.AFFIX_REGISTRY and M.AFFIX_REGISTRY[name]
-    local does = row and type(row.does) == "string" and row.does or nil
+    local row = type(M.AFFIX_REGISTRY) == "table" and M.AFFIX_REGISTRY[name] or nil
+    local does = type(row) == "table" and type(row.does) == "string" and row.does or nil
     if does then
       does = does:gsub("%s*%b()", ""):gsub("^%s+", ""):gsub("%s+$", "")
       us = does ~= "" and does or nil
     end
     us = us or "no special handling in our code"
   end
-  tarc._effUs[key] = us or false
+  if cacheable then tarc._effUs[key] = us or false end
   return us
 end
 
--- Words of `text` in lines of at most `width` columns (a longer word is cut).
+-- Words of `text` in lines of at most `width` columns; split long words without losing their tails.
 local function _wrap(text, width)
+  width = math.max(1, math.floor(tonumber(width) or 1))
   local lines, cur = {}, ""
   for word in tostring(text):gmatch("%S+") do
-    if #word > width then word = word:sub(1, width) end
+    if #word > width then
+      if cur ~= "" then lines[#lines + 1] = cur; cur = "" end
+      while #word > width do
+        lines[#lines + 1] = word:sub(1, width)
+        word = word:sub(width + 1)
+      end
+    end
     if cur == "" then cur = word
     elseif #cur + 1 + #word <= width then cur = cur .. " " .. word
     else lines[#lines + 1] = cur; cur = word end

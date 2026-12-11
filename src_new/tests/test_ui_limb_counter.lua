@@ -9,6 +9,7 @@ for k, v in pairs(_G) do before[k] = v end
 
 local MISC = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/"
 local WIN = "src_new/scripts/levi_ataxia/levi/levi_scripts/windows/001_Limb_Counter_Window.lua"
+local MNEM = "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/"
 
 local ok, err = pcall(function()
 
@@ -156,19 +157,54 @@ end)
 describe("Limb Counter window: framed tables", function()
   local EDGE = "<255,255,255:70,70,95> "
   local HEAD = "<255,255,255:38,38,52>"
-  -- Section heads (style manual section 4, 2026-12-11): each table its own hue, edge strip then head fill.
+  -- Section heads (style manual section 4): muted tints, edge strip then head fill.
   local DPSH = "<255,255,255:70,130,220> <255,255,255:25,55,105>"
   local TAKENH = "<255,255,255:200,70,70> <255,255,255:95,28,28>"
   local SESSIONH = "<255,255,255:70,170,100> <255,255,255:25,75,45>"
   local G, V = "<190,190,190:16,16,22>", "<255,255,255:16,16,22>"
   local P = "<255,255,255:16,16,22>"
 
-  it("the DPS head is a blue line with a blue edge strip, 32 columns wide", function()
+  it("the DPS head is blue with a bright edge strip, 32 columns wide", function()
     resetCalls(); load(true); world()
     bashStats = { totalDamage = 9737, damageByType = {} }
     bashStats_getDPS = function() return 12, 34 end
     draw()
     expect(stream("decho")).toContain("\n" .. DPSH .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
+  end)
+
+  it("MOB DAMAGE uses its amber head and edge when the target has damage records", function()
+    resetCalls(); load(true); world()
+    secondTarget = "a rat"
+    ataxia.data = { db = { mobdmgdb = { hits = { class = "class", stat = "stat", mob = "mob" } },
+      getPrimaryStat = function() return "int", 20 end } }
+    db = { fetch = function() return { { min_damage = 100, max_damage = 200, hit_count = 3 } } end,
+      AND = function() end, eq = function() end }
+    draw()
+    expect(stream("decho")).toContain("<255,255,255:200,150,40> <255,255,255:90,65,15> MOB DAMAGE")
+    secondTarget, db = nil, nil
+  end)
+
+  it("an unlisted table title falls back to the plain head and edge", function()
+    resetCalls(); load(true); world()
+    bashStats = { totalDamage = 1, damageByType = {} }
+    bashStats_getDPS = function() return 0, 0 end
+    ataxiagui.style.PANEL.sections.DPS = nil -- render a title missing from the closed list
+    draw()
+    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
+  end)
+
+  it("all six section heads have their own hue, unlike each other and the plain head", function()
+    resetCalls(); load(true)
+    local seen, count = {}, 0
+    local plain = table.concat(ataxiagui.style.PANEL.head, ",")
+    for _, section in pairs(ataxiagui.style.PANEL.sections) do
+      count = count + 1
+      local key = table.concat(section.head, ",")
+      expect(seen[key]).toBe(nil)
+      expect(key ~= plain).toBeTrue()
+      seen[key] = true
+    end
+    expect(count).toBe(6)
   end)
 
   it("a key/value row: label 7 left, value 9 right, two spaces, a grey unit; padded to 32", function()
@@ -490,6 +526,7 @@ describe("Limb Counter window: the WADE section (2026-12-11)", function()
     ataxiaBasher.inMnemosyne = true
     ataxia.mnemosyne = { run = run }
     ataxiaTemp.mnemAffixes = affixes
+    dofile(MNEM .. "014_Boon_Advisor.lua") -- use the real shared damage-type map
   end
   local function text() return (stream("decho"):gsub("<[%d,:]+>", ""):gsub("<r>", "")) end
 
@@ -540,7 +577,7 @@ describe("Limb Counter window: the WADE section (2026-12-11)", function()
     expect(t).toContain(" EFFECTS")
   end)
 
-  it("the WADE and EFFECTS heads have their own hues (violet, teal)", function()
+  it("the WADE and EFFECTS heads have violet and teal hues", function()
     resetCalls(); load(true)
     wadeWorld({ ripple = 22, lives = 3, rerolls = 2 }, { Prey = "All denizens are trackers and will chase should you flee." })
     draw()
@@ -560,8 +597,179 @@ describe("Limb Counter window: the WADE section (2026-12-11)", function()
     expect(t).toContain("   All denizens are trackers ") -- 28 columns at a 32-column panel
     expect(t:find("trackers and", 1, true)).toBeNil()
     expect(t).toContain("   and will chase should you")
+    expect(t).toContain("   flee.")
     expect(t).toContain("   us: no ground retreat unless")
+    expect(t).toContain("       Roll Hide cancels it")
     expect(t:find("S._retreatBlock", 1, true)).toBeNil()
+  end)
+
+  it("long words keep every slice and tail in game and us rows at minimum width", function()
+    resetCalls(); load(true)
+    -- Synthetic layout text, not a game sentence: 41-character word, longer than two 20-column lines.
+    wadeWorld({ ripple = 22 }, { Layout = "lead abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO tail" })
+    ataxia.mnemosyne.AFFIX_REGISTRY = { Layout = { does = "lead abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO tail" } }
+    getColumnCount = function() return 24 end
+    draw()
+    local t = text()
+    expect(t).toContain("    lead                \n")
+    expect(t).toContain("    abcdefghijklmnopqrst\n")
+    expect(t).toContain("    uvwxyzABCDEFGHIJKLMN\n")
+    expect(t).toContain("    O tail              \n")
+    expect(t).toContain("    us: lead            \n")
+    expect(t).toContain("        abcdefghijklmnop\n")
+    expect(t).toContain("        qrstuvwxyzABCDEF\n")
+    expect(t).toContain("        GHIJKLMNO tail  \n")
+  end)
+
+  it("all eight captured damage-cut sentences use the canonical measured type", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34 }, {})
+    -- Verbatim sentences from kb/raw/live/2026-11-23_mnemosyne-affix-library.txt:8,19,21,22,26,34,41,43.
+    local cases = {
+      { "Blank Mind", "All psychic damage you deal is reduced by 33%.", "Psychic", "psychic is 80% of our damage: about 26% less damage" },
+      { "Expansive Lungs", "All asphyxiation damage you deal is reduced by 33%.", "Asphyxiation", "asphyxiation is 80% of our damage: about 26% less damage" },
+      { "Fireproof", "All fire damage you deal is reduced by 33%.", "Fire", "fire is 80% of our damage: about 26% less damage" },
+      { "Grounded", "All electric damage you deal is reduced by 33%.", "Electric", "electric is 80% of our damage: about 26% less damage" },
+      { "Iceproof", "All cold damage you deal is reduced by 33%.", "Cold", "cold is 80% of our damage: about 26% less damage" },
+      { "Null Magic", "All magic damage you deal is reduced by 33%.", "Magical", "magic is 80% of our damage: about 26% less damage" },
+      { "Snakeblood", "All poison damage you deal is reduced by 33%.", "Poison", "poison is 80% of our damage: about 26% less damage" },
+      { "Steel Skin", "All physical damage dealt is reduced by 33%.", "Physical", "physical is 80% of our damage: about 26% less damage" },
+    }
+    for _, case in ipairs(cases) do
+      ataxia.mnemosyne.dealtShares = function() return { [case[3]] = 0.8 } end
+      expect(tarc.effectUs(case[1], case[2])).toBe(case[4])
+    end
+  end)
+
+  it("damage aliases and filler variants share the advisor map; unknown types never claim zero", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34 }, {})
+    ataxia.mnemosyne.dealtShares = function() return { Magical = 0.5, Electric = 0.2, Physical = 0.3 } end
+    -- Modelled on the affix library above; these alias/no-filler variants are not captured game lines.
+    expect(tarc.effectUs("Alias", "All magical damage is reduced by 33%.")).toBe(
+      "magical is 50% of our damage: about 17% less damage")
+    expect(tarc.effectUs("Alias", "All electricity damage dealt is reduced by 33%.")).toBe(
+      "electricity is 20% of our damage: about 7% less damage")
+    expect(tarc.effectUs("Alias", "All cutting damage you deal is reduced by 33%.")).toBe(
+      "cutting is 30% of our damage: about 10% less damage")
+    expect(tarc.effectUs("Alias", "All blunt damage you deal is reduced by 33%.")).toBe(
+      "blunt is 30% of our damage: about 10% less damage")
+    expect(tarc.effectUs("Unknown", "All mystery damage you deal is reduced by 33%.")).toBe(
+      "mystery dealt -33%; type not in our damage mix")
+  end)
+
+  it("only the eight typed cuts in the captured affix library ask for damage shares", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34 }, {})
+    local queries = 0
+    ataxia.mnemosyne.dealtShares = function() queries = queries + 1; return { Magical = 0.8 } end
+    for line in io.lines("kb/raw/live/2026-11-23_mnemosyne-affix-library.txt") do
+      local name, sentence = line:match("^([^:]+): (.+)$")
+      if name then tarc.effectUs(name, sentence) end
+    end
+    expect(queries).toBe(8)
+  end)
+
+  it("damage shares receive the current class and ripple", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34 }, {})
+    gmcp.Char.Status.class = "Serpent"
+    local gotClass, gotRipple
+    ataxia.mnemosyne.dealtShares = function(class, ripple)
+      gotClass, gotRipple = class, ripple
+      return { Magical = 0.8 }
+    end
+    tarc.effectUs("Null Magic", "All magic damage you deal is reduced by 33%.")
+    expect(gotClass).toBe("Serpent")
+    expect(gotRipple).toBe(34)
+  end)
+
+  it("measured effects reuse cache hits and evict old ripple, class and run entries", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 1 }, {})
+    local queries = 0
+    ataxia.mnemosyne.dealtShares = function() queries = queries + 1; return { Magical = 0.8 } end
+    local function effect() return tarc.effectUs("Null Magic", "All magic damage you deal is reduced by 33%.") end
+    for ripple = 1, 100 do
+      ataxia.mnemosyne.run.ripple = ripple
+      expect(effect()).toBe("magic is 80% of our damage: about 26% less damage")
+      expect(effect()).toBe("magic is 80% of our damage: about 26% less damage")
+      expect(queries).toBe(ripple)
+    end
+    local entries = 0
+    for _ in pairs(tarc._effUs) do entries = entries + 1 end
+    expect(entries).toBe(1)
+    gmcp.Char.Status.class = "Serpent"
+    effect(); effect()
+    expect(queries).toBe(101)
+    ataxia.mnemosyne.run = { ripple = 100 }
+    effect(); effect()
+    expect(queries).toBe(102)
+    entries = 0
+    for _ in pairs(tarc._effUs) do entries = entries + 1 end
+    expect(entries).toBe(1)
+  end)
+
+  it("unmeasured, missing and failed providers are retried on the same ripple", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34 }, {})
+    local M = ataxia.mnemosyne
+    local function effect() return tarc.effectUs("Null Magic", "All magic damage you deal is reduced by 33%.") end
+    M.dealtShares = nil
+    expect(effect()).toBe("magic dealt -33%; our damage mix is not measured yet")
+    M.dealtShares = function() return nil end
+    expect(effect()).toBe("magic dealt -33%; our damage mix is not measured yet")
+    M.dealtShares = function() error("mix unavailable") end
+    expect(effect()).toBe("magic dealt -33%; our damage mix is not measured yet")
+    local queries = 0
+    M.dealtShares = function() queries = queries + 1; return { Magical = 0.8 } end
+    expect(effect()).toBe("magic is 80% of our damage: about 26% less damage")
+    effect()
+    expect(queries).toBe(1)
+  end)
+
+  it("a late damage-type mapping is retried without showing a false zero", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34 }, {})
+    local M = ataxia.mnemosyne
+    local types = M.DEALT_TYPES
+    M.DEALT_TYPES = nil
+    M.dealtShares = function() return { Magical = 0.8 } end
+    expect(tarc.effectUs("Null Magic", "All magic damage you deal is reduced by 33%.")).toBe(
+      "magic dealt -33%; type not in our damage mix")
+    M.DEALT_TYPES = types
+    expect(tarc.effectUs("Null Magic", "All magic damage you deal is reduced by 33%.")).toBe(
+      "magic is 80% of our damage: about 26% less damage")
+  end)
+
+  it("Famine keeps its player-facing handling and removes every internal file note", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34 }, {})
+    dofile(MNEM .. "017_Affix_Registry.lua")
+    expect(tarc.effectUs("Famine", "")).toBe("horn top-up on a kill, and a STAT hunger check every 40 s of damage taken in the tower; the sip clocks of the hit and run and the kite wait 1.25 x; sips and potash count 0.8")
+  end)
+
+  it("direct effect calls tolerate malformed run, registry, rows and class values", function()
+    resetCalls(); load(true)
+    wadeWorld(true, {})
+    local M = ataxia.mnemosyne
+    M.AFFIX_REGISTRY = true
+    expect(tarc.effectUs("Prey", "x")).toBe("no special handling in our code")
+    M.AFFIX_REGISTRY = { Prey = true }
+    expect(tarc.effectUs("Prey", "y")).toBe("no special handling in our code")
+    M.AFFIX_REGISTRY = { Prey = { does = true } }
+    expect(tarc.effectUs("Prey", "z")).toBe("no special handling in our code")
+    local gotClass, gotRipple
+    M.dealtShares = function(class, ripple) gotClass, gotRipple = class, ripple; return { Magical = 0.8 } end
+    gmcp.Char.Status.class = 42
+    expect(tarc.effectUs("Null Magic", "All magic damage you deal is reduced by 33%.")).toBe(
+      "magic is 80% of our damage: about 26% less damage")
+    expect(gotClass).toBe("42")
+    expect(gotRipple).toBeNil()
+    gmcp.Char.Status.class = {}
+    expect(tarc.effectUs("Null Magic", "All magic damage you deal is reduced by 33%.")).toBe(
+      "magic is 80% of our damage: about 26% less damage")
+    expect(type(gotClass)).toBe("string")
   end)
 
   it("a damage cut says the type's share of our damage and the loss", function()
