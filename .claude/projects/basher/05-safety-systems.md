@@ -48,7 +48,7 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      │    └─ refused (no route back)  → fall through: fighting in place is the answer
      ├─ LAST STAND (v4.7.486): critical + no retreat + no known
      │    shield-breaker or shield-pass here (a manifested nightmare is one
-     │    by name, vNIGHT) → "shield", attacks held until 70%
+     │    by name, v4.7.662) → "shield", attacks held until 70%
      │    (85% and cured in a shield-safe room, v4.7.519)
      │    (ends early if hits pass the shield, v4.7.506, unless the shield
      │    blocked another denizen here in the last 10 s, v4.7.514)
@@ -162,7 +162,7 @@ fails is a `Health lost:` line while it is up. Trigger 351 calls `ataxiaBasher_l
   the spike and shield-threshold branches of `dangerLevel` stop shielding there too. The room is
   forgotten on a room change (a `gmcp.Room.Info` handler, with the read as a backstop) and when the
   basher is off. Session state, never saved.
-- **Known by name (vNIGHT, 2026-12-11).** Learning the nightmare from two hits each time cost us again in
+- **Known by name (v4.7.662, 2026-12-11).** Learning the nightmare from two hits each time cost us again in
   ripple 48 (death record `2026-12-11_144044`): the stand held our attacks 14:39:02.9-09.7 with the
   nightmare at 62% and spent two `touch shield` (2.29 s of equilibrium each), then "LAST STAND over (cold
   hits pass the shield; no shield in this room)". `SHIELD_PASSERS` (`basher/001`, beside `SHIELD_BREAKERS`)
@@ -172,12 +172,12 @@ fails is a `Health lost:` line while it is up. Trigger 351 calls `ataxiaBasher_l
   nightmare: its hits pass the shield."), `ataxiaBasher_canShield` refuses, the shield-safe stand and the
   swarm's bound see a shield-pass room. A stand that is running when one comes in (a kill made it)
   ends in `ataxiaBasher_lastStandHolding` with the 10 s cooldown, unless the shield blocked another denizen
-  in this room in the last 10 s (`ataxiaBasher_shieldBlockedHere`, the v4.7.514 rule). Since the review of vNIGHT
+  in this room in the last 10 s (`ataxiaBasher_shieldBlockedHere`, the v4.7.514 rule). Since the review of v4.7.662
   that block counts only while the blocked denizen (by `ataxiaBasher_mobKey`; any non-passer when the block
   line named none) is still in `ataxia.denizensHere`: the kill that made the nightmare is often that denizen's
   death. `ataxiaBasher_lastStandHit` reads the same function.
 
-Tests: `test_basher_noflee.lua`, the shield-pass cases (their denizen is the oryx since vNIGHT);
+Tests: `test_basher_noflee.lua`, the shield-pass cases (their denizen is the oryx since v4.7.662);
 `test_nightmare_2026_12_11.lua`, part 3.
 
 **The shield needs us standing (v4.7.521).** Live probe, OURS, 2026-11-24
@@ -971,13 +971,13 @@ helper, or is inside a helper.
   local since the review of 2026-12-04: `S` is saved, and `S.X = S.X or 50` froze the first value on
   the profile) while health is hidden. The Magi kite, the last-stand critical test and the swarm read it.
   While we hold the boon Echo of Nemuritoaure it is at least `NEMURITOAURE_ESCAPE_AT` (55%, a file local;
-  vNIGHT): the boon transfixes us for 7 s below 35%, so at the saved 35 the escape and the stand acted at the
+  v4.7.662): the boon transfixes us for 7 s below 35%, so at the saved 35 the escape and the stand acted at the
   moment we could not act. 55 = 35 + 20: one 4.0 s tumble at about -900 HP/s on 18,086 health; the 7 s
   transfix at -450 HP/s costs about 17%. Only in the tower; "held" is the boon flag `mnemNemuritoaure`
   (`004` `M.BOON_FLAGS`; false after the run start's `M.clearBoonFlags`, so an old run's claims do not count;
   nil only before any claim since Mudlet started, and then the claim history answers). With Last Word
   (`boomPct()`) the raised line is at most `lastStandRelease` - `NEMURITOAURE_RELEASE_MARGIN` (70 - 15 = 55): at
-  55 + 16 = 71 a stand released at 70% started again in the same call, on every prompt (review of vNIGHT).
+  55 + 16 = 71 a stand released at 70% started again in the same call, on every prompt (review of v4.7.662).
   `S.escapeLineWhy()` gives the reason; `S.escapeLine()` has no side effect. `S.onNemuritoaureHeld()` says it
   (echo and a `swarm` decision row) when `M.latchBoonFlag` arms the flag, and the last stand's start echo
   names it.

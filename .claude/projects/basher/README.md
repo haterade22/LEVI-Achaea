@@ -111,7 +111,7 @@ diamond, horn and map echo ON only for the maintainer's character, `ataxia_isMai
   no answer line stops it for the session. In
   manual mode a try is sent but nothing waits (there is no walk). The diamond's elemental is `ataxiaTemp.diamondPrey` (never while another player is in the room);
   `search_targets` (genrunning/002) takes it before the target list.
-- **The spawn first (vNIGHT, 2026-12-11).** Under a spawn-on-kill affix whose spawn has a room name (`spawnName` in
+- **The spawn first (v4.7.662, 2026-12-11).** Under a spawn-on-kill affix whose spawn has a room name (`spawnName` in
   `mnemosyne/017` `M.AFFIX_REGISTRY`: Dreambound and Dreamcursed, `manifested nightmare`), `search_targets` attacks the
   spawn (`M.spawnHere()`, the lowest id) before any normal denizen, even while the old normal target lives, explorer on
   or off. It keeps a spawn it already fights, and leaves a shield swap (`ataxiaTemp.retarget`) alone. Each switch is a

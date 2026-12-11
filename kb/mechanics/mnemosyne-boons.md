@@ -116,7 +116,7 @@ OURS, one death record (`<profile>/wades/deaths/2026-12-11_144044.txt`, Serpent,
 - In ripple 48 it held us transfixed 21.65 s and stopped the escape tumble 3 s before death 3 (the analysing session's
   figures, INFERRED from the record).
 - For us it is a liability: the 25% cut is of physical damage only, and the nightmares of that ripple hit mostly with
-  cold and psychic. Our code (vNIGHT): the advisor scores it Costly (`014` `M.scoreBoon`), and while we hold it the
+  cold and psychic. Our code (v4.7.662): the advisor scores it Costly (`014` `M.scoreBoon`), and while we hold it the
   escape line and the last stand act at 55% in the tower (`009` `S.escapeLine`; the flag `mnemNemuritoaure`). `.claude/projects/mnemosyne/00-reference-from-claude-md.md`.
 - UNVERIFIED: whether a shield or another defence keeps the transfix away; whether the 7 s count from the line or from
   the drop below 35%.

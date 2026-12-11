@@ -242,7 +242,7 @@ local function spawnFirst()
   for i, mob in pairs(ataxia.denizensHere or {}) do
     if tonumber(i) == tonumber(target) then curName = mob end
   end
-  -- Already on a spawn: it stays the target, and this prompt has found it (review of vNIGHT: returning false fell
+  -- Already on a spawn: it stays the target, and this prompt has found it (review of v4.7.662: returning false fell
   -- through to the area-list guard, which returns with found_target false when the tower has no list yet).
   if curName and MN.spawnAffixOf and MN.spawnAffixOf(curName) then
     found_target = true
@@ -273,7 +273,7 @@ function search_targets()
 	if not ataxiaBasher.targetList[ataxiaBasher_areaKey()] then return false end
 
   for i,v in pairs(ataxia.denizensHere) do
-		-- tonumber on both sides (review of vNIGHT): a target set as a numeric string ("681400") matched nothing here.
+		-- tonumber on both sides (review of v4.7.662): a target set as a numeric string ("681400") matched nothing here.
 		if tonumber(i) ~= nil and tonumber(i) == tonumber(target) then
 			found_target = true
 			return

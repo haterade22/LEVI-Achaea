@@ -1066,7 +1066,7 @@ describe("2026-11-20 -- hits through the shield end the last stand", function()
       expect(ataxiaTemp.shieldPassRoom).toBeNil()
       expect(ataxiaBasher_lastStandHit(1207, "physical cutting")).toBe(
         "physical cutting hits pass the shield, but it blocked a diamond-back rattlesnake here 1.5s ago -- the stand holds")
-      ataxia.denizensHere[302] = nil                         -- vNIGHT review: the blocked one is gone
+      ataxia.denizensHere[302] = nil                         -- v4.7.662 review: the blocked one is gone
       expect(ataxiaBasher_shieldBlockedHere()).toBeFalse()
       ataxia.denizensHere[302] = "a diamond-back rattlesnake"
       clock = 1014                                           -- the block is 10.5 s old

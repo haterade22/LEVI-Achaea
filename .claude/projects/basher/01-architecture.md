@@ -152,7 +152,7 @@ pull only in the tower with the boon held and the explorer off.
 4. Next prompt:
    a. scanRoom() → clears need_roomCheck, checks for danger/players
    b. search_targets() → finds target in denizensHere (own denizens excluded); in the tower a
-      spawn of the ripple's spawn affix (a manifested nightmare under Dreambound) comes first (vNIGHT)
+      spawn of the ripple's spawn affix (a manifested nightmare under Dreambound) comes first (v4.7.662)
    c. patterns() → tryAttack() → attack()
 ```
 

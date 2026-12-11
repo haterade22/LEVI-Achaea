@@ -520,7 +520,7 @@ S.HIDDEN_ESCAPE_AT = nil
 -- of transfix at -450 HP/s cost about 3,150 health (17%), which the same margin covers. A file local, not saved;
 -- the saved `escapeAt` stays as it is.
 --
--- A SAFE BAND BELOW THE STAND'S RELEASE (review of vNIGHT). The last stand starts at this line and lets go at
+-- A SAFE BAND BELOW THE STAND'S RELEASE (review of v4.7.662). The last stand starts at this line and lets go at
 -- `ataxiaBasher.lastStandRelease` (70) with no cooldown. Under Last Word the line also carries one explosion (boomPct,
 -- 16 points of 13,000 health), so 55 + 16 = 71 reached the release: the stand ended and started again on every prompt
 -- (`cq all` + `touch shield` each time), and even 67 left a 3-point band that one sip crosses. So the RAISE never goes
@@ -528,7 +528,7 @@ S.HIDDEN_ESCAPE_AT = nil
 -- 2,713 of our 18,086 health, near one elixir sip of about 3,200, so a stand that starts gets about a sip of healing
 -- before it lets go). The cap only limits the raise: the line is never below what it is without the boon.
 --
--- WHEN WE HOLD IT (review of vNIGHT). The flag `mnemNemuritoaure` (004 M.BOON_FLAGS): set by the verified claim, a
+-- WHEN WE HOLD IT (review of v4.7.662). The flag `mnemNemuritoaure` (004 M.BOON_FLAGS): set by the verified claim, a
 -- combo reward and the BOONS list in the tower (trigger 013); set to FALSE at run start and at the confirmed run end
 -- (M.clearBoonFlags). Only in the tower (`ataxiaBasher.inMnemosyne`): a paused climb outside, the World Tree's last
 -- stand and the Runewarden's Bulwark (basher/002) read the plain line. A flag that is NIL was never set since Mudlet

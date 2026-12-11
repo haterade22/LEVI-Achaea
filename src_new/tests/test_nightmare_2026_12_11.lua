@@ -178,7 +178,7 @@ describe("2026-12-11 nightmares: 1. the spawn first under Dreambound", function(
     expect(target).toBe(679527)
   end)
 
-  -- Review of vNIGHT (LOW): with no tower list yet, the second prompt on the spawn read found_target false.
+  -- Review of v4.7.662 (LOW): with no tower list yet, the second prompt on the spawn read found_target false.
   it("on the spawn with no tower target list: the spawn stays found", function()
     reset()
     dreambound()
@@ -191,7 +191,7 @@ describe("2026-12-11 nightmares: 1. the spawn first under Dreambound", function(
     expect(target).toBe(681400)
   end)
 
-  -- Review of vNIGHT (LOW): a target set as a numeric string is the same denizen.
+  -- Review of v4.7.662 (LOW): a target set as a numeric string is the same denizen.
   it("a numeric-string target on the spawn stays on it", function()
     reset()
     dreambound()
@@ -234,7 +234,7 @@ describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line"
     expect(#decisions).toBe(0)
   end)
 
-  -- Review of vNIGHT (MEDIUM): stale and missing.
+  -- Review of v4.7.662 (MEDIUM): stale and missing.
   it("only in the tower; a run start's false flag ignores the old run's claims; after a restart the claims answer", function()
     reset()
     mnemNemuritoaure = true
@@ -260,7 +260,7 @@ describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line"
     expect(echoCount("LAST STAND: 50% and no way out -- shielding, attacks held until 70% (Echo of Nemuritoaure")).toBe(1)
   end)
 
-  -- Review of vNIGHT (HIGH): Last Word adds one explosion (2050 of 13,000 = 16 points): 55 + 16 = 71 reached the
+  -- Review of v4.7.662 (HIGH): Last Word adds one explosion (2050 of 13,000 = 16 points): 55 + 16 = 71 reached the
   -- stand's release (70), so the stand ended and started again on every prompt.
   it("with Last Word the raised line stays 15 points under the release, and the stand does not restart at release", function()
     reset()
@@ -320,7 +320,7 @@ describe("2026-12-11 nightmares: 3. a manifested nightmare passes the shield fro
     expect(echoCount("LAST STAND over (a manifested nightmare: its hits pass the shield; no shield in this room) -- attacking.")).toBe(1)
   end)
 
-  -- Review of vNIGHT (MEDIUM): the shipmate the shield blocked died (and its death made the nightmare).
+  -- Review of v4.7.662 (MEDIUM): the shipmate the shield blocked died (and its death made the nightmare).
   it("the blocked denizen is gone: the stand ends at once, not after 10 s", function()
     reset()
     ataxia.denizensHere = { [679527] = SHIPMATE }
@@ -372,7 +372,7 @@ describe("2026-12-11 nightmares: 4. trigger 344 while transfixed", function()
     expect(ataxiaTemp.armsRefusedAt).toBeNil()
   end)
 
-  -- Review of vNIGHT (HIGH): both arms broken AND transfixed.
+  -- Review of v4.7.662 (HIGH): both arms broken AND transfixed.
   it("both arms broken and transfixed: both facts, and the refusal stamp", function()
     reset()
     ataxia.afflictions = { brokenleftarm = true, brokenrightarm = true, transfixation = true }
@@ -382,7 +382,7 @@ describe("2026-12-11 nightmares: 4. trigger 344 while transfixed", function()
     expect(ataxiaTemp.armsRefusedAt).toBe(clock)
   end)
 
-  -- Review of vNIGHT (LOW): the transfix line alone refused the round, so the battlerage replay is dropped.
+  -- Review of v4.7.662 (LOW): the transfix line alone refused the round, so the battlerage replay is dropped.
   it("the transfix line drops the in-flight battlerage replay", function()
     reset()
     ataxiaTemp.rwBrPending = { cmd = "test" }

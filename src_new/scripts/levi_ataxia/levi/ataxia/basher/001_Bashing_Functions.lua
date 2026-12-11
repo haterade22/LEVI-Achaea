@@ -1732,7 +1732,7 @@ end
 
 -- Did our shield block a denizen's attack in this room within SHIELD_BLOCK_WINDOW (v4.7.514), and is that
 -- denizen still here? Stamped only during a running stand (ataxiaBasher_onShieldBlocked). Second value: the
--- seconds since the block. THE BLOCKED DENIZEN MUST STILL BE HERE (review of vNIGHT): when it died (a kill
+-- seconds since the block. THE BLOCKED DENIZEN MUST STILL BE HERE (review of v4.7.662): when it died (a kill
 -- that makes a nightmare) or left, the shield blocks nothing in the room, and the stand held our attacks up to
 -- 10 s against a lone nightmare. A blocker whose name was not read counts as any denizen here that is not a
 -- shield-passer (ataxiaBasher_passesShield).
@@ -1790,7 +1790,7 @@ function ataxiaBasher_lastStandHit(amount, dtype)
   -- 1254 and 1406. A shield that blocked an attack in this room within SHIELD_BLOCK_WINDOW is still
   -- doing work, so pass hits do not end the stand (the cap, the release health and a broken shield
   -- still do). Stamped by ataxiaBasher_onShieldBlocked (trigger "Shield Blocked By Denizen").
-  -- vNIGHT review: one reader, which also needs the blocked denizen still in the room.
+  -- v4.7.662 review: one reader, which also needs the blocked denizen still in the room.
   local blocked, bSince = ataxiaBasher_shieldBlockedHere()
   if blocked then
     local why = kind .. " hits pass the shield, but it blocked "

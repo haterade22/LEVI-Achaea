@@ -235,7 +235,7 @@ Dreambound, Famine, Haemophiliac; not yet filed in `kb/raw/`). OURS.
   while the nightmare sat at 62%.
 - **Physical is a small share of its damage** (INFERRED from both records: one physical cutting line of 725-1001
   against cold and psychic hits of 1,674-3,413).
-- **Our code (vNIGHT):** under Dreambound or Dreamcursed the basher attacks a manifested nightmare before any normal
+- **Our code (v4.7.662):** under Dreambound or Dreamcursed the basher attacks a manifested nightmare before any normal
   denizen, explorer on or off (`mnemosyne/017` `M.spawnHere`, `genrunning/002` `search_targets`); a room with a
   manifested nightmare is a shield-pass room from the start: no last stand, no `touch shield` (`basher/001`
   `SHIELD_PASSERS`, `ataxiaBasher_shieldPassHere`). Docs: `.claude/projects/basher/README.md`, "The spawn first";
@@ -330,4 +330,4 @@ basher/001:658-817)** shields in that case and holds the attacks until 70% healt
 `.claude/projects/basher/05-safety-systems.md`. **v4.7.490:** the v4.7.486 stand let the next
 attack round delete its queued shield (two errant frost elementals, 2026-11-11,
 `raw/live/mnemosyne-frost-elemental-laststand_2026-11-11.txt`). A stand now holds every round
-from its first `touch shield`, clears the queue first, and gives up after 2 tries. **v4.7.506:** a shield does not stop every denizen (the manifested nightmare, above); two blockable `Health lost` lines while the shield is up end the stand and bar shields in that room. **vNIGHT:** the manifested nightmare is known by name: a room with one bars the stand and the shield from the start.
+from its first `touch shield`, clears the queue first, and gives up after 2 tries. **v4.7.506:** a shield does not stop every denizen (the manifested nightmare, above); two blockable `Health lost` lines while the shield is up end the stand and bar shields in that room. **v4.7.662:** the manifested nightmare is known by name: a room with one bars the stand and the shield from the start.

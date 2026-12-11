@@ -72,7 +72,7 @@ local nowT = (getEpoch and getEpoch()) or 0
 ataxiaTemp = ataxiaTemp or {}
 
 -- Drop the in-flight replay on every owned rotation: the queued round was refused. The transfix line
--- refuses it too (each command of a transfixed round gets that line), so both lines drop it (review of vNIGHT).
+-- refuses it too (each command of a transfixed round gets that line), so both lines drop it (review of v4.7.662).
 for _, k in ipairs({"rwBrPending", "dwBrPending", "psionBrPending", "gdragonBrPending"}) do
 	ataxiaTemp[k] = nil
 end
@@ -85,7 +85,7 @@ local affs = ataxia and ataxia.afflictions or {}
 local lineAt = tonumber(ataxiaTemp.transfixRefusedAt)
 local transfixed = affs.transfixation or affs.transfixed
 	or (lineAt ~= nil and nowT - lineAt >= 0 and nowT - lineAt <= TRANSFIX_PAIR)
--- The arms first (review of vNIGHT): both arms broken is a fact the tracker holds whatever else is
+-- The arms first (review of v4.7.662): both arms broken is a fact the tracker holds whatever else is
 -- true. Broken arms keep the old path and its stamp, transfixed or not; the echo then says both.
 local armsOut = ataxia_selfArmsOut and ataxia_selfArmsOut() or false
 

@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-11 - vNIGHT: A better plan to beat nightmares
+## 2026-12-11 - v4.7.662: A better plan to beat nightmares
 
 **What.**
 - **The spawn first.** Under Dreambound or Dreamcursed the basher attacks a manifested nightmare before any normal denizen while one is in the room, explorer on or off, even when the old normal target still lives (`genrunning/002` `search_targets`, `mnemosyne/017` `M.spawnHere` and the registry's new `spawnName`). It keeps a nightmare it already fights and leaves a shield swap alone. Each switch is a `target` decision row and one `SPAWN FIRST -- ...` echo. Target order only: no killing blow is held back.
