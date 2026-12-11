@@ -733,6 +733,7 @@ function K.stop(why, opts)
   if k.phase == "out" or k.phase == "back" then
     -- A queued step is still ours: take it back, so it cannot fire into the next decision.
     if sw and sw._stopMoveWatch then sw._stopMoveWatch("kite stopped") end
+    if sw and sw.escapeOff and sw.state == "idle" then sw.escapeOff() end
     if M._disarmMove then M._disarmMove() end
     if not (M.roomLava and M.roomLava()) then send("cq all") end
   end
@@ -743,7 +744,8 @@ function K.stop(why, opts)
   if sw and (FLIGHT[k.phase] or (sw._gmcpFlying and sw._gmcpFlying())) then
     local up = k.phase == "air" or k.phase == "down" or (sw._gmcpFlying and sw._gmcpFlying())
       or (k.flyAt and airborne(k))
-    if up and opts.hover and sw.state == "idle" and sw._enabled and sw._enabled() and sw._convertToHover then
+    if up and opts.hover and sw.state == "idle" and sw._enabled and sw._enabled() and sw._convertToHover
+        and not (M.runHasAffix and M.runHasAffix("Airborne")) then
       sw.flying = true -- the swarm's mode flag: every `land` in 009 keys on it
       sw._convertToHover(hpNow())
       handed = true

@@ -1118,9 +1118,10 @@ Flight path audit, in `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/`:
 | Followers outdoors | `009 S.onTick` asks `_canFly` after the outdoor, non-wall kite checks |
 | The kite's land/attack/fly wrapper | `009 S.decorate` asks `_canFly` before adding FLY |
 | Converting the kite to a healing hover | `009 S._convertToHover` checks Airborne and uses the ground ladder |
-| Late Airborne during `disengage`, `_outLeave`, or the low-health `onTick` branch | Land, then continue through that caller's ground path. Disengage checks the route before reset and spends cooldown only on success; player ESCAPE retains its order, SAFE door and one-retreat exemption |
+| Late Airborne during `disengage`, `_outLeave`, or the low-health `onTick` / `onVitals` branches | Land, then continue through that caller's ground path. Disengage checks the route before reset and spends cooldown only on success; player ESCAPE retains its order, SAFE door and one-retreat exemption. Vitals checks the retreat block before reset, preserving the tactic and queue when blocked |
 | Unconfirmed hover flight sent again | `009 S.onTick` asks `_canFly` before retrying. A newly learned Airborne affix also ends a confirmed hover |
 | Magi cast exit, urgent exit, and flight retry | `K.flyWhyNot` returns `_canFly`'s reason; these action sites request the announcement, while status/eligibility calls stay quiet (`018 K.flyWhyNot`, `K.onCast`, `K.leaveNow`, `K.step`) |
+| Magi stop requesting a hover | `018 K.stop` refuses the hand-off under Airborne, sends LAND and sets `M.explore.settling`; it does not claim the hover holds the air |
 
 The prompt's `ll1` means a level-one left-leg affliction. Both `crippledleftleg` and
 `brokenleftleg` print it (`src_new/scripts/levi_ataxia/levi/ataxia/008_Affliction_Colouring.lua:91`, `:96`).
@@ -1145,15 +1146,23 @@ A watched TUMBLE's refusal is always the STAND: stamp it, log `stand refused`, a
 including after the 8-second tumble arm expires while the 12-second watch is still active.
 A refused re-entry or any move toward the swarm becomes lost with a reason, never a tumble.
 A known own icewall on either side of the edge also makes the watched move lost and disarms
-the explorer; the retry sender checks the wall again. With the explorer off, a Magi escape's
-replacement never calls `M._tacticalArm` (`009 onEscapeLegRefusal`, `resendLegEscape`).
+the explorer; the retry sender checks the wall again. If a current-room wall makes `moveVerb`
+choose LEAP while a leg is hurt, the retry refuses with a reason and sends nothing.
+`S._checkMoveWatch` treats an explicit `false, why` resend result as lost immediately and
+disarms the explorer, including the leg-mended resend path.
+With the explorer off, a Magi escape's replacement never calls `M._tacticalArm`
+(`009 onEscapeLegRefusal`, `resendLegEscape`). An idle swarm with an active Magi kite refreshes
+`magiKiteHold` instead of enabling `escapeMode`; swarm-owned moves retain `S.escapeOn()`.
 The existing panic door selection is unchanged (`009 S.panicTumbleReady`).
 
 Tests are in `src_new/tests/test_mnemosyne.lua`, "Airborne and refused escape legs".
 They isolate confirmed-hover loss from a Deluge-blocked unconfirmed retry, count the new
 ripple's announcement, assert lost/disarmed wall refusals, and cover stale watches, delayed
-tumble refusals, re-entry, explorer-off retries and late-Airborne caller contracts.
-Lua tests: NOT RUN for AIR2, as instructed (no lupa); Claude runs them. Revert-to-fail behaviour
+tumble refusals, re-entry, explorer-off retries and late-Airborne caller contracts. AIR3 adds
+vitals tactic preservation, Magi landing-settle and hold cleanup, current-room retry walls,
+immediate lost-watch results, and queued hit-and-run verb propagation; the open-route tick
+test checks its caller's reset reason as well as its final state.
+Lua tests: NOT RUN for AIR3, as instructed; Claude runs them. Revert-to-fail behaviour
 has been checked by tracing the assertions, not by executing mutations.
 The in-game check is filed in `docs/live-checks.md`, `vNEXT (Airborne and escape legs)`.
 

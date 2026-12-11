@@ -75,7 +75,7 @@ The captured reason for grounding is the elemental following our ring's flight
 
 **Does FLY or LAND cost balance?** The Metamorphosis FLY is "Cooldown: 4.00 seconds of balance", "Useable entangled: No", "Useable paralysed: No" (ABADMIN 338, `kb/raw/live/captures/kb_capture_2026-11-13_172842.txt`:739-757). The tower's fly is the **ring of flying** (`07-explorer.md`, live 2026-07-26), whose cost is NOT captured. LAND's cost and its refusal lines are not captured (`kb/mechanics/launched-into-sky.md`, "Open"). The kite survives either way: the fly is queued (it waits for whatever it needs) and judged only on the evidence, with a 10 s budget; the land is sent only with balance and equilibrium up and re-sent until the evidence comes.
 
-**Every stop while up lands us** (`018`:383): any phase `up`/`air`/`down` or gmcp "Flying above" with evidence of flight sends `land` and opens the explorer's settle; a stop with the fly still queued and no evidence sends `cq all` instead; a stop that must stay up (`opts.hover`) sets the swarm's mode flag `S.flying` and calls `S._convertToHover`, so the hover owns the flight and lands at its own end. A swarm reset (`S.reset`) stops the kite first, so its land goes too.
+**Every stop while up lands us** (`018 K.stop`): any phase `up`/`air`/`down` or gmcp "Flying above" with evidence of flight sends `land` and opens the explorer's settle; a stop with the fly still queued and no evidence sends `cq all` instead; a stop that must stay up (`opts.hover`) sets the swarm's mode flag `S.flying` and calls `S._convertToHover`, so the hover owns the flight and lands at its own end. Under Airborne that hand-off is refused: the stop lands, sets `M.explore.settling`, and does not claim the hover holds the air. A swarm reset (`S.reset`) stops the kite first, so its land goes too.
 
 **The step out is stamped on the game's line** (`.claude/AGENTS.md`, "Stamp on the confirmation line"), never when the round is built or the key is pressed. It cannot go "at once": the game refuses movement off equilibrium ("You are recovering equilibrium and cannot move yet.", `kb/mechanics/balance-and-queueing.md`), so the queued step goes when the cast's equilibrium returns (stormhammer: BASE 6.00 s; ours about 5.1 s with the Diadem, not measured).
 
@@ -111,7 +111,10 @@ For the explicit leg-refusal line, the sent verb and whether this is the return 
 fight live on `S._moveWatch`. `go` supplies both, and its retry callback updates the verb.
 Only an outward leap can be replaced once by that line; a watched tumble's refused STAND
 never queues a second tumble, and a refused return is marked lost. The replacement respects
-the explorer-off rule above. Shared lifetime, wall checks and tests: `07-explorer.md`,
+the explorer-off rule above. While the swarm is idle, the replacement refreshes
+`ataxiaTemp.magiKiteHold` instead of enabling the swarm's `escapeMode`. When `K.stop`
+aborts an `out` or `back` move it clears any leftover escape mode if the swarm is idle;
+an active swarm retains its own hold. Shared lifetime, wall checks and tests: `07-explorer.md`,
 "Airborne and a refused leap".
 
 ## The reflection and the kite (2026-11-30)

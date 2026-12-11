@@ -2815,9 +2815,14 @@ function S._checkMoveWatch()
       S._decide("resend move", "<cyan>the leg mended<reset> before the tumble went -- <cyan>" .. tostring(w.dir)
         .. "<reset> again, without the 4 s tumble.", "move")
       S._moveResendCarry = w.resends
-      local ok, err = pcall(w.resend)
+      local ok, res, why = pcall(w.resend)
       S._moveResendCarry = nil
-      if not ok then S._echo("<grey>re-send failed: " .. tostring(err)) end
+      if ok and res == false then
+        w.lost = tostring(why or "re-send refused")
+        if M._disarmMove then M._disarmMove() end
+        return "lost", w.lost
+      end
+      if not ok then S._echo("<grey>re-send failed: " .. tostring(res)) end
       if S._moveWatch == w then w.sentAt = t end -- the re-send did not start its own watch
       return "resent", "the leg mended: the tumble is no longer needed"
     end
@@ -2847,9 +2852,14 @@ function S._checkMoveWatch()
   S._decide("resend move", "<indian_red>escape move lost<reset> -- " .. cause .. "; re-sending " .. n .. "/" .. cap
     .. " <cyan>" .. tostring(w.dir) .. "<reset>.")
   S._moveResendCarry = n
-  local ok, err = pcall(w.resend)
+  local ok, res, why = pcall(w.resend)
   S._moveResendCarry = nil
-  if not ok then S._echo("<grey>re-send failed: " .. tostring(err)) end
+  if ok and res == false then
+    w.lost = tostring(why or "re-send refused")
+    if M._disarmMove then M._disarmMove() end
+    return "lost", w.lost
+  end
+  if not ok then S._echo("<grey>re-send failed: " .. tostring(res)) end
   if S._moveWatch == w then -- the re-send did not start its own watch: this one carries on
     w.resends, w.sentAt, w.ableAt, w.refused, w.held = n, t, nil, nil, nil
   end
@@ -2929,8 +2939,16 @@ local function resendLegEscape(dir)
   if block then return false, block end
   if S.moveLocked() then return false, "a tumble is already in flight" end
   local verb = S.moveVerb(dir)
+  if S._oneLegOut() and verb ~= "tumble" then
+    return false, "our icewall blocks the tumble and the leg cannot leap"
+  end
   if verb == "tumble" and legEscapeWalled(dir) then return false, "our icewall blocks the tumble" end
-  S.escapeOn()
+  if S.state ~= "idle" or not (M.magiKite and M.magiKite.active and M.magiKite.active()) then
+    S.escapeOn()
+  else
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.magiKiteHold = now()
+  end
   if M.explore and M.explore.on and M._tacticalArm then
     M._tacticalArm(dir, verb == "tumble" and (tonumber(S.TUMBLE_ARM) or 8) or nil)
   end
@@ -5913,7 +5931,7 @@ function S.onVitals()
       S._sayOnce("lostmove", head .. " -- the escape move is LOST (" .. tostring(why) .. "); acting again.", "act again")
     end
   end
-  if S.flying then return S._convertToHover(hp) end
+  if S.flying and not landForAirborne() then return S._convertToHover(hp) end
   -- Followed, or the only door is a U-turn we are not fit for: fight here -- and ask BEFORE the
   -- reset, which would flush the round and drop the tactic for nothing (v4.7.314's rule).
   local block = S._retreatBlock()

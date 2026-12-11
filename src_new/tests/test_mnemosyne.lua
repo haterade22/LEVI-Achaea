@@ -11930,6 +11930,31 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
     end)
   end)
 
+  it("hit-and-run arrival watches the leap or tumble recorded by its queued entry", function()
+    for _, mode in ipairs({ "wall", "pull" }) do
+      scenario(function(m, s)
+        m.map.current = 100
+        s.state, s.mode = "pulling", mode
+        s.swarmRoom, s.funnelRoom, s.fwdShort, s.backShort, s.backLong = 200, 100, "n", "s", "south"
+        s._hitRun = { inHit = true, hit = "garrote 123" }
+        ataxiaTemp.denizenState = {}
+        mnemRollHide = mode == "pull"
+        if mode == "wall" then s.wallRaised[200] = "south" end
+        local entry
+        ataxia_setChainAlias = function(_, text) entry = text; return text end
+        ataxiaBasher_bloodshieldReady = function() return false end
+        local verb = mode == "wall" and "leap" or "tumble"
+        expect(s._hitRunSendInHit(false)).toBeTrue()
+        expect(entry:find(verb .. " s", 1, true) ~= nil).toBeTrue()
+        expect(s._hitRun.outVerb).toBe(verb)
+        m.map.current = 200
+        expect(s._hitRunArrived()).toBeTrue()
+        expect(s._moveWatch.dir).toBe("s")
+        expect(s._moveWatch.verb).toBe(verb)
+      end)
+    end
+  end)
+
   it("a refused wall re-entry leap is lost without sending a tumble", function()
     scenario(function(m, s, wire, _, feed)
       m.map.current = 100
@@ -12006,6 +12031,95 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
     end)
   end)
 
+  it("a replacement retry never leaps on a hurt leg through a current-room icewall", function()
+    scenario(function(_, s, wire, _, feed, start)
+      start(); feed(REFUSAL)
+      s.wallRaised[200] = "south"
+      local before = #wire
+      local ok, why = s._moveWatch.resend()
+      expect(ok).toBeFalse()
+      expect(why).toBe("our icewall blocks the tumble and the leg cannot leap")
+      expect(#wire).toBe(before)
+    end)
+  end)
+
+  it("a refused replacement retry immediately loses and disarms the move watch", function()
+    for _, room in ipairs({ 100, 200 }) do
+      scenario(function(m, s, wire, _, feed, start, advance)
+        start(); feed(REFUSAL)
+        s.wallRaised[room] = room == 100 and "north" or "south"
+        local w, before = s._moveWatch, #wire
+        expect(s._checkMoveWatch()).toBe("pending")
+        advance(1.1)
+        local state, why = s._checkMoveWatch()
+        expect(state).toBe("lost")
+        expect(why).toBe(room == 100 and "our icewall blocks the tumble"
+          or "our icewall blocks the tumble and the leg cannot leap")
+        expect(w.lost).toBe(why)
+        expect(w.resends).toBe(0)
+        expect(m.explore.moving).toBeFalse()
+        expect(s._moveResendCarry).toBeNil()
+        expect(#wire).toBe(before)
+        expect(s._checkMoveWatch()).toBe("lost")
+        expect(#wire).toBe(before)
+      end)
+    end
+  end)
+
+  it("a refused leg-mended resend also loses and disarms the move watch", function()
+    scenario(function(m, s, wire)
+      gmcp.Char.Vitals.bal = "0"
+      m.explore.moving = true
+      s._watchMove("s", function() return false, "the escape is no longer safe" end, "tumble")
+      s._moveWatch.legTumble = true
+      local state, why = s._checkMoveWatch()
+      expect(state).toBe("lost")
+      expect(why).toBe("the escape is no longer safe")
+      expect(s._moveWatch.lost).toBe(why)
+      expect(m.explore.moving).toBeFalse()
+      expect(s._moveResendCarry).toBeNil()
+      expect(#wire).toBe(0)
+    end)
+  end)
+
+  it("a refused Magi escape refreshes its own hold without enabling swarm escape mode", function()
+    for _, explorerOn in ipairs({ true, false }) do
+      scenario(function(m, s, wire, _, feed, _, advance)
+        m.explore.on = explorerOn
+        s._cfg().fly = false
+        ataxiaTemp.magiKite = { phase = "cast", fight = 200, cycles = 0, follows = 0, misses = 0 }
+        expect(m.magiKite.onCast("stormhammer")).toBeTrue()
+        expect(s.state).toBe("idle")
+        advance(0.2)
+        feed(REFUSAL)
+        expect(s._moveWatch.verb).toBe("tumble")
+        expect(ataxiaTemp.magiKiteHold).toBe(getEpoch())
+        expect(ataxiaTemp.escapeMode == true).toBeFalse()
+        expect(m.magiKite.stop("cancelled in the same room")).toBeTrue()
+        expect(ataxiaTemp.magiKiteHold).toBeNil()
+        expect(ataxiaTemp.escapeMode == true).toBeFalse()
+        expect(s._moveWatch).toBeNil()
+        expect(m.explore.moving).toBeFalse()
+        expect(wire[#wire]).toBe("cq all")
+      end)
+    end
+  end)
+
+  it("stopping a Magi out or back move clears escape mode only while the swarm is idle", function()
+    for _, phase in ipairs({ "out", "back" }) do
+      for _, state in ipairs({ "idle", "pulling" }) do
+        scenario(function(m, s)
+          s.state = state
+          ataxiaTemp.magiKite = { phase = phase, fight = 200, cycles = 0 }
+          s.escapeOn()
+          expect(ataxiaTemp.escapeMode).toBeTrue()
+          expect(m.magiKite.stop("cancelled in the same room")).toBeTrue()
+          expect(ataxiaTemp.escapeMode == true).toBe(state ~= "idle")
+        end)
+      end
+    end
+  end)
+
   it("onRipple clears the temporary leg refusal", function()
     scenario(function(_, s, _, _, feed, start)
       start(); feed(REFUSAL)
@@ -12055,7 +12169,10 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
       m.onAffixesSeen({ { name = "Airborne" } })
       s.state, s.flying = "funnel", true
       ataxia.vitals.hpp = 25
+      local reset, resetReason = s.reset, nil
+      s.reset = function(why) resetReason = why; return reset(why) end
       s.onTick()
+      expect(resetReason).toBe("low-hp escape") -- the caller retains its ground-path contract
       expect(s.flying).toBeNil()
       expect(s.state).toBe("pulling")
       expect(s._moveWatch.dir).toBe("s")
@@ -12072,6 +12189,45 @@ describe("Airborne and refused escape legs (2026-12-10)", function()
       expect(s.state).toBe("funnel") -- its own retreat check runs before any reset
       expect(s.flying).toBeNil()
       expect(table.concat(wire, "|")).toBe("land")
+    end)
+  end)
+
+  it("late Airborne low-health vitals preserves a tactic when ground retreat is blocked", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" }, { name = "Prey" } })
+      s.state, s.flying = "funnel", true
+      s.swarmRoom, s.funnelRoom = 200, 100
+      ataxia.vitals.hpp, ataxia.vitals.hp = 25, 2500
+      gmcp.Char.Vitals.hp = "2500"
+      ataxiaTemp.denizenState = {}
+      local messages = {}
+      s._echo = function(msg) messages[#messages + 1] = msg end
+      s.onVitals()
+      expect(s.state).toBe("funnel")
+      expect(s.swarmRoom).toBe(200)
+      expect(s.funnelRoom).toBe(100)
+      expect(s.flying).toBeNil()
+      expect(table.concat(wire, "|")).toBe("land") -- no cq all or queued escape
+      expect(table.concat(messages, "|"):find("NOT leaving", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("late Airborne Magi hover stop lands and settles without claiming a hover hand-off", function()
+    scenario(function(m, s, wire)
+      m.onAffixesSeen({ { name = "Airborne" } })
+      m.map.rooms[200].exits = {}
+      m.explore.fromRoom, m.explore.fromDir = nil, nil
+      gmcp.Room.Info.name = "Flying above a ridge"
+      ataxiaTemp.magiKite = { phase = "air", fight = 200, cycles = 0 }
+      local messages = {}
+      s._echo = function(msg) messages[#messages + 1] = msg end
+      expect(m.magiKite.stop("landing is unsafe", { hover = true })).toBeTrue()
+      expect(m.magiKite.active()).toBeFalse()
+      expect(s.state).toBe("idle")
+      expect(s.flying).toBeNil()
+      expect(m.explore.settling).toBeTrue()
+      expect(table.concat(wire, "|")).toBe("land")
+      expect(table.concat(messages, "|"):find("the hover holds the air", 1, true)).toBeNil()
     end)
   end)
 
