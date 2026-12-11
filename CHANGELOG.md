@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-11 - vBLEED: Clot the bleed before going back in or moving on
+## 2026-12-11 - v4.7.660: Clot the bleed before going back in or moving on
 
 **What.**
 - One bleed hold for every wade, `M._bleedHold()` (`mnemosyne/008_Explorer.lua`): no step, brazier pull, trickle re-entry, lock return, recovery end, hit-and-run return, or Magi kite return (next door or landing) while the bleed is 30 or more. Before, only the Haemophiliac affix waited, and at 50.
