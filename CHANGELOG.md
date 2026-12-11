@@ -2,6 +2,17 @@
 
 ---
 
+## 2026-12-11 - vBLEED: Clot the bleed before going back in or moving on
+
+**What.**
+- One bleed hold for every wade, `M._bleedHold()` (`mnemosyne/008_Explorer.lua`): no step, brazier pull, trickle re-entry, lock return, recovery end or hit-and-run return while the bleed is 30 or more. Before, only the Haemophiliac affix waited, and at 50.
+- A stalled wait (no lower bleed for 20 s: SSC out of mana, or not clotting) is released once with a "BLEED STALLED" echo and stays released until the bleed falls under 30.
+- The sweep says "BLEED -- clot the bleed first (bleeding N; SSC clots above 30)"; the swarm says "NOT going back in at H% ... and bleeding N". A lethal-hit escape (`S._maybeHitRun`) still gets out past the U-turn check.
+
+**Why.** The maintainer's screenshot of 2026-12-11 (Serpent, ripple 40, Bravado, Haemophiliac, Suffering of Abbadon, Death's Demise): prompt `[ bld(2711) rec ]`, health hidden and shown as 100%, then "trickle over (peak followers: 0) -- re-entering -> e." and a leap into the next fight still bleeding 2647. "We are in a wade with Bravado, recklessness, bleeding for 1000's and we are moving to fight? Makes no sense, clot to 0 bleeding first before moving, especially if we have death's demise boon." The bar is 30, not 0: SSC clots only above `curing clotat 30` (`003_Install_System.lua:32`), so a wait for 0 would never end.
+
+**How.** `M._bleedHold` returns hold, bleed and why, and keeps its watch on `ataxiaTemp.mnemBleedWait`. `M._engageHold` and `M._exploreTick` get the kind "bleed"; `M._haemoHold` asks the shared hold; `S._mayReturn`, `S._recoverHealed`, `S._hitRunReady`, `S._beginReenter` and `S._recoverWatch` read it. Tests: `test_hidden_health_2026_12_04.lua`, "bleeding: clot before going back in or moving on".
+
 ## 2026-12-11 - v4.7.659: Boon advisor scores each boon by our class and our usage
 
 **What.** The boon advisor (`mnemosyne/014_Boon_Advisor.lua`) now scores by the current class and by what our wades measured, and the first line under each boon names the fact that decides it:

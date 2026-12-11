@@ -900,10 +900,11 @@ effect row "Defeating a denizen causes you to bleed significantly and your mana 
 increased by 20%." (trigger 029 → `onHaemophiliacSeen`, Splinterbark's shape:
 inMnemosyne-gated, transition-guarded, cleared run start/confirmed end) bleeds THOUSANDS
 per kill. While `mnemHaemophiliac` is set, `_exploreTick` holds post-clear navigation
-until the bleed is **CLOTTED** (user spec) — `ataxia.vitals.bleed < 50` (live per prompt
+until the bleed is **CLOTTED** (user spec) — since 2026-12-11 `ataxia.vitals.bleed < 30` (`M.BLEED_MOVE`,
+the bar of every wade, see "The bleed hold" below; live per prompt
 from gmcp charstats; SSC's `curing clotat 30` does the actual clotting, at the affix's
 +20% mana cost — our job is standing still while it works) — AND `hpp >= 90`
-(`M._haemoHold`, pure/tested; 1.5s re-checks; one echo per wait, with the bleed value).
+(`M._haemoHold`, which asks `M._bleedHold()` first; 1.5s re-checks; one echo per wait, with the bleed value).
 A missing bleed reading counts as 0, so the hold can never wedge. Mid-fight behavior
 (swarm pulls, attacks) is deliberately untouched: the bleed comes from KILLS, and pacing
 belongs between rooms.
@@ -2000,6 +2001,20 @@ pre-existing login-path double-send found in the v4.7.167 audit.
 
 ## Post-clear pacing holds (v4.7.196)
 
+**The bleed hold (2026-12-11, every wade).** The maintainer's wade (ripple 40, Bravado, Haemophiliac,
+prompt `[ bld(2711) rec ]`, health shown as 100%) left a trickle fight and re-entered the next room bleeding
+2647: "We are in a wade with Bravado, recklessness, bleeding for 1000's and we are moving to fight? ... clot
+to 0 bleeding first before moving, especially if we have death's demise boon." One gate, `M._bleedHold()`
+(`008_Explorer.lua`), returns `hold, bleed, why`: it holds while `ataxia.vitals.bleed >= M.BLEED_MOVE` (30,
+not 0: SSC clots only above `curing clotat 30`, `003_Install_System.lua:32`, so a wait for 0 could never end).
+A wait with no new lowest bleed for `M.BLEED_STALL` (20 s) is released once with a "BLEED STALLED" echo and
+stays released until the bleed drops under 30 (the watch is `ataxiaTemp.mnemBleedWait`, session only). Readers:
+`M._engageHold` (kind `bleed`: the sweep tick, "BLEED" echo, and the brazier pull), `M._haemoHold`, and in
+`009_Swarm_Tactics.lua` `S._mayReturn` (so `S._reenterReady`, the lock return and the trickle re-entry:
+"NOT going back in ... and bleeding N"), `S._recoverHealed`, `S._hitRunReady` and `S._recoverWatch` (the
+affliction timeout cannot release an active bleed hold). A lethal-hit escape still gets out
+(`S._maybeHitRun`'s U-turn check lets a lethal hit through).
+
 Two affixes make the moment a room goes quiet the *worst* moment to walk, so `_exploreTick`
 carries two post-clear holds. Both re-check every 1.5s, both echo once on engaging, and both
 gate on 90% HP (`HAEMO_MOVE_HP`). Either one holding is sufficient; Haemophiliac is evaluated
@@ -2007,7 +2022,8 @@ first only so its echo wins when both are up.
 
 | affix | predicate | waits on |
 |---|---|---|
-| Haemophiliac | `M._haemoHold()` | bleed clotted (`< 50`) **AND** HP >= 90 |
+| Bleed (every wade, 2026-12-11) | `M._bleedHold()` | bleed under 30 (`M.BLEED_MOVE`), or no lower bleed for 20 s (`M.BLEED_STALL`) |
+| Haemophiliac | `M._haemoHold()` | the bleed hold above **AND** HP >= 90 |
 | Last Word | `M._lastWordHold()` | HP >= 90 only |
 | Spawn on kill (v4.7.511): Deathmarked, Deathbound, Dreambound, Dreamcursed, Heretical, Suffering of Abbadon | `M._spawnHold()` (017) | HP >= 90 only |
 
@@ -2170,7 +2186,8 @@ not ask again. Each refusal is recorded like the others (`brazier` `hold`, "<cal
 | Hold (the reason text) | Predicate |
 |---|---|
 | "the Hot Springs heal comes first: bloodboil cast (<why>)", then "...: the bloodboil's equilibrium comes back first" or "...: the heal is due; bloodboil waits, off equilibrium" | `M._hotSpringsBeforeStep(site)` (008:2332): a Magi with the boon casts bloodboil when `ataxiaBasher_magiHotSpringsHeal` says the heal is worth it, once per clear of a room, and waits at most 6 s for its equilibrium. The cast's decision record names the site "in a cleared room before the brazier pull" |
-| "Haemophiliac: clot the bleed and heal to <bar>% first (bleeding <n>, health <hp>%)" | `M._haemoHold()`: bleed 50 or more, or health under the bar |
+| "clot the bleed first (bleeding <n>; SSC clots above 30)" (kind `bleed`, every wade) | `M._bleedHold()`: bleed 30 or more and not stalled |
+| "Haemophiliac: heal to <bar>% first (health <hp>%)" | `M._haemoHold()`: health under the bar (its bleed half is the row above) |
 | "Last Word: denizens explode on death; heal to <bar>% first (health <hp>%)" | `M._lastWordHold()` |
 | "<affix>: a kill can spawn an enemy; heal to <bar>% first (health <hp>%)" | `M._spawnHold()` (017) |
 | "Death's Demise: cure the fractures first (<stacks>)" | `M._fractureHold()`: stalls out after 20 s with no stack cured, with its echo, and the pull goes |

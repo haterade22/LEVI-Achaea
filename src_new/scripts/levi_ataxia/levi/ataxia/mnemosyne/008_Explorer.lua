@@ -58,7 +58,8 @@ local CLAMBER_GRACE = 10 -- a move that started a slow clamber over rubble: wait
 local GLANCE_TIMEOUT = 1.0 -- a glance that yields no exits line (blind, darkness) -> move anyway
 local WATCHDOG = 30 -- seconds of no progress (no arrival / no denizen change) before a soft nudge
 local HAEMO_MOVE_HP = 90 -- Haemophiliac affix: hold navigation below this HP% (kills bleed thousands)
-local HAEMO_MOVE_BLEED = 50 -- ...and while bleeding above this (SSC clots it down; we stand still meanwhile)
+M.BLEED_MOVE = 30 -- ataxia/003_Install_System.lua: curing clotat 30; below 30 SSC stops, so waiting for 0 could never end
+M.BLEED_STALL = 20 -- seconds without a new lowest bleed: SSC may be out of mana or not clotting
 local FRACTURE_STALL = 20 -- Death's Demise fracture hold: release after this many seconds with no stack cured
 local HIDDEN_HOLD_STALL = 20 -- a 90% hold while health is hidden: release after this many seconds with no rise of the estimate
 local MAX_PATROL_LOOPS = 3 -- fruitless full patrol loops (hunting the boss) before giving up
@@ -2444,11 +2445,39 @@ function M._fractureHold()
   return true
 end
 
-function M._haemoHold()
-  if not mnemHaemophiliac then return false end
+-- One bleed gate for every wade: the sweep, brazier and swarm all wait on SSC. Death's Demise
+-- disables the death cape, so waiting with that boon cannot cost its stack. Like the fracture
+-- hold, release a stalled wait once and keep it released until the bleed is below the bar.
+-- A rise followed by a fall is not progress unless it beats the lowest reading of this wait.
+-- Returns hold, bleed, why; the watch is session-only, never saved with ataxia.mnemosyne.
+function M._bleedHold()
   local v = ataxia and ataxia.vitals
   local bleed = tonumber(v and v.bleed) or 0
-  if bleed >= HAEMO_MOVE_BLEED then return true end
+  ataxiaTemp = ataxiaTemp or {}
+  if bleed < M.BLEED_MOVE then
+    ataxiaTemp.mnemBleedWait = nil
+    return false, bleed, "clotted"
+  end
+  local now = getEpoch()
+  local w = ataxiaTemp.mnemBleedWait
+  if not w then
+    w = { best = bleed, at = now }
+    ataxiaTemp.mnemBleedWait = w
+  end
+  if w.released then return false, bleed, "stalled" end
+  if bleed < w.best then w.best, w.at = bleed, now end
+  if now - w.at >= M.BLEED_STALL then
+    w.released = true
+    M._holdEcho("<goldenrod>BLEED STALLED<reset> -- no lower bleeding in " .. M.BLEED_STALL
+      .. "s (bleeding " .. bleed .. "); releasing the bleed hold (SSC may be out of mana or not clotting).")
+    return false, bleed, "stalled"
+  end
+  return true, bleed, "clotting"
+end
+
+function M._haemoHold()
+  if not mnemHaemophiliac then return false end
+  if M._bleedHold() then return true end
   return (M._hpHoldWaits(HAEMO_MOVE_HP)) -- the estimate while health is hidden, with its bound
 end
 
@@ -2518,21 +2547,23 @@ function M._fightResetsWaits()
   M.explore._boil = nil
 end
 
--- THE HOLDS BEFORE THE NEXT FIGHT (2026-12-04), in the tick's order: the Hot Springs heal, Haemophiliac,
+-- THE HOLDS BEFORE THE NEXT FIGHT (2026-12-04), in the tick's order: the Hot Springs heal, bleed, Haemophiliac,
 -- Last Word, the spawn-on-kill affixes (017 M._spawnHold), Death's Demise. Each keeps the next fight from
 -- starting on a draining pool, a pool a corpse bit into, or fractures that spoil the elixirs. ONE list
 -- for the two things that start a fight from a clear room: the sweep's step (M._exploreTick) and, with
 -- the explorer off, the brazier pull (M._brazierPick; a pull is an engagement). Returns the hold that
--- applies and its reason, or nil: "hotsprings", "haemo", "lastword", "spawn" (third return: the affix)
+-- applies and its reason, or nil: "hotsprings", "bleed", "haemo", "lastword", "spawn" (third return: the affix)
 -- or "fracture". The echoes and the re-check timers stay the tick's; the Death's Demise stall announces
 -- itself here, once, as the hidden-health stall does (M._hpHoldWaits). `site`: the Hot Springs cast's.
 function M._engageHold(site)
   local boil, boilWhy = M._hotSpringsBeforeStep(site)
   if boil then return "hotsprings", "the Hot Springs heal comes first: " .. tostring(boilWhy) end
+  local bleedHold, bleed = M._bleedHold()
+  if bleedHold then
+    return "bleed", "clot the bleed first (bleeding " .. bleed .. "; SSC clots above " .. M.BLEED_MOVE .. ")"
+  end
   if M._haemoHold() then
-    local bleed = tonumber(ataxia and ataxia.vitals and ataxia.vitals.bleed) or 0
-    return "haemo", "Haemophiliac: clot the bleed and heal to " .. M._hpHoldBar() .. "% first (bleeding "
-      .. bleed .. ", health " .. holdHp() .. "%)"
+    return "haemo", "Haemophiliac: heal to " .. M._hpHoldBar() .. "% first (health " .. holdHp() .. "%)"
   end
   if M._lastWordHold() then
     return "lastword", "Last Word: denizens explode on death; heal to " .. M._hpHoldBar()
@@ -2611,12 +2642,23 @@ function M._exploreTick()
 
   -- THE HOLDS BEFORE THE NEXT FIGHT come from one list (M._engageHold), which the brazier pull also
   -- asks with the explorer off. Here each hold keeps its echo (once per wait) and its re-check timer.
-  local hold, _, spawnAffix = M._engageHold()
+  local hold, holdWhy, spawnAffix = M._engageHold()
 
   -- The Hot Springs heal before anything else in a cleared room (M._hotSpringsBeforeStep): the holds
   -- below wait for health too, and the step needs the equilibrium the cast takes. It schedules its own
   -- re-check.
   if hold == "hotsprings" then return end
+
+  -- Every wade, even without Haemophiliac. The shared watch also bounds swarm recovery.
+  if hold == "bleed" then
+    if not M.explore._bleedWait then
+      M.explore._bleedWait = true
+      M._exploreEcho("<goldenrod>BLEED<reset> -- " .. holdWhy .. ".")
+    end
+    M._scheduleTick(1.5)
+    return
+  end
+  M.explore._bleedWait = nil
 
   -- Haemophiliac affix pacing (user-directed: "wade significantly slower"): the room
   -- is clear but the kill's bleed is still draining -- thousands of HP per kill.
@@ -2625,9 +2667,7 @@ function M._exploreTick()
   if hold == "haemo" then
     if not M.explore._haemoWait then
       M.explore._haemoWait = true
-      local bleed = tonumber(ataxia and ataxia.vitals and ataxia.vitals.bleed) or 0
-      M._exploreEcho("<indian_red>Haemophiliac<reset> -- clotting the bleed down before moving on"
-        .. (bleed > 0 and (" (bleeding " .. bleed .. ")") or "") .. ".")
+      M._exploreEcho("<goldenrod>Haemophiliac<reset> -- " .. holdWhy .. ".")
     end
     M._scheduleTick(1.5)
     return

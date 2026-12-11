@@ -1550,7 +1550,8 @@ function S._maybeHitRun(hp, opts)
   if not shortBack then return no("route", "no validated way back into the room we came from (never lava)") end
   local rank = S._exitRank(shortBack)
   if rank ~= 1 then return no("rank", "the way back leads to " .. tostring(S._exitRankLabel(shortBack)) .. ", not a room we cleared") end
-  if S._isUTurn(shortBack) and not S._mayReturn() then
+  -- An ordinary U-turn re-enters a fight; a lethal-hit escape must still get out.
+  if S._isUTurn(shortBack) and not S._mayReturn() and not lethal then
     return no("uturn", "the only way back is into the room we just fled")
   end
   -- THE ONE-RETREAT LATCH (v4.7.482): its own exemption, said (S._spendExemption).
@@ -1613,6 +1614,9 @@ end
 function S._hitRunReady()
   local hr = S._hitRun
   if not hr then return false, "no hit and run", true end
+  local bleedHold, bleed = false, 0
+  if M._bleedHold then bleedHold, bleed = M._bleedHold() end
+  if bleedHold then return false, "clot the bleed first (bleeding " .. bleed .. ")", true end
   local t = now()
   local landed = tonumber(hr.landedAt) or tonumber(S.funnelAt) or t
   local ladder = S._hitRunLadderWhy(hpp())
@@ -2277,14 +2281,17 @@ S._healBar = healBar -- for the tests
 
 function S._mayReturn()
   local s = S._cfg()
-  return hpp() >= healBar(tonumber(s.returnAt) or 85) and not S._afflicted()
+  local bleedHold = M._bleedHold and M._bleedHold() -- observe progress/reset even while health or afflictions hold
+  return hpp() >= healBar(tonumber(s.returnAt) or 85) and not S._afflicted() and not bleedHold
 end
 
 -- Healed enough to end a recovery: its target (the return bar for a lock retreat or an ESCAPE, else
--- recoverAt), through healBar, and cured by our own tracking.
+-- recoverAt), through healBar, cured by our own tracking, and the shared bleed hold released.
 function S._recoverHealed()
   local s = S._cfg()
-  return hpp() >= healBar(tonumber(S.recoverTarget) or tonumber(s.recoverAt) or 95) and not S._afflicted()
+  local bleedHold = M._bleedHold and M._bleedHold()
+  return hpp() >= healBar(tonumber(S.recoverTarget) or tonumber(s.recoverAt) or 95)
+    and not S._afflicted() and not bleedHold
 end
 
 function S._isUTurn(dirShort)
@@ -3374,8 +3381,11 @@ function S._beginReenter()
     S._armRecoverHold()
     S._diagnose() -- v4.7.390: "still afflicted" may be a phantom; ask the game
     if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
+    local bleedHold, bleed = false, 0
+    if M._bleedHold then bleedHold, bleed = M._bleedHold() end
     S._decide("recover here", "<indian_red>NOT going back in<reset> at " .. hpp() .. "%"
-      .. (S._afflicted() and " and still afflicted" or "") .. " -- healing here first.", "reenter")
+      .. (S._afflicted() and " and still afflicted" or "")
+      .. (bleedHold and (" and bleeding " .. bleed) or "") .. " -- healing here first.", "reenter")
     return true
   end
   S.state = "reenter"
@@ -5035,7 +5045,8 @@ function S._recoverWatch(s)
   -- Only on a FRESH diagnose: one sent after the last progress, and old enough to have answered.
   -- A phantom that the List clears never reaches this line -- the next tick reads it as cured.
   local diagFresh = S._diagAt and S._diagAt >= rp.at and diagAge >= (tonumber(S.DIAG_SETTLE) or 1.5)
-  if names and hp >= target and diagFresh and (t - rp.at) >= (tonumber(S.RECOVER_STALL) or 8) then
+  if names and hp >= target and diagFresh and (t - rp.at) >= (tonumber(S.RECOVER_STALL) or 8)
+      and not (M._bleedHold and M._bleedHold()) then -- the affliction timeout cannot release an active bleed hold
     S._rp = nil
     S.recoverDiagnosed = nil
     S.recoverTarget = nil

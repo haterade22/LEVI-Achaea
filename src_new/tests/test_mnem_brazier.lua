@@ -1148,8 +1148,12 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
       mnemHaemophiliac = true
       ataxia.vitals.bleed, ataxia.vitals.hpp = 120, 95
       prompt()
-      heldBy("Haemophiliac: clot the bleed and heal to 90% first (bleeding 120, health 95%)")
-      ataxia.vitals.bleed = 0
+      -- Since the bleed hold of 2026-12-11 the bleed is its own hold, for every wade, before Haemophiliac.
+      heldBy("clot the bleed first (bleeding 120; SSC clots above 30)")
+      ataxia.vitals.bleed, ataxia.vitals.hpp = 0, 85
+      prompt()
+      heldBy("Haemophiliac: heal to 90% first (health 85%)")
+      ataxia.vitals.hpp = 95
       prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)

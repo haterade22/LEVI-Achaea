@@ -1122,6 +1122,131 @@ describe("hidden health: the Monk transmute", function()
   end)
 end)
 
+-- THE BLEED HOLD (2026-12-11, mnemosyne/008 M._bleedHold): the maintainer's wade (ripple 40, Bravado,
+-- Haemophiliac, prompt `[ bld(2711) rec ]`, health shown as 100%): "We are in a wade with Bravado,
+-- recklessness, bleeding for 1000's and we are moving to fight? ... clot to 0 bleeding first before
+-- moving". The bar is 30, not 0: SSC clots only above `curing clotat 30` (ataxia/003_Install_System.lua:32).
+describe("bleeding: clot before going back in or moving on (2026-12-11)", function()
+  local function bleeding(n)
+    ataxia.vitals.bleed = n
+  end
+  local function reset()
+    fresh()
+    ataxiaTemp.mnemBleedWait = nil
+    bleeding(0)
+    S.state, S.mode, S.fwdShort, S._hitRun, S.recoverTarget = "idle", "funnel", "e", nil, nil
+  end
+  local function done()
+    bleeding(nil)
+    ataxiaTemp.mnemBleedWait = nil
+    mnemHaemophiliac = false
+  end
+
+  it("S._mayReturn: bleeding 2711 at full (hidden) health is false; bleeding 20 is true", function()
+    reset()
+    bravado()
+    ataxia.afflictions.recklessness = nil -- the shown prompt is full; a held recklessness would block the return by itself
+    bleeding(2711)
+    expect(S._mayReturn()).toBeFalse()
+    ataxiaTemp.mnemBleedWait = nil
+    bleeding(20)
+    expect(S._mayReturn()).toBeTrue()
+    done()
+  end)
+
+  it("the trickle re-entry with bleeding 2711 recovers here; with bleeding 20 it re-enters", function()
+    reset()
+    bravado()
+    ataxia.afflictions.recklessness = nil -- the shown prompt is full; a held recklessness would block the return by itself
+    local realGo = S._tacticalGo
+    local went = {}
+    S._tacticalGo = function(dir, why) went[#went + 1] = tostring(dir) .. "|" .. tostring(why) end
+    local okR, errR = pcall(function()
+      bleeding(2711)
+      S._beginReenter()
+      expect(S.state).toBe("recovering")
+      expect(#went).toBe(0)
+      expect(echoCount("bleeding 2711")).toBe(1)
+      expect(echoCount("NOT going back in")).toBe(1)
+      S.state = "idle"
+      ataxiaTemp.mnemBleedWait = nil
+      bleeding(20)
+      S._beginReenter()
+      expect(S.state).toBe("reenter")
+      expect(went[1]).toBe("e|trickle over (peak followers: 0) -- re-entering")
+    end)
+    S._tacticalGo = realGo
+    done()
+    if not okR then error(errR, 0) end
+  end)
+
+  it("M._bleedHold: holds at 500, releases once after 20 s with a BLEED STALLED echo, resets below 30", function()
+    reset()
+    bleeding(500)
+    local hold, b, why = M._bleedHold()
+    expect(hold).toBeTrue()
+    expect(b).toBe(500)
+    expect(why).toBe("clotting")
+    clock = clock + 19
+    expect((M._bleedHold())).toBeTrue()
+    expect(echoCount("BLEED STALLED")).toBe(0)
+    clock = clock + 1
+    hold, b, why = M._bleedHold()
+    expect(hold).toBeFalse()
+    expect(why).toBe("stalled")
+    expect(echoCount("BLEED STALLED")).toBe(1)
+    clock = clock + 30
+    hold, _, why = M._bleedHold()
+    expect(hold).toBeFalse()
+    expect(why).toBe("stalled")
+    expect(echoCount("BLEED STALLED")).toBe(1)
+    bleeding(29)
+    hold, _, why = M._bleedHold()
+    expect(hold).toBeFalse()
+    expect(why).toBe("clotted")
+    expect(ataxiaTemp.mnemBleedWait).toBeNil()
+    bleeding(500)
+    hold, _, why = M._bleedHold()
+    expect(hold).toBeTrue()
+    expect(why).toBe("clotting")
+    done()
+  end)
+
+  it("M._bleedHold: a falling bleed is progress and postpones the stall", function()
+    reset()
+    bleeding(500)
+    expect((M._bleedHold())).toBeTrue()
+    clock = clock + 15
+    bleeding(400)
+    expect((M._bleedHold())).toBeTrue()
+    clock = clock + 15
+    expect((M._bleedHold())).toBeTrue()
+    clock = clock + 5
+    expect((M._bleedHold())).toBeFalse()
+    done()
+  end)
+
+  it("M._engageHold names \"bleed\" with bleeding 500 and no Haemophiliac", function()
+    reset()
+    mnemHaemophiliac = nil
+    bleeding(500)
+    local kind, why = M._engageHold()
+    expect(kind).toBe("bleed")
+    expect(has(why, "bleeding 500")).toBeTrue()
+    done()
+  end)
+
+  it("Haemophiliac with a stalled bleed: M._haemoHold no longer holds on the bleed alone", function()
+    reset()
+    mnemHaemophiliac = true
+    bleeding(500)
+    expect(M._haemoHold()).toBeTrue()
+    clock = clock + 20
+    expect(M._haemoHold()).toBeFalse()
+    done()
+  end)
+end)
+
 end)
 
 for k in pairs(_G) do
