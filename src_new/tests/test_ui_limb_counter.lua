@@ -156,15 +156,19 @@ end)
 describe("Limb Counter window: framed tables", function()
   local EDGE = "<255,255,255:70,70,95> "
   local HEAD = "<255,255,255:38,38,52>"
+  -- Section heads (style manual section 4, 2026-12-11): each table its own hue, edge strip then head fill.
+  local DPSH = "<255,255,255:70,130,220> <255,255,255:25,55,105>"
+  local TAKENH = "<255,255,255:200,70,70> <255,255,255:95,28,28>"
+  local SESSIONH = "<255,255,255:70,170,100> <255,255,255:25,75,45>"
   local G, V = "<190,190,190:16,16,22>", "<255,255,255:16,16,22>"
   local P = "<255,255,255:16,16,22>"
 
-  it("the DPS head is a violet-grey line with an edge strip, 32 columns wide", function()
+  it("the DPS head is a blue line with a blue edge strip, 32 columns wide", function()
     resetCalls(); load(true); world()
     bashStats = { totalDamage = 9737, damageByType = {} }
     bashStats_getDPS = function() return 12, 34 end
     draw()
-    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
+    expect(stream("decho")).toContain("\n" .. DPSH .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
   end)
 
   it("a key/value row: label 7 left, value 9 right, two spaces, a grey unit; padded to 32", function()
@@ -183,15 +187,15 @@ describe("Limb Counter window: framed tables", function()
     bashStats_getDPS = function() return 12, 34 end
     getColumnCount = function() return 99 end
     draw()
-    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 35) .. "<r>\n")
+    expect(stream("decho")).toContain("\n" .. DPSH .. " DPS" .. string.rep(" ", 35) .. "<r>\n")
     getColumnCount = function() return 10 end
     draw()
-    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 19) .. "<r>\n")
+    expect(stream("decho")).toContain("\n" .. DPSH .. " DPS" .. string.rep(" ", 19) .. "<r>\n")
     -- The maintainer's window, 2026-12-07: 33 columns and a wrap of 32. A row is as wide as the narrower of the two.
     getColumnCount = function() return 33 end
     getWindowWrap = function() return 32 end
     draw()
-    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
+    expect(stream("decho")).toContain("\n" .. DPSH .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
     getColumnCount, getWindowWrap = nil, nil
   end)
 
@@ -206,7 +210,7 @@ describe("Limb Counter window: framed tables", function()
     resetCalls(); load(true); world()
     taken()
     draw()
-    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " TAKEN" .. string.rep(" ", 10) .. "1,600 / 3 hits <r>\n")
+    expect(stream("decho")).toContain("\n" .. TAKENH .. " TAKEN" .. string.rep(" ", 10) .. "1,600 / 3 hits <r>\n")
   end)
 
   it("a Taken row: name 16 left and amount 6 right in the type colour, the percent 5 right grey", function()
@@ -226,7 +230,7 @@ describe("Limb Counter window: framed tables", function()
     bashStats_getDPS = function() return 0, 0 end
     draw()
     local d = stream("decho")
-    expect(d).toContain("\n" .. EDGE .. HEAD .. " SESSION" .. string.rep(" ", 23) .. "<r>\n")
+    expect(d).toContain("\n" .. SESSIONH .. " SESSION" .. string.rep(" ", 23) .. "<r>\n")
     expect(d).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "       39" .. G .. "  crits 457" .. P .. string.rep(" ", 3) .. "<r>\n")
     expect(d).toContain("\n" .. EDGE .. G .. " Gold   " .. V .. "    9,628" .. G .. "  " .. P .. string.rep(" ", 12) .. "<r>\n")
   end)
@@ -534,6 +538,55 @@ describe("Limb Counter window: the WADE section (2026-12-11)", function()
     expect(t).toContain("ripple ? ")
     expect(t).toContain(" Stilled        ?  left")
     expect(t).toContain(" EFFECTS")
+  end)
+
+  it("the WADE and EFFECTS heads have their own hues (violet, teal)", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 22, lives = 3, rerolls = 2 }, { Prey = "All denizens are trackers and will chase should you flee." })
+    draw()
+    local d = stream("decho")
+    expect(d).toContain("<255,255,255:150,90,220> <255,255,255:65,30,100> WADE")
+    expect(d).toContain("<255,255,255:60,170,190> <255,255,255:20,75,85> EFFECTS")
+  end)
+
+  it("an effect shows the game's sentence wrapped, and what our code does (without file notes)", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 22, lives = 3 }, { Prey = "All denizens are trackers and will chase should you flee." })
+    ataxia.mnemosyne.AFFIX_REGISTRY = { Prey = { does = "no ground retreat unless Roll Hide cancels it (009 S._retreatBlock)" } }
+    tarc._effUs = nil
+    draw()
+    local t = text()
+    expect(t).toContain(" Prey")
+    expect(t).toContain("   All denizens are trackers ") -- 28 columns at a 32-column panel
+    expect(t:find("trackers and", 1, true)).toBeNil()
+    expect(t).toContain("   and will chase should you")
+    expect(t).toContain("   us: no ground retreat unless")
+    expect(t:find("S._retreatBlock", 1, true)).toBeNil()
+  end)
+
+  it("a damage cut says the type's share of our damage and the loss", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 34, lives = 3 }, { Fireproof = "All fire damage you deal is reduced by 33%.",
+      Snakeblood = "All poison damage you deal is reduced by 33%." })
+    gmcp.Char.Status.class = "Serpent"
+    ataxia.mnemosyne.dealtShares = function() return { Poison = 0.59, Physical = 0.28, Psychic = 0.04 } end
+    tarc._effUs = nil
+    local fire = tarc.effectUs("Fireproof", "All fire damage you deal is reduced by 33%.")
+    local poison = tarc.effectUs("Snakeblood", "All poison damage you deal is reduced by 33%.")
+    expect(fire).toBe("fire is 0% of our damage: no loss")
+    expect(poison).toBe("poison is 59% of our damage: about 19% less damage")
+    ataxia.mnemosyne.dealtShares = function() return nil end
+    tarc._effUs = nil
+    expect(tarc.effectUs("Fireproof", "All fire damage you deal is reduced by 33%.")).toBe(
+      "fire dealt -33%; our damage mix is not measured yet")
+  end)
+
+  it("an effect with no registry row says so", function()
+    resetCalls(); load(true)
+    wadeWorld({ ripple = 5 }, {})
+    ataxia.mnemosyne.AFFIX_REGISTRY = {}
+    tarc._effUs = nil
+    expect(tarc.effectUs("Tundral", "All locations shall labour beneath undying frost.")).toBe("no special handling in our code")
   end)
 
   it("outside the tower there is no WADE section", function()

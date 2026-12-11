@@ -84,6 +84,18 @@ S.XP = {95, 200, 235}
 
 -- Section 4, "Framed table": the head line, the body rows and the strip at the left edge (rgb triples).
 S.PANEL = { head = {38, 38, 52}, body = {16, 16, 22}, edge = {70, 70, 95} }
+-- Section 4, "Section heads" (the maintainer, 2026-12-11: "color code the headers of the table so I can see
+-- them better"): each framed table of the Limb Counter has its own hue, a dark head fill under the white title
+-- and a bright edge strip of the same hue. A hue names the TABLE, nothing else. A title not listed here keeps
+-- S.PANEL.head and S.PANEL.edge.
+S.PANEL.sections = {
+  ["DPS"]        = { head = {25, 55, 105}, edge = {70, 130, 220} },  -- blue: what we deal
+  ["TAKEN"]      = { head = {95, 28, 28},  edge = {200, 70, 70} },   -- red: what we take
+  ["SESSION"]    = { head = {25, 75, 45},  edge = {70, 170, 100} },  -- green: the tally
+  ["MOB DAMAGE"] = { head = {90, 65, 15},  edge = {200, 150, 40} },  -- amber: what the target hits for
+  ["WADE"]       = { head = {65, 30, 100}, edge = {150, 90, 220} },  -- violet: the tower run
+  ["EFFECTS"]    = { head = {20, 75, 85},  edge = {60, 170, 190} },  -- teal: the ripple's rules
+}
 
 -- Section 6: the eight highlight families.
 S.HL = {

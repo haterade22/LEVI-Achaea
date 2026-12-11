@@ -2,6 +2,17 @@
 
 ---
 
+## 2026-12-11 - v4.7.657: Coloured table heads and the meaning of each effect in the panel
+
+**What.**
+- Each framed table of the Limb Counter panel has its own hue: DPS blue, TAKEN red, SESSION green, MOB DAMAGE amber, WADE violet, EFFECTS teal (a dark head fill under the white title, a bright edge strip of the same hue). `S.PANEL.sections` in the style module; the style manual has the table (section 4, "Section heads").
+- EFFECTS shows, under each effect's name, the game's own sentence (grey, wrapped to the panel) and an `us:` line. A damage cut ("All fire damage you deal is reduced by 33%.") says that type's share of our damage in this class, from the wade log's measured mix, and the loss: `fire is 0% of our damage: no loss`, `poison is 59% of our damage: about 19% less damage`. Any other effect says what our code does about it (the affix registry), or `no special handling in our code`. The line is worked out once per ripple.
+
+**Why.** The maintainer (2026-12-11), with a screenshot of v4.7.653: "color code the headers of the table so I can see them better, give more context on the effects."
+
+**How.** `_tableHead` reads the hue by title; `tarc.effectUs` and a word wrap in `windows/001_Limb_Counter_Window.lua`. A test found a fault before release: `local a, b = x and s:match(...)` keeps only the first capture. Tests: `test_ui_limb_counter.lua`. Live check: `docs/live-checks.md` row 93.
+
+---
 ## 2026-12-11 - v4.7.656: NDB reads the new HONOURS lines (class, element, enemy, Moghedu)
 
 **What.**

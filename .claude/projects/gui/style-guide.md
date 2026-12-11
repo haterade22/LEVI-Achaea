@@ -122,6 +122,21 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
   when it has one. The body rows are on `S.PANEL.body` with the same strip, padded with spaces to the panel width
   (`getColumnCount("tarc")` clamped to 24..40, 32 when unknown), never wider, so that no row wraps. A label is
   `grey`, a value `white`, a unit `grey`; a damage-type row keeps its type colour.
+- **Section heads** (the maintainer, 2026-12-11: "color code the headers of the table so I can see them better").
+  Each framed table of the Limb Counter has its own hue: a dark head fill under the `white` title, and the edge strip
+  of the head in a bright shade of the same hue. The hue names the TABLE and nothing else; the body rows keep
+  `S.PANEL.body` and `S.PANEL.edge`. A title not in the table keeps `S.PANEL.head`. The code: `S.PANEL.sections` (047).
+
+  | Table | Head fill | Edge | Why this hue |
+  |---|---|---|---|
+  | DPS | `25,55,105` | `70,130,220` | blue: what we deal (the Bash Log's `ours` is DodgerBlue) |
+  | TAKEN | `95,28,28` | `200,70,70` | red: what we take |
+  | SESSION | `25,75,45` | `70,170,100` | green: the tally |
+  | MOB DAMAGE | `90,65,15` | `200,150,40` | amber: what the target hits for |
+  | WADE | `65,30,100` | `150,90,220` | violet: the tower run |
+  | EFFECTS | `20,75,85` | `60,170,190` | teal: the ripple's rules |
+
+  A head is never a state: the words on it (`LOW`, `LAST`) keep their own role colours.
 - **A value with its own limit.** A resource that is bad when it is HIGH (Depthswalker Age) shows the value in
   `white` and the word `HIGH` after it: `goldenrod` over the first limit, `indian_red` over the second. A
   resource with a game limit other than 33% (Infernal Essence, under 20%) shows `LOW` at that limit.
@@ -327,7 +342,7 @@ font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buil
 | Chat | `ataxia.chat.window` | top right, 728 x 462 | `build_windows/012_buildChat.lua` | the target (v4.7.617). All never counts as unread (it shows every line); our own lines count. `ataxiagui_chatNoteLine(tab)` counts a line | the chrome and the title `Chat`; tabs of section 4; tabs `All City House Order Party Clans Tells Market Misc Why`; the lines keep the game's text and CONFIG COLOUR (`.claude/projects/gui/README.md`): never repaint or reorder them |
 | Map | `zgui.map.window` | bottom right, 663 x 506 | `zulahgui_-_saonji_edit/002_buildMap.lua` | the target (v4.7.617). The Wilderness room list is in the Wilderness console (before, each step wrote it to the main window) | the chrome and the title `Map`; the Mudlet mapper keeps its own room colours; the Wilderness console: frame and labels `grey`, values `white` (not `ansiLightRed`), the words `all around you!` (the room we stand in) `green`, a direction `cyan` |
 | Bash Log | `zgui.bwindow.window` | top left, 303 x 157 | `build_windows/001_buildBashWindow.lua`, `bashConsoleEcho` in `_groups.yaml` | the target (v4.7.617); the line form is in section 4, "Bash Log line" | the chrome and the title `Bash Log`; a 4-letter tag column in its family colour (table below), the message in `NavajoWhite`, a number `white`, a detail `grey` |
-| Limb Counter | `tarc.window` | left, 300 x 1097 | `windows/001_Limb_Counter_Window.lua` | the target (v4.7.617). Its chrome strings are literals: the window is built at load, before the module may exist. Age and Essence: section 4, "A value with its own limit" | the chrome; HUD bars, HUD sections and certainty of section 4; values `white`; damage types from the one table of section 12; the target line `> name` in bold `white`, the others `grey`; ready `green`, cd `grey`, a boon-paid buff that is down `DOWN` in `indian_red`; in the tower, the framed tables WADE (ripple, lives, rerolls, stilled time; the last life `LAST` in DANGER text) and EFFECTS (the ripple's affixes, values `white`) under the Mob bar (v4.7.653) |
+| Limb Counter | `tarc.window` | left, 300 x 1097 | `windows/001_Limb_Counter_Window.lua` | the target (v4.7.617). Its chrome strings are literals: the window is built at load, before the module may exist. Age and Essence: section 4, "A value with its own limit" | the chrome; HUD bars, HUD sections and certainty of section 4; values `white`; damage types from the one table of section 12; the target line `> name` in bold `white`, the others `grey`; ready `green`, cd `grey`, a boon-paid buff that is down `DOWN` in `indian_red`; in the tower, the framed tables WADE (ripple, lives, rerolls, stilled time; the last life `LAST` in DANGER text) and EFFECTS (the ripple's affixes: the name `white`, the game's sentence `grey`, `us:` grey and what it means for us `white`) under the Mob bar (v4.7.653, v4.7.656) |
 | Bonuses | `ataxia.mnemosyne.bonuses.window` | 207 x 1258, left of the chat; shown only after `mnem bonuses on` | `mnemosyne/012_Bonuses_Window.lua` | the target (v4.7.617); a boon value not known yet shows `?` in `gold` | section titles `grey` upper case; values `white`; a value not known `gold` with `?`; rarity and damage types from section 12 (a boon row shows its rarity word in `grey` after the name); IMMUNE TO is GOOD `medium_sea_green`; ON-HIT PROCS is OURS `DodgerBlue`; AFFIXES and COSTS `indian_red` |
 | Ripple Map | `ataxia.mnemosyne.map.window` | over the map, 496 x 294 | `mnemosyne/006_Ripple_Map_Window.lua` | the model | the model |
 

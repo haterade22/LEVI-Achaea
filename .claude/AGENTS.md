@@ -1985,3 +1985,11 @@ runs before it: read the reference before anything changes the value.
 The Build & Validate run of v4.7.652 failed in "Install Lua 5.1" with `E: Unable to locate package lua5.1`. Our code was not the cause: the runner image moved from version 20261129 to 20261207 (`ubuntu-26.04`), and its `apt-get update` fetched only the Microsoft package list. The run one hour before, on the older image, was green.
 - **Install through `.github/scripts/install-lua51.sh`.** It tries apt, and if apt has no `lua5.1` it builds Lua 5.1.5 from lua.org, checked against its SHA-256. Both workflows (`build.yml`, `dmap.yml`) call it.
 - **Read the runner image first** when an install step fails: `gh run view <id> --log | grep -m3 "Image: \|Version: "` for the red run and the last green run.
+
+### `x and s:match(...)` keeps only the first capture (2026-12-11, v4.7.656)
+
+`local dtype, pct = type(text) == "string" and text:match("All (%a+) damage you deal is reduced by (%d+)%%")`
+gave `pct = nil` on every line: an expression with `and` or `or` is cut to ONE value, so the second capture of
+the match is lost. The panel's damage-cut line then failed with "arithmetic on a nil value" (caught by its test
+before the release). Rule: guard first, then match on its own line: `if type(text) == "string" then a, b =
+text:match(...) end`. The same holds for `pcall(f)` and any call with more than one return value behind `and`/`or`.

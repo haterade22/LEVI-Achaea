@@ -279,7 +279,10 @@ local function _tableHead(title, right)
   local text = " " .. title
   if #text + #right > pw - 1 then right = right:sub(1, math.max(0, pw - 1 - #text)) end
   local fill = string.rep(" ", math.max(0, pw - 1 - #text - #right))
-  return _cell(" ", white, S.PANEL.edge) .. _cell(text .. fill .. right, white, S.PANEL.head) .. "<r>"
+  -- The table's own hue (style manual section 4, "Section heads"); an unlisted title keeps the plain head.
+  local sec = S.PANEL.sections and S.PANEL.sections[title]
+  local edge, head = (sec and sec.edge) or S.PANEL.edge, (sec and sec.head) or S.PANEL.head
+  return _cell(" ", white, edge) .. _cell(text .. fill .. right, white, head) .. "<r>"
 end
 
 -- A framed body row (decho): the edge strip, the cells ({text, rgb} each, on S.PANEL.body), then spaces up to PW.
@@ -345,11 +348,76 @@ function tarc.wadeRows()
     if type(name) == "string" and name ~= "" then effects[#effects + 1] = name end
   end
   table.sort(effects)
+  -- Each effect with the game's own sentence and what it means for us (tarc.effectUs).
+  local rows = {}
+  for _, name in ipairs(effects) do
+    local text = affs[name]
+    rows[#rows + 1] = { name = name, text = type(text) == "string" and text or nil, us = tarc.effectUs(name, text) }
+  end
   return {
     -- Ripple 0 is the reset value before the first WADE STATUS, not a ripple: "?".
     ripple = (ripple and ripple > 0) and num(ripple) or "?", lives = num(run.lives), last = tonumber(run.lives) == 1,
-    rerolls = num(run.rerolls), stilled = stilled and tostring(stilled) or "?", effects = effects,
+    rerolls = num(run.rerolls), stilled = stilled and tostring(stilled) or "?", effects = effects, rows = rows,
   }
+end
+
+-- WHAT AN EFFECT MEANS FOR US (the maintainer, 2026-12-11: "give more context on the effects").
+-- A damage cut ("All fire damage you deal is reduced by 33%."): the type's share of OUR damage in this
+-- class (M.dealtShares, the wade log's measured mix) and the loss it makes. Any other effect: what our
+-- code does about it (M.AFFIX_REGISTRY `does`, without its file notes). Cached per ripple, class and
+-- sentence: the panel redraws each combat round.
+function tarc.effectUs(name, text)
+  local M = ataxia and ataxia.mnemosyne
+  if type(M) ~= "table" then return nil end
+  local class = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class or "?"
+  local key = table.concat({ tostring(M.run and M.run.ripple), class, tostring(name), tostring(text) }, "|")
+  tarc._effUs = tarc._effUs or {}
+  if tarc._effUs[key] ~= nil then return tarc._effUs[key] or nil end
+  local us
+  local dtype, pct -- two captures: an `and` in front of the match would keep only the first
+  if type(text) == "string" then dtype, pct = text:match("All (%a+) damage you deal is reduced by (%d+)%%") end
+  if dtype then
+    local share
+    if M.dealtShares then
+      local ok, sh = pcall(M.dealtShares, class)
+      if ok and type(sh) == "table" then
+        for k, v in pairs(sh) do
+          if type(k) == "string" and k:lower() == dtype:lower() then share = tonumber(v) end
+        end
+        share = share or 0 -- the mix is known, and this type is not in it
+      end
+    end
+    if share then
+      local loss = share * tonumber(pct)
+      us = string.format("%s is %d%% of our damage: %s", dtype:lower(), math.floor(share * 100 + 0.5),
+        loss < 0.5 and "no loss" or string.format("about %d%% less damage", math.floor(loss + 0.5)))
+    else
+      us = dtype:lower() .. " dealt -" .. pct .. "%; our damage mix is not measured yet"
+    end
+  else
+    local row = M.AFFIX_REGISTRY and M.AFFIX_REGISTRY[name]
+    local does = row and type(row.does) == "string" and row.does or nil
+    if does then
+      does = does:gsub("%s*%b()", ""):gsub("^%s+", ""):gsub("%s+$", "")
+      us = does ~= "" and does or nil
+    end
+    us = us or "no special handling in our code"
+  end
+  tarc._effUs[key] = us or false
+  return us
+end
+
+-- Words of `text` in lines of at most `width` columns (a longer word is cut).
+local function _wrap(text, width)
+  local lines, cur = {}, ""
+  for word in tostring(text):gmatch("%S+") do
+    if #word > width then word = word:sub(1, width) end
+    if cur == "" then cur = word
+    elseif #cur + 1 + #word <= width then cur = cur .. " " .. word
+    else lines[#lines + 1] = cur; cur = word end
+  end
+  if cur ~= "" then lines[#lines + 1] = cur end
+  return lines
 end
 
 local function _wadeSection()
@@ -374,8 +442,23 @@ local function _wadeSection()
   if #w.effects == 0 then
     tarc:decho(_tableRow({ { " none seen yet", _rgbTriple(S.HUD.label) } }) .. "\n")
   end
-  for _, name in ipairs(w.effects) do
-    tarc:decho(_tableRow({ { " " .. name, _rgbTriple(S.HUD.value) } }) .. "\n")
+  -- Each effect: its name (white); the game's sentence (grey), wrapped; "us:" and what it means for us (white).
+  local width = math.max(10, _panelWidth() - 1 - 3)
+  for _, r in ipairs(w.rows or {}) do
+    tarc:decho(_tableRow({ { " " .. r.name, _rgbTriple(S.HUD.value) } }) .. "\n")
+    if r.text then
+      for _, ln in ipairs(_wrap(r.text, width)) do
+        tarc:decho(_tableRow({ { "   " .. ln, _rgbTriple(S.HUD.label) } }) .. "\n")
+      end
+    end
+    if r.us then
+      for i, ln in ipairs(_wrap(r.us, width - 4)) do
+        tarc:decho(_tableRow({
+          { i == 1 and "   us: " or "       ", _rgbTriple(S.HUD.label) },
+          { ln, _rgbTriple(S.HUD.value) },
+        }) .. "\n")
+      end
+    end
   end
 end
 
