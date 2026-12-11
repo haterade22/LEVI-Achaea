@@ -1587,6 +1587,7 @@ M.BOON_FLAGS = {
   ["Master of Four"]       = "mnemMasterOfFour",      -- v4.7.528: Magi casts simultaneity at 2+ denizens, once per 30 s (basher/002)
   ["Evocation of Water"]   = "mnemEvocationWater",   -- v4.7.539: Magi casts flood at 2+ denizens, once per 30 s (basher/002; cast and proc lines INFERRED)
   ["Evocation of Air"]     = "mnemEvocationAir",     -- v4.7.543: Magi casts gust (room form) at 2+ denizens, once per 30 s (basher/002; cast and proc lines INFERRED)
+  ["Echo of Nemuritoaure"] = "mnemNemuritoaure",     -- vNIGHT: the escape line and the last stand at 55% in the tower (009 S.escapeLine)
 }
 
 -- An (ECHO) row names the same boon; a second copy does not make it a different one.
@@ -1605,6 +1606,8 @@ function M.latchBoonFlag(name)
   if not M._quiet() then
     M.echo("<pale_green>Boon<reset> <gold>" .. clean .. "<reset> -- <cyan>" .. flag .. "<reset> armed.")
   end
+  -- vNIGHT: the raised escape line is said once, when the boon is armed (009), not from the line's readers.
+  if flag == "mnemNemuritoaure" and M.swarm and M.swarm.onNemuritoaureHeld then pcall(M.swarm.onNemuritoaureHeld) end
   return flag
 end
 

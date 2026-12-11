@@ -70,6 +70,13 @@ local TRANSFIX_LINE = "You are transfixed and cannot do that. You must writhe to
 local TRANSFIX_PAIR = 1
 local nowT = (getEpoch and getEpoch()) or 0
 ataxiaTemp = ataxiaTemp or {}
+
+-- Drop the in-flight replay on every owned rotation: the queued round was refused. The transfix line
+-- refuses it too (each command of a transfixed round gets that line), so both lines drop it (review of vNIGHT).
+for _, k in ipairs({"rwBrPending", "dwBrPending", "psionBrPending", "gdragonBrPending"}) do
+	ataxiaTemp[k] = nil
+end
+
 if line == TRANSFIX_LINE then
 	ataxiaTemp.transfixRefusedAt = nowT
 	return
@@ -78,18 +85,16 @@ local affs = ataxia and ataxia.afflictions or {}
 local lineAt = tonumber(ataxiaTemp.transfixRefusedAt)
 local transfixed = affs.transfixation or affs.transfixed
 	or (lineAt ~= nil and nowT - lineAt >= 0 and nowT - lineAt <= TRANSFIX_PAIR)
+-- The arms first (review of vNIGHT): both arms broken is a fact the tracker holds whatever else is
+-- true. Broken arms keep the old path and its stamp, transfixed or not; the echo then says both.
+local armsOut = ataxia_selfArmsOut and ataxia_selfArmsOut() or false
 
 -- v4.7.514: the game says our weapon round cannot land. The swarm's one-retreat rule reads this
 -- (with ataxia_selfArmsOut) through ataxiaBasher_weaponRefused (basher/001): "what is in this room
--- we kill" is false when nothing we swing lands. Session state. Not while transfixed: the arms are
--- whole, and the transfix ends with a writhe (2026-12-11).
-if not transfixed then
+-- we kill" is false when nothing we swing lands. Session state. Not when only the transfix refused it:
+-- the arms are whole, and the transfix ends with a writhe (2026-12-11).
+if armsOut or not transfixed then
 	ataxiaTemp.armsRefusedAt = nowT
-end
-
--- Drop the in-flight replay on every owned rotation: the queued round was refused.
-for _, k in ipairs({"rwBrPending", "dwBrPending", "psionBrPending", "gdragonBrPending"}) do
-	ataxiaTemp[k] = nil
 end
 
 if ataxiaEcho and ataxiaBasher and ataxiaBasher.enabled then
@@ -97,7 +102,9 @@ if ataxiaEcho and ataxiaBasher and ataxiaBasher.enabled then
 	-- death log of 2026-09-18 printed "Both arms broken" three times on prompts showing `web` and no
 	-- broken limb, which sent the diagnosis the wrong way (v4.7.321).
 	local a = affs
-	if transfixed then
+	if transfixed and armsOut then
+		ataxiaEcho("<red>Both arms broken<reset> and <red>transfixed<reset> -- weapon attack refused; battlerage and pet still ride.")
+	elseif transfixed then
 		ataxiaEcho("<red>Transfixed<reset> (arms whole, not broken) -- weapon attack refused until we writhe free; battlerage and pet still ride.")
 	else
 		local why = (a.webbed or a.entangled or a.bound) and "Arms bound (web/entangled/bound)" or "Both arms broken"

@@ -172,7 +172,10 @@ fails is a `Health lost:` line while it is up. Trigger 351 calls `ataxiaBasher_l
   nightmare: its hits pass the shield."), `ataxiaBasher_canShield` refuses, the shield-safe stand and the
   swarm's bound see a shield-pass room. A stand that is running when one comes in (a kill made it)
   ends in `ataxiaBasher_lastStandHolding` with the 10 s cooldown, unless the shield blocked another denizen
-  in this room in the last 10 s (`ataxiaBasher_shieldBlockedHere`, the v4.7.514 rule).
+  in this room in the last 10 s (`ataxiaBasher_shieldBlockedHere`, the v4.7.514 rule). Since the review of vNIGHT
+  that block counts only while the blocked denizen (by `ataxiaBasher_mobKey`; any non-passer when the block
+  line named none) is still in `ataxia.denizensHere`: the kill that made the nightmare is often that denizen's
+  death. `ataxiaBasher_lastStandHit` reads the same function.
 
 Tests: `test_basher_noflee.lua`, the shield-pass cases (their denizen is the oryx since vNIGHT);
 `test_nightmare_2026_12_11.lua`, part 3.
@@ -970,8 +973,14 @@ helper, or is inside a helper.
   While we hold the boon Echo of Nemuritoaure it is at least `NEMURITOAURE_ESCAPE_AT` (55%, a file local;
   vNIGHT): the boon transfixes us for 7 s below 35%, so at the saved 35 the escape and the stand acted at the
   moment we could not act. 55 = 35 + 20: one 4.0 s tumble at about -900 HP/s on 18,086 health; the 7 s
-  transfix at -450 HP/s costs about 17%. `S.escapeLineWhy()` gives the reason; `S.escapeLine()` says it once a
-  run (echo and a `swarm` decision row), and the last stand's start echo names it.
+  transfix at -450 HP/s costs about 17%. Only in the tower; "held" is the boon flag `mnemNemuritoaure`
+  (`004` `M.BOON_FLAGS`; false after the run start's `M.clearBoonFlags`, so an old run's claims do not count;
+  nil only before any claim since Mudlet started, and then the claim history answers). With Last Word
+  (`boomPct()`) the raised line is at most `lastStandRelease` - `NEMURITOAURE_RELEASE_MARGIN` (70 - 15 = 55): at
+  55 + 16 = 71 a stand released at 70% started again in the same call, on every prompt (review of vNIGHT).
+  `S.escapeLineWhy()` gives the reason; `S.escapeLine()` has no side effect. `S.onNemuritoaureHeld()` says it
+  (echo and a `swarm` decision row) when `M.latchBoonFlag` arms the flag, and the last stand's start echo
+  names it.
   Replayed on death 2, the estimate crosses 50% 4.1 s before the death, and 35% only 2.2 s before
   it.
 - **The Hot Springs heal.** While hidden, the heal is due whenever we dealt damage or an inferno tick

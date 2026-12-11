@@ -89,6 +89,7 @@ load(SCR .. "mnemosyne/004_Parsers.lua")
 load(SCR .. "mnemosyne/008_Explorer.lua")
 load(SCR .. "mnemosyne/009_Swarm_Tactics.lua")
 load(SCR .. "mnemosyne/017_Affix_Registry.lua")
+load(SCR .. "self_limb_tracking/002_Track_The_Damage.lua")          -- ataxia_selfArmsOut, for trigger 344
 local M = ataxia.mnemosyne
 local S = M.swarm
 
@@ -115,6 +116,8 @@ local function reset()
   M.affixReset(true)
   target, secondTarget = nil, nil
   ataxia.denizensHere = {}
+  ataxia.vitals.maxhp, gmcp.Char.Vitals.maxhp = MAX, MAX
+  mnemNemuritoaure, mnemLastWord = nil, nil                       -- nil: never set since Mudlet started
 end
 
 local function holdBoon(name)
@@ -174,31 +177,112 @@ describe("2026-12-11 nightmares: 1. the spawn first under Dreambound", function(
     search_targets()
     expect(target).toBe(679527)
   end)
+
+  -- Review of vNIGHT (LOW): with no tower list yet, the second prompt on the spawn read found_target false.
+  it("on the spawn with no tower target list: the spawn stays found", function()
+    reset()
+    dreambound()
+    ataxiaBasher.targetList = {}
+    ataxia.denizensHere = { [681400] = NIGHTMARE }
+    search_targets()
+    expect(target).toBe(681400)
+    search_targets()
+    expect(found_target).toBeTrue()
+    expect(target).toBe(681400)
+  end)
+
+  -- Review of vNIGHT (LOW): a target set as a numeric string is the same denizen.
+  it("a numeric-string target on the spawn stays on it", function()
+    reset()
+    dreambound()
+    ataxia.denizensHere = { [679527] = SHIPMATE, [681400] = NIGHTMARE }
+    target, secondTarget = "681400", NIGHTMARE
+    search_targets()
+    expect(target).toBe("681400")
+    expect(found_target).toBeTrue()
+    ataxiaBasher.targetList = { [""] = { SHIPMATE } }
+    local realSpawnHere = ataxia.mnemosyne.spawnHere
+    ataxia.mnemosyne.spawnHere = function() return nil end      -- the list path alone, as outside a spawn affix
+    local okS, errS = pcall(search_targets)
+    ataxia.mnemosyne.spawnHere = realSpawnHere
+    if not okS then error(errS, 0) end
+    expect(target).toBe("681400")                                  -- found as the current target, not replaced
+  end)
 end)
 
 describe("2026-12-11 nightmares: 2. Echo of Nemuritoaure raises the escape line", function()
-  it("held: the escape line is 55%, said once a run; not held: the saved 35%", function()
+  it("held: the escape line is 55%; not held: the saved 35%; the rule is said once, when the boon is armed", function()
     reset()
     expect(S.escapeLine()).toBe(35)
     expect(S.escapeLineWhy()).toBeNil()
-    holdBoon("Echo of Nemuritoaure")
+    M.latchBoonFlag("Echo of Nemuritoaure")                       -- the claim (004 claimCounts) or the BOONS list
+    expect(mnemNemuritoaure).toBeTrue()
     expect(S.escapeLine()).toBe(55)
     expect(S.escapeLine()).toBe(55)
-    expect(echoCount("Echo of Nemuritoaure: below 35% it transfixes us for 7 s")).toBe(1)
-    expect(decisions[1].sys).toBe("swarm")
-    expect(decisions[1].action).toBe("escape line 55%")
+    M.latchBoonFlag("Echo of Nemuritoaure")                       -- known already: quiet
+    expect(echoCount("Echo of Nemuritoaure: below 35% it transfixes us for 7 s, so the escape and the last stand act at 55% (without it the line is 35%).")).toBe(1)
+    expect(decisions[#decisions].sys).toBe("swarm")
+    expect(decisions[#decisions].action).toBe("escape line 55%")
     expect(cfg.swarm.escapeAt).toBe(35)                           -- the saved line is not changed
+  end)
+
+  it("reading the line says nothing (its readers are side-effect-free)", function()
+    reset()
+    mnemNemuritoaure = true
+    for _ = 1, 3 do expect(S.escapeLine()).toBe(55) end
+    expect(#echoes).toBe(0)
+    expect(#decisions).toBe(0)
+  end)
+
+  -- Review of vNIGHT (MEDIUM): stale and missing.
+  it("only in the tower; a run start's false flag ignores the old run's claims; after a restart the claims answer", function()
+    reset()
+    mnemNemuritoaure = true
+    ataxiaBasher.inMnemosyne = false                              -- a paused climb, then the World Tree
+    expect(S.escapeLine()).toBe(35)
+    ataxiaBasher.inMnemosyne = true
+    M.clearBoonFlags()                                            -- run start (trigger 001) or the confirmed end
+    expect(mnemNemuritoaure).toBeFalse()
+    holdBoon("Echo of Nemuritoaure")                              -- the old run's claim, history not yet moved on
+    expect(S.escapeLine()).toBe(35)
+    mnemNemuritoaure = nil                                        -- Mudlet restarted in the middle of the run
+    expect(S.escapeLine()).toBe(55)
   end)
 
   it("held: the last stand starts at 50%, and its echo names the boon", function()
     reset()
     ataxia.denizensHere = { [679527] = SHIPMATE }
     expect(ataxiaBasher_lastStandCritical(50)).toBeFalse()
-    holdBoon("Echo of Nemuritoaure")
+    mnemNemuritoaure = true
     expect(ataxiaBasher_lastStandCritical(50)).toBeTrue()
     expect(ataxiaBasher_lastStandCritical(56)).toBeFalse()
     expect(ataxiaBasher_lastStand(50)).toBe("shield")
     expect(echoCount("LAST STAND: 50% and no way out -- shielding, attacks held until 70% (Echo of Nemuritoaure")).toBe(1)
+  end)
+
+  -- Review of vNIGHT (HIGH): Last Word adds one explosion (2050 of 13,000 = 16 points): 55 + 16 = 71 reached the
+  -- stand's release (70), so the stand ended and started again on every prompt.
+  it("with Last Word the raised line stays 15 points under the release, and the stand does not restart at release", function()
+    reset()
+    ataxia.vitals.maxhp, gmcp.Char.Vitals.maxhp = 13000, 13000
+    mnemLastWord = true
+    ataxia.denizensHere = { [679527] = SHIPMATE, [679682] = SHIPMATE }
+    expect(S.escapeLine()).toBe(51)                               -- 35 + 16, no boon
+    mnemNemuritoaure = true
+    expect(S.escapeLine()).toBe(55)                               -- min(55 + 16, 70 - 15)
+    ataxiaBasher.lastStandRelease = 80
+    expect(S.escapeLine()).toBe(65)                               -- min(71, 80 - 15)
+    ataxiaBasher.lastStandRelease = 60
+    expect(S.escapeLine()).toBe(51)                               -- the cap never lowers the plain line
+    ataxiaBasher.lastStandRelease = nil
+    ataxia.vitals.hp, ataxia.vitals.hpp, gmcp.Char.Vitals.hp = 7150, 55, 7150
+    expect(ataxiaBasher_lastStand(55)).toBe("shield")
+    ataxia.defences.shield = true
+    clock = clock + 2
+    ataxia.vitals.hp, ataxia.vitals.hpp, gmcp.Char.Vitals.hp = 9100, 70, 9100
+    expect(ataxiaBasher_lastStand(70)).toBeNil()                  -- released at 70, and no new stand
+    expect(ataxiaTemp.lastStandAt).toBeNil()
+    expect(echoCount("LAST STAND: ")).toBe(1)
   end)
 end)
 
@@ -235,6 +319,23 @@ describe("2026-12-11 nightmares: 3. a manifested nightmare passes the shield fro
     expect(ataxiaTemp.lastStandAt).toBeNil()
     expect(echoCount("LAST STAND over (a manifested nightmare: its hits pass the shield; no shield in this room) -- attacking.")).toBe(1)
   end)
+
+  -- Review of vNIGHT (MEDIUM): the shipmate the shield blocked died (and its death made the nightmare).
+  it("the blocked denizen is gone: the stand ends at once, not after 10 s", function()
+    reset()
+    ataxia.denizensHere = { [679527] = SHIPMATE }
+    ataxia.vitals.hp, ataxia.vitals.hpp = 5426, 30
+    gmcp.Char.Vitals.hp = 5426
+    expect(ataxiaBasher_lastStand(30)).toBe("shield")
+    ataxia.defences.shield = true
+    expect(ataxiaBasher_lastStandHolding()).toBeTrue()
+    ataxiaBasher_onShieldBlocked("A spectral shipmate")
+    ataxia.denizensHere = { [681400] = NIGHTMARE }
+    clock = clock + 1
+    expect(ataxiaBasher_shieldBlockedHere()).toBeFalse()
+    expect(ataxiaBasher_lastStandHolding()).toBeFalse()
+    expect(echoCount("LAST STAND over (a manifested nightmare: its hits pass the shield; no shield in this room)")).toBe(1)
+  end)
 end)
 
 describe("2026-12-11 nightmares: 4. trigger 344 while transfixed", function()
@@ -269,6 +370,25 @@ describe("2026-12-11 nightmares: 4. trigger 344 while transfixed", function()
     fire(L_ARMS)
     expect(echoCount("Transfixed")).toBe(1)
     expect(ataxiaTemp.armsRefusedAt).toBeNil()
+  end)
+
+  -- Review of vNIGHT (HIGH): both arms broken AND transfixed.
+  it("both arms broken and transfixed: both facts, and the refusal stamp", function()
+    reset()
+    ataxia.afflictions = { brokenleftarm = true, brokenrightarm = true, transfixation = true }
+    fire(L_ARMS)
+    expect(echoCount("Both arms broken<reset> and <red>transfixed")).toBe(1)
+    expect(echoCount("arms whole")).toBe(0)
+    expect(ataxiaTemp.armsRefusedAt).toBe(clock)
+  end)
+
+  -- Review of vNIGHT (LOW): the transfix line alone refused the round, so the battlerage replay is dropped.
+  it("the transfix line drops the in-flight battlerage replay", function()
+    reset()
+    ataxiaTemp.rwBrPending = { cmd = "test" }
+    fire(L_TRANSFIX)
+    expect(ataxiaTemp.rwBrPending).toBeNil()
+    expect(ataxiaTemp.transfixRefusedAt).toBe(clock)
   end)
 
   it("broken arms, no transfix: the old 'Both arms broken' and the refusal stamp", function()

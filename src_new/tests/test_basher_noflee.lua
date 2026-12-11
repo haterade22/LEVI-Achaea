@@ -1053,6 +1053,7 @@ describe("2026-11-20 -- hits through the shield end the last stand", function()
 
   it("v4.7.514: a shield that blocks one denizen here holds the stand through another's pass hits", function()
     run(function()
+      ataxia.denizensHere[302] = "a diamond-back rattlesnake"  -- both were in the room in the log
       standWithShield()
       ataxiaBasher_lastStandHolding()
       clock = 1003.5
@@ -1065,6 +1066,9 @@ describe("2026-11-20 -- hits through the shield end the last stand", function()
       expect(ataxiaTemp.shieldPassRoom).toBeNil()
       expect(ataxiaBasher_lastStandHit(1207, "physical cutting")).toBe(
         "physical cutting hits pass the shield, but it blocked a diamond-back rattlesnake here 1.5s ago -- the stand holds")
+      ataxia.denizensHere[302] = nil                         -- vNIGHT review: the blocked one is gone
+      expect(ataxiaBasher_shieldBlockedHere()).toBeFalse()
+      ataxia.denizensHere[302] = "a diamond-back rattlesnake"
       clock = 1014                                           -- the block is 10.5 s old
       healthLost("Health lost: 1328 (physical cutting).")
       expect(ataxiaTemp.lastStandAt).toBeNil()

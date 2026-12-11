@@ -519,39 +519,62 @@ S.HIDDEN_ESCAPE_AT = nil
 -- (20%; one nightmare and a kill's bleed ran about -450 HP/s, two nightmares and the bleed about -1,000). The 7 s
 -- of transfix at -450 HP/s cost about 3,150 health (17%), which the same margin covers. A file local, not saved;
 -- the saved `escapeAt` stays as it is.
+--
+-- A SAFE BAND BELOW THE STAND'S RELEASE (review of vNIGHT). The last stand starts at this line and lets go at
+-- `ataxiaBasher.lastStandRelease` (70) with no cooldown. Under Last Word the line also carries one explosion (boomPct,
+-- 16 points of 13,000 health), so 55 + 16 = 71 reached the release: the stand ended and started again on every prompt
+-- (`cq all` + `touch shield` each time), and even 67 left a 3-point band that one sip crosses. So the RAISE never goes
+-- above release - NEMURITOAURE_RELEASE_MARGIN (15 points: 70 - 15 = 55, the line itself at the default release; 15% is
+-- 2,713 of our 18,086 health, near one elixir sip of about 3,200, so a stand that starts gets about a sip of healing
+-- before it lets go). The cap only limits the raise: the line is never below what it is without the boon.
+--
+-- WHEN WE HOLD IT (review of vNIGHT). The flag `mnemNemuritoaure` (004 M.BOON_FLAGS): set by the verified claim, a
+-- combo reward and the BOONS list in the tower (trigger 013); set to FALSE at run start and at the confirmed run end
+-- (M.clearBoonFlags). Only in the tower (`ataxiaBasher.inMnemosyne`): a paused climb outside, the World Tree's last
+-- stand and the Runewarden's Bulwark (basher/002) read the plain line. A flag that is NIL was never set since Mudlet
+-- started (a restart in the middle of a run, before a BOONS list): then the run's claims (M._heldBoons) answer. A
+-- FALSE flag is a run start or end, so an old run's claims cannot raise the line before the new run's ripple 1.
 local NEMURITOAURE_ESCAPE_AT = 55
+local NEMURITOAURE_RELEASE_MARGIN = 15
 local NEMURITOAURE = "Echo of Nemuritoaure"
 local function nemuritoaureHeld()
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return false end
+  if mnemNemuritoaure ~= nil then return mnemNemuritoaure == true end
   local held = M._heldBoons and M._heldBoons()
   return type(held) == "table" and held[NEMURITOAURE] == true
 end
--- Why the escape line is raised above the saved one, or nil. Side-effect-free.
-function S.escapeLineWhy()
-  local at = tonumber(S._cfg().escapeAt) or 35
-  if nemuritoaureHeld() and at < NEMURITOAURE_ESCAPE_AT then
-    return NEMURITOAURE .. ": below 35% it transfixes us for 7 s, so the escape and the last stand act at "
-      .. NEMURITOAURE_ESCAPE_AT .. "%"
-  end
-  return nil
-end
-function S.escapeLine()
+-- The line without the boon (the saved one, raised while health is hidden, plus one Last Word explosion) and, while we
+-- hold the boon and it raises the line, the raised line. Side-effect-free.
+local function escapeLines()
   local at = tonumber(S._cfg().escapeAt) or 35
   if ataxia_healthHidden and ataxia_healthHidden() then
     at = math.max(at, HIDDEN_ESCAPE_AT)
   end
-  if nemuritoaureHeld() and at < NEMURITOAURE_ESCAPE_AT then
-    at = NEMURITOAURE_ESCAPE_AT
-    -- Said once a run, and recorded once (the line is read on every prompt).
-    ataxiaTemp = ataxiaTemp or {}
-    local run = (M.history and M.history.run) or 0
-    if ataxiaTemp.nemuritoaureLineSaid ~= run then
-      ataxiaTemp.nemuritoaureLineSaid = run
-      local why = S.escapeLineWhy() or NEMURITOAURE
-      if M.echo then M.echo(why .. " (the saved escape line is " .. tostring(tonumber(S._cfg().escapeAt) or 35) .. "%).") end
-      if ataxia_decision then pcall(ataxia_decision, "swarm", "escape line " .. NEMURITOAURE_ESCAPE_AT .. "%", why) end
-    end
-  end
-  return at + boomPct()
+  local plain = at + boomPct()
+  if not nemuritoaureHeld() then return plain, nil end
+  local release = tonumber(ataxiaBasher and ataxiaBasher.lastStandRelease) or 70
+  local raised = math.min(NEMURITOAURE_ESCAPE_AT + boomPct(), release - NEMURITOAURE_RELEASE_MARGIN)
+  if raised <= plain then return plain, nil end
+  return plain, raised
+end
+-- Why the escape line is raised above the plain one, or nil. Side-effect-free.
+function S.escapeLineWhy()
+  local _, raised = escapeLines()
+  if not raised then return nil end
+  return NEMURITOAURE .. ": below 35% it transfixes us for 7 s, so the escape and the last stand act at " .. raised .. "%"
+end
+-- Side-effect-free (the last stand's lastStandWanted and the kite's K.wanted read it as such).
+function S.escapeLine()
+  local plain, raised = escapeLines()
+  return raised or plain
+end
+-- The boon was latched (004 M.latchBoonFlag, once a run): say the rule once and record it.
+function S.onNemuritoaureHeld()
+  local plain, raised = escapeLines()
+  local why = S.escapeLineWhy()
+  if not why then return end
+  if M.echo then M.echo(why .. " (without it the line is " .. plain .. "%).") end
+  if ataxia_decision then pcall(ataxia_decision, "swarm", "escape line " .. raised .. "%", why) end
 end
 function S.panicLine() return (tonumber(S._cfg().panicAt) or 35) + boomPct() end
 function S.panicFloor()
