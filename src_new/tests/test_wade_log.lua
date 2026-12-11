@@ -2416,29 +2416,43 @@ describe("Revel in Slaughter cure records", function()
   end)
 
   it("wadelog revel on: one timed line per remove and per Revel line; off: none, and the counts are the same", function()
-    local savedDebug, savedTemp = leviDebug, ataxiaTemp.revelEcho
-    local shown = {}
-    leviDebug = function(tag, text) shown[#shown + 1] = tag .. "|" .. text end
-    start()
-    ataxiaWades.command("revel on")
-    expect(ataxiaTemp.revelEcho).toBe(true)
-    remove({ "Lethargy" }); wait(0.1); feed(LINE); feed(LINE); wait(0.05); remove({ "asthma" })
-    counts(2, 2, 0)
-    local all = table.concat(shown, "\n")
-    expect(all:find("wade|Revel %d%d:%d%d:%d%d%.%d%d%d remove lethargy: no line waiting; kept 0.25 s for one") ~= nil).toBeTrue()
-    expect(all:find("line: paired with remove lethargy 0.100 s before", 1, true) ~= nil).toBeTrue()
-    expect(all:find("line: no remove in the last 0.25 s; waiting 0.25 s for one", 1, true) ~= nil).toBeTrue()
-    expect(all:find("remove asthma: paired with the line 0.050 s before", 1, true) ~= nil).toBeTrue()
-    expect(#shown).toBe(4)
-    start()
-    ataxiaTemp.revelEcho = true
-    ataxiaWades.command("revel off")
-    expect(ataxiaTemp.revelEcho).toBeNil()
-    shown = {}
-    remove({ "Lethargy" }); feed(LINE)
-    counts(1, 1, 0)
-    expect(#shown).toBe(0)
-    leviDebug, ataxiaTemp.revelEcho = savedDebug, savedTemp
+    local savedDebug, savedTemp = leviDebug, ataxiaTemp and ataxiaTemp.revelEcho
+    local ran, why = pcall(function()
+      local shown = {}
+      leviDebug = function(tag, text) shown[#shown + 1] = tag .. "|" .. text end
+      start()
+      echoes = {}
+      ataxiaWades.command("revel on")
+      expect(ataxiaTemp.revelEcho).toBe(true)
+      expect(tostring(echoes[#echoes]):find("Revel pairing lines are on", 1, true) ~= nil).toBeTrue()
+      remove({ "Lethargy" }); wait(0.1); feed(LINE); feed(LINE); wait(0.05); remove({ "asthma" })
+      counts(2, 2, 0)
+      local all = table.concat(shown, "\n")
+      expect(all:find("wade|Revel %d%d:%d%d:%d%d%.%d%d%d remove lethargy: no line waiting; kept 0.25 s for one") ~= nil).toBeTrue()
+      expect(all:find("line: paired with remove lethargy 0.100 s before", 1, true) ~= nil).toBeTrue()
+      expect(all:find("line: no remove in the last 0.25 s; waiting 0.25 s for one", 1, true) ~= nil).toBeTrue()
+      expect(all:find("remove asthma: paired with the line 0.050 s before", 1, true) ~= nil).toBeTrue()
+      expect(#shown).toBe(4)
+      -- with no leviDebug the line goes through ataxiaEcho
+      leviDebug = nil
+      echoes = {}
+      remove({ "prone" })
+      expect(tostring(echoes[#echoes]):find("Revel %d%d:%d%d:%d%d%.%d%d%d remove prone: no line waiting") ~= nil).toBeTrue()
+      leviDebug = function(tag, text) shown[#shown + 1] = tag .. "|" .. text end
+      start()
+      ataxiaTemp.revelEcho = true
+      echoes = {}
+      ataxiaWades.command("revel off")
+      expect(ataxiaTemp.revelEcho).toBeNil()
+      expect(tostring(echoes[#echoes]):find("Revel pairing lines are off", 1, true) ~= nil).toBeTrue()
+      shown = {}
+      remove({ "Lethargy" }); feed(LINE)
+      counts(1, 1, 0)
+      expect(#shown).toBe(0)
+    end)
+    leviDebug = savedDebug
+    if ataxiaTemp then ataxiaTemp.revelEcho = savedTemp end
+    assert(ran, why)
   end)
 
   it("uses the guarded package entry without a temporary Revel trigger", function()
