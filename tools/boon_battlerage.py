@@ -18,6 +18,17 @@ BEGIN = "-- RECKLESSNESS GENERATED BEGIN by tools/boon_battlerage.py"
 END = "-- RECKLESSNESS GENERATED END"
 
 
+def config_blocks(config, cls):
+    """The Lua tables of one class in the unfolded config: `Monk = {`, `["Blue Dragon"] = {`, `["Earth Elemental"] = {`."""
+    names = [cls]
+    if cls.lower().endswith(" lord"):  # the config calls an Elemental Lord by its element: ["Earth Elemental"]
+        names.append(cls[:-len("lord")] + "Elemental")
+    found = []
+    for name in names:
+        found += re.findall(r"\b" + re.escape(name) + r"[\"']?\]?\s*=\s*\{(.*?)\}", config, re.S | re.I)
+    return found
+
+
 def census():
     records = json.loads((ROOT / "kb/classes/abadmin.json").read_text(encoding="utf-8"))["abilities"]
     skills = json.loads((ROOT / "kb/classes/abilities.json").read_text(encoding="utf-8"))
@@ -48,7 +59,7 @@ def census():
         cmd = re.sub(r"\s*<target>\s*", " ", syntax).strip()
         match = re.search(r"function ataxiaBasher_" + key + r"Battlerage\(sp\)(.*?)(?=\nfunction |\Z)", basher, re.S | re.I)
         body = re.sub(r"--[^\n]*", "", match[1]) if match else ""
-        configs = re.findall(r"\b" + re.escape(cls) + r"\s*=\s*\{(.*?)\}", config, re.S | re.I)
+        configs = config_blocks(config, cls)
         configured = next((m for cfg in configs if (m := re.search(r"specialuse\s*=\s*([^,\n]+)", cfg))), None)
         config_syntax = ""
         if configured:

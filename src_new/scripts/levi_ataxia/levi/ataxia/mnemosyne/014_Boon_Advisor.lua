@@ -48,6 +48,7 @@ local RECKLESSNESS_CONSUMERS = {
   magi = "CAST FIREFALL AT", -- kb/raw/abadmin/attainment_firefall_2232.txt:6; basher/001:4017
 }
 -- RECKLESSNESS GENERATED END
+M._recklessnessConsumers = RECKLESSNESS_CONSUMERS -- tests only
 
 -- The defence-first default. Each number is "points per unit" of one fact the parsers can read.
 M.BOON_WEIGHTS = {
@@ -502,14 +503,22 @@ local function add(r, pts, why)
   r.parts[#r.parts + 1] = { pts = pts, why = why }
 end
 
+-- The key of a class in `boon_usage`: wade_stats writes it under the class as the wade log names it, and a dragon colour is its own
+-- class there ("Red Dragon" is not "Blue Dragon"). Every other class folds as M.synergyClass does (Earth, Earth Lord, Earth Lady).
+local function insightKey(class)
+  local key = M.synergyClass(class)
+  if key == "dragon" then return (tostring(class):lower():gsub("%s+", "")) end
+  return key
+end
+
 local function classInsight(key, class)
   local R = ataxiaWades
   local ins = R and R.insights and R.insights() or {}
   local rows = type(ins[key]) == "table" and ins[key] or {}
-  local wanted = M.synergyClass(class)
+  local wanted = insightKey(class)
   if not wanted then return nil, "unknown class" end
   for name, row in pairs(rows) do
-    if M.synergyClass(name) == wanted and type(row) == "table" then return row end
+    if insightKey(name) == wanted and type(row) == "table" then return row end
   end
   return nil, "no measurements for this class"
 end
@@ -612,9 +621,6 @@ local function trainwreckGoal(ctx)
   for _, goal in ipairs(M.comboGoals and M.comboGoals(ctx.held) or {}) do
     if goal.reward == "Trainwreck" and not goal.lockedBy then return true, false end
   end
-  -- Trainwreck is an unlock (one part); comboGoals deliberately omits unlocks.
-  local rec = M.boonInfo and M.boonInfo("Trainwreck") or {}
-  for _, name in ipairs(rec.unlocksFrom or {}) do if ctx.held[name] then return true, false end end
   return false, false, "Trainwreck neither held nor an active goal"
 end
 
@@ -856,6 +862,9 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     r.effects[#r.effects + 1] = "+" .. all .. "% all resistance"
   else
     local share = ataxiaWades and ataxiaWades.dmgShare
+    -- The pooled reader is for an insights file that has no boon_usage at all; a current file with no row for this class has no data for it.
+    local insights = ataxiaWades and ataxiaWades.insights and ataxiaWades.insights() or {}
+    local oldFile = type(insights.boon_usage) ~= "table"
     local mastery = M._dmgBoostFrom and M._dmgBoostFrom(desc) ~= nil
     local ownDamage = usageOf(ctx).damage
     local ownRow, ownFallback
@@ -873,7 +882,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
       if ownRow and type(ownRow.share) == "table" then
         s, n, w, from = tonumber(ownRow.share[t]) or 0, ownRow.n, ownRow.w, ownRow.from
         text = "our class's recorded damage"
-      elseif type(ownDamage) ~= "table" and share then
+      elseif oldFile and type(ownDamage) ~= "table" and share then
         text, s, n, w, from = share(t, ctx.ripple, W.resistRipples, W.resistWades)
       end
       if text then
@@ -1016,7 +1025,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     return n and { chance = tonumber(n), aff = aff:lower() } or nil
   end)()
   if p and name == "Haskor's Bravado" then
-    local command = RECKLESSNESS_CONSUMERS[M.synergyClass(ctx.class)]
+    local command = RECKLESSNESS_CONSUMERS[insightKey(ctx.class)]
     if command then
       r.primary = { "uses recklessness: " .. command .. " (our battlerage)" }
       add(r, p.chance * W.procPerPct + W.classSynergy.strong, r.primary[1])
@@ -1808,7 +1817,7 @@ function M.offenceRows(r, ctx, class)
   table.sort(types)
   for _, kind in ipairs(types) do
     local share, mix = M.dealtShares(class, ctx.ripple, ctx.held, r.name)
-    local row = R and R.offence and R.offence(class, ctx.ripple, 1)
+    local row = R and R.offence and R.offence(class, ctx.ripple, OFFENCE_LEAST)
     local base = mix and mix.used or liveMix(class, nil) or historyMix(class, ctx.ripple, nil) or row
     local line
     if share then
@@ -1832,7 +1841,7 @@ function M.offenceRows(r, ctx, class)
   end
   local stats = measuredStats(r.desc)
   if next(stats) then
-    local by = usageOf(ctx).stat_hits or {}
+    local by = (classInsight("boon_usage", class or ctx.class) or {}).stat_hits or {}
     local b = type(by[r.name]) == "table" and by[r.name] or {}
     local yes, no = b.with or {}, b.without or {}
     local n, nn = tonumber(yes.n) or 0, tonumber(no.n) or 0

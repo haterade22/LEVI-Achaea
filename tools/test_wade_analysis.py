@@ -2601,6 +2601,15 @@ class AdvisorUsage(unittest.TestCase):
         data["wades"][0]["end_reason"] = "open"
         self.assertEqual(stats.advisor_usage(data)["Serpent"]["combo"]["remaining"], {})
 
+    def test_battlerage_config_reader_finds_bracketed_class_keys(self):
+        import boon_battlerage
+        config = 'Monk = { specialuse = "mind blast "..target },\n["Blue Dragon"] = { specialuse = "frostwave "..target },\n' \
+                 '["Earth Elemental"] = { specialuse = "manifest quake "..target }'
+        self.assertEqual(boon_battlerage.config_blocks(config, "Monk"), [' specialuse = "mind blast "..target '])
+        self.assertEqual(boon_battlerage.config_blocks(config, "Blue Dragon"), [' specialuse = "frostwave "..target '])
+        self.assertEqual(boon_battlerage.config_blocks(config, "Earth Lord"), [' specialuse = "manifest quake "..target '])
+        self.assertEqual(boon_battlerage.config_blocks(config, "Red Dragon"), [])
+
     def test_recklessness_census_is_generated_from_captured_records_and_actual_send_paths(self):
         import boon_battlerage
         rows = boon_battlerage.census()

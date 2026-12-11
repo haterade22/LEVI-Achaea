@@ -250,5 +250,72 @@ describe("014 maintainer rules", function()
     ataxiaTemp.charStats = nil
     expect(has(lines(score("Trainwreck"))[1], "stats not known yet")).toBeTrue()
   end)
+  it("a class with no boon_usage row does not borrow the pooled damage of every class", function()
+    reset()
+    local asked, before = 0, ataxiaWades.dmgShare
+    ataxiaWades.dmgShare = function() asked = asked + 1; return "pooled", 0.6, 45, 5, 1 end
+    ins.boon_usage = { Serpent = { damage = {} } }
+    score("Arcane Mastery", "Runewarden")
+    expect(asked).toBe(0)
+    ins.boon_usage = nil -- an older insights file has no boon_usage at all: the old reader stays
+    score("Arcane Mastery", "Runewarden")
+    expect(asked > 0).toBeTrue()
+    ataxiaWades.dmgShare = before
+  end)
+  it("each dragon colour keeps its own usage rows and its own recklessness consumer", function()
+    reset()
+    usage("Red Dragon", { stat_hits = { Sprightly = { with = { n = 10, hits = 900 }, without = { n = 20, hits = 2100 } } } })
+    expect(has(table.concat(lines(score("Sprightly", "Blue Dragon"), "Blue Dragon"), "\n"), "no measured effect yet")).toBeTrue()
+    expect(has(table.concat(lines(score("Sprightly", "Red Dragon"), "Red Dragon"), "\n"), "hits taken a ripple: 90.0 with it")).toBeTrue()
+    usage("Earth", { stat_hits = { Sprightly = { with = { n = 10, hits = 900 }, without = { n = 20, hits = 2100 } } } })
+    expect(has(table.concat(lines(score("Sprightly", "earth Elemental Lord"), "earth Elemental Lord"), "\n"), "hits taken a ripple: 90.0 with it")).toBeTrue()
+    local consumers = M._recklessnessConsumers
+    consumers.bluedragon = "FROSTWAVE"
+    local blue, red = score("Haskor's Bravado", "Blue Dragon"), score("Haskor's Bravado", "Red Dragon")
+    consumers.bluedragon = nil
+    expect(has(table.concat(lines(blue, "Blue Dragon"), "\n"), "uses recklessness: FROSTWAVE")).toBeTrue()
+    expect(has(table.concat(lines(red, "Red Dragon"), "\n"), "no attack of ours uses recklessness")).toBeTrue()
+  end)
+  it("the type-damage headline names the ripples of the row whose share it prints", function()
+    reset()
+    local before = ataxiaWades.offence
+    ataxiaWades.offence = function(class, ripple, least)
+      local best, all
+      for _, row in ipairs(ins.off[class] or {}) do
+        if row.from == 1 then all = row.n end
+        if row.from <= ripple and row.n >= (least or 0) and (not best or row.from > best.from) then best = row end
+      end
+      return best, all
+    end
+    ins.off = { Magi = { { from = 1, n = 45, share = { Magical = 0.08 } }, { from = 31, n = 3, share = { Magical = 0.25 } } } }
+    local line = lines(score("Arcane Mastery", "Magi"), "Magi")[1]
+    ataxiaWades.offence = before
+    expect(has(line, "magical: 8% of our damage (45 ripples): +1.2% damage for magi")).toBeTrue()
+  end)
+  it("a Trainwreck chain that a held boon locks out is no goal, whatever part is held", function()
+    reset()
+    local before = M._conflictsFor
+    M._conflictsFor = function(name) return name == "Poindexter" and { "BlockBoon" } or {} end
+    local held = { Meathead = true, BlockBoon = true }
+    local r = score("Sprightly", "Serpent", held)
+    local text = table.concat(lines(r, "Serpent", held), "\n")
+    M._conflictsFor = before
+    expect(has(text, "with Trainwreck")).toBe(false)
+  end)
+  it("stat_hits are read for the class that is asked about, not only ctx.class", function()
+    reset()
+    usage("Serpent", { stat_hits = { Sprightly = { with = { n = 12, hits = 1080 }, without = { n = 20, hits = 2100 } } } })
+    local r = score("Sprightly")
+    local text = table.concat(M.offenceRows(r, { held = {}, ripple = 31 }, "Serpent"), "\n")
+    expect(has(text, "hits taken a ripple: 90.0 with it, 105.0 without (12 and 20 ripples")).toBeTrue()
+  end)
+  it("the first combo line is the chain with the best value even when a later chain scores less", function()
+    reset()
+    usage("Serpent", { combo = { screens = 10, offers = { ["Verdant Scales"] = 10 }, remaining = { ["31"] = 5 } } })
+    local held = { ["Argent Scales"] = true, ["Azure Scales"] = true, ["Crimson Scales"] = true, ["Onyx Scales"] = true }
+    local r = score("Aurum Scales", "Serpent", held)
+    expect(part(r, "toward Ivory Scales") > W.comboStep).toBeTrue()
+    expect(has(lines(r, "Serpent", held)[1], "Ivory Scales:")).toBeTrue()
+  end)
 end)
 for name, old in pairs(saved) do _G[name] = old[1] end
